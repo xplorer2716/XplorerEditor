@@ -15,13 +15,6 @@
 
 namespace xplorer::app
 {
-    /// Applies the persisted MIDI settings to the controller (device
-    /// assignment, channel, transmit delay). Called at startup and after the
-    /// settings dialog is accepted.
-    void applyMidiSettings(controller::XpanderController& controller,
-                           settings::ISettingsService& settingsService,
-                           common::midi::MidiBackend& backend);
-
     /// Extract-single-tones dialog: bank sysex file + destination folder, then
     /// runs the extraction and reports the file count. [RQ-GUI-025]
     void showExtractSingleTonesDialog(controller::XpanderController& controller);

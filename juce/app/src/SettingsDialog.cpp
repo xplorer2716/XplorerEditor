@@ -35,6 +35,7 @@
 #include "xplorer/app/ControlMetadata.hpp"
 #include "xplorer/app/LoggingConfigResolver.hpp"
 #include "xplorer/app/MidiAutomationTable.hpp"
+#include "xplorer/app/Session.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 #include "xplorer/settings/AllUsersSettings.hpp"
 
@@ -1186,7 +1187,7 @@ namespace xplorer::app
                 // it is always stopped here. The reference guards its own
                 // equivalent only because its call ordering can reach it
                 // running. [ADR-BUG-002 (DEC-BUG-009)]
-                applyMidiSettings(_controller, _settingsService, _backend);
+                applyMidiSettings(_controller, _settingsService);
 
                 // Commit the accepted colours as the live ones; the destructor
                 // must not revert them. Both are committed unconditionally: the

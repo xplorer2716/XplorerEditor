@@ -1,7 +1,7 @@
 # ADR-BUG-002: Who Starts and Stops the Controller in the JUCE Application
 
 ## Status
-Accepted
+Accepted. DEC-BUG-005 amended by ADR-VST-001 (DEC-VST-001): `Session` starts and stops the controller, in the same order.
 
 ## Context
 

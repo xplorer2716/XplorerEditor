@@ -1,5 +1,5 @@
 // Xplorer JUCE application entry point. [RQ-GUI-005..007, RQ-NFR-008]
-#include "JuceEventDispatcher.hpp"
+#include "ApplicationSession.hpp"
 #include "MainComponent.hpp"
 
 #include "midiapp/service/Logger.hpp"
@@ -11,7 +11,7 @@ namespace xplorer::app
     class MainWindow final : public juce::DocumentWindow
     {
     public:
-        MainWindow()
+        explicit MainWindow(Session& session)
             : juce::DocumentWindow("Xplorer",
                                    juce::Colours::black,
                                    juce::DocumentWindow::allButtons)
@@ -20,7 +20,8 @@ namespace xplorer::app
             // resizeToFitContent = false: the window states the size and the
             // content follows, rather than the content's constructor stating
             // it and the window reading it back. [DEC-JUC-064]
-            setContentOwned(new ScaledCanvasComponent(), false);
+            setContentOwned(new ScaledCanvasComponent(session), false);
+            session.start(); // the content is there to show what it reports [RQ-BUG-002]
             setResizable(true, true);        // [RQ-GUI-005]
             applyWindowScale(*this, 1.0F);   // opens at 1x [RQ-SCL-001]
             setVisible(true);
@@ -50,7 +51,8 @@ namespace xplorer::app
             // (RQ-GUI-046, RQ-DSN-095) -- a copy of it cannot match the window
             // that follows at any size or delay. Removed rather than re-timed
             // or realigned. [RQ-GUI-055, ADR-JUC-030 (DEC-JUC-092)]
-            _window = std::make_unique<MainWindow>();
+            _session = makeApplicationSession();
+            _window = std::make_unique<MainWindow>(*_session);
         }
 
         // Top-level exception surface (reference TopLevelExceptionHandler). [RQ-GUI-035]
@@ -71,10 +73,19 @@ namespace xplorer::app
 
         void shutdown() override
         {
+            // Stopped first, while the output is open. The log file handle is
+            // released once the window can no longer write. [RQ-CTL-060, RQ-NFR-008]
+            if (_session != nullptr)
+            {
+                _session->stop();
+            }
             _window.reset();
+            midiapp::service::Logger::shutdown();
+            _session.reset();
         }
 
     private:
+        std::unique_ptr<Session> _session; // before the window that shows it [RQ-VST-003]
         std::unique_ptr<MainWindow> _window;
     };
 }

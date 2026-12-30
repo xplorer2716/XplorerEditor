@@ -440,7 +440,7 @@ DEC-BUG-002|47-58||— Reference-exactness binds data, not broken affordances
 DEC-BUG-003|59-69||— Follow the compound-interval convention already in the table
 DEC-BUG-004|70-75||— Each inherited-defect correction is stated as a requirement
 @agnos-process/2.architecture/ADR-BUG-002-controller-lifecycle-ownership.md
-ADR-BUG-002|1-218|Accepted|Who Starts and Stops the Controller in the JUCE Application
+ADR-BUG-002|1-218|Accepted. DEC-BUG-005 amended by ADR-VST-001 (DEC-VST-001): `Session` starts and stops the controller, in the same order.|Who Starts and Stops the Controller in the JUCE Application
 DEC-BUG-005|55-73||— The main component owns the lifecycle, mirroring the reference's main form
 DEC-BUG-006|74-86||— Startup synchronization is `start()`'s job, not a separate call
 DEC-BUG-007|87-99||— The Settings dialog stops and restarts the controller through its content's lifetime
@@ -1081,7 +1081,7 @@ TASK-VST-002|26-37|Done|Analyse the code for a plugin
 TASK-VST-003|38-48|Done|Write the VST3 requirements
 @agnos-process/3.plan/PLAN-VST-002-vst3-plugin-delivery.md
 PLAN-VST-002|1-132||VST3 plugin delivery
-TASK-VST-004|14-25|In Progress|Move the session out of the window
+TASK-VST-004|14-25|Done|Move the session out of the window
 TASK-VST-005|26-37|Not Started|Prove the order of the messages
 TASK-VST-006|38-49|Not Started|Free the message thread
 TASK-VST-007|50-61|Not Started|Build both formats

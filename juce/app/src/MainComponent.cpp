@@ -2,11 +2,11 @@
 
 #include "ShortcutIcons.hpp"
 
+#include "ApplicationSession.hpp"
 #include "BackgroundRenderer.hpp"
 #include "BinaryData.h"
 #include "DesignTokens.hpp"
 #include "Dialogs.hpp"
-#include "LoggingSink.hpp"
 #include "PianoKeyboardLayoutQuery.hpp"
 #include "SettingsDialog.hpp"
 #include "midiapp/service/FileUtils.hpp"
@@ -14,7 +14,6 @@
 #include "xpl/util/EnumUtils.hpp"
 #include "xplorer/app/ControlMetadata.hpp"
 #include "xplorer/app/ControlTable.hpp"
-#include "xplorer/app/LoggingConfigResolver.hpp"
 #include "xplorer/app/MenuIds.hpp"
 #include "xplorer/app/ModulationHighlight.hpp"
 #include "xplorer/model/XpanderConstants.hpp"
@@ -81,12 +80,6 @@ namespace xplorer::app
         // out again at each of the four chooser sites. [RQ-QLT-006]
         const juce::String SYSEX_FILE_FILTER =
             juce::String("*") + midiapp::service::SYSEX_FILE_EXTENSION_WITH_DOT;
-
-        // The settings directory is <data root>/Xplorer/Xplorer — the vendor
-        // folder and the application folder happen to carry the same name, so
-        // the nesting reads as a typo unless the component is named.
-        // [RQ-SET-001, RQ-QLT-007]
-        constexpr const char* SETTINGS_DIRECTORY_NAME = "Xplorer";
 
         // juce::AlertWindow::showOkCancelBox reports the first (OK) button as
         // 1 and the cancel button as 0. [RQ-QLT-007]
@@ -210,142 +203,44 @@ namespace xplorer::app
                     return {};
             }
         }
-
-        juce::String preferredSettingsDirectory()
-        {
-            return juce::File::getSpecialLocation(juce::File::commonApplicationDataDirectory)
-                .getChildFile(SETTINGS_DIRECTORY_NAME)
-                .getChildFile(SETTINGS_DIRECTORY_NAME)
-                .getFullPathName();
-        }
-
-        // Used when preferredSettingsDirectory() cannot be created — Linux
-        // (/opt) and macOS (/Library) are root-owned and this project ships
-        // no installer to grant a standard user write access there.
-        // [RQ-SET-001, ADR-SET-001 (DEC-SET-001)]
-        juce::String fallbackSettingsDirectory()
-        {
-            return juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
-                .getChildFile(SETTINGS_DIRECTORY_NAME)
-                .getChildFile(SETTINGS_DIRECTORY_NAME)
-                .getFullPathName();
-        }
-
-        // Name and version from the build, not from a literal: the same
-        // string the About dialog shows (RQ-BLD-015, RQ-BLD-016), now also
-        // the controller's own product-name-and-version (RQ-CTL-061) instead
-        // of the constructor's placeholder default — a second call site with
-        // its own literal would drift from the About box the moment either
-        // changed. [RQ-CTL-061]
-        std::string productNameAndVersion()
-        {
-            return std::string(JUCE_APPLICATION_NAME_STRING) + " " + XPL_VERSION_FULL_STRING;
-        }
-
-        // Wires the diagnostic logger from persisted configuration: a
-        // juce::FileLogger-backed sink at the resolved path, the global
-        // severity threshold, and the three domain gates. Called once, right
-        // after _settingsService is constructed and before _controller is,
-        // so no MIDI/controller activity can ever go unlogged. [RQ-FMW-070,
-        // RQ-FMW-073, RQ-SET-008, RQ-NFR-008, ADR-FMW-001 (DEC-FMW-001,
-        // DEC-FMW-003)]
-        void configureDiagnosticLogging(settings::XmlSettingsService& settingsService)
-        {
-            using midiapp::service::Logger;
-            using midiapp::service::LogDomain;
-            using midiapp::service::TraceLevel;
-
-            const auto& loggingConfig = settingsService.allUsersSettings().loggingConfig;
-            const auto logFilePath = resolveLogFilePath(loggingConfig.logDirectoryOverride,
-                                                          settingsService.settingsFilePath());
-            Logger::configure(std::make_unique<JuceFileLoggerSink>(
-                juce::File(juce::String(logFilePath)), productNameAndVersion()));
-            applyLoggingConfiguration(loggingConfig.severityLevel, loggingConfig.midiDomainEnabled,
-                                       loggingConfig.controllerDomainEnabled, loggingConfig.uiDomainEnabled);
-            // Reference: Program.cs::LogGeneralInformations() self-reports the resolved
-            // trace level; its sibling name/version banner line is already produced by
-            // JuceFileLoggerSink's welcome message above, so only this one is added.
-            // [RQ-FMW-075, ADR-FMW-001 (DEC-FMW-002, DEC-FMW-004)]
-            XPL_LOG(LogDomain::ControllerCalls, TraceLevel::Info,
-                    "Logger severity level is: " + std::to_string(loggingConfig.severityLevel));
-        }
     }
 
-    // The settings service and the look-and-feel are built in the initializer
-    // list. The rest of the bootstrap is order-dependent -- the logger is wired
-    // between the service and the controller -- so it stays in the body.
-    // [RQ-QLT-018, TASK-QLT-017]
-    MainComponent::MainComponent()
-        : _settingsService(std::make_unique<settings::XmlSettingsService>(
-              preferredSettingsDirectory().toStdString(), fallbackSettingsDirectory().toStdString())),
+    // The session is created and started by the program, which outlives this
+    // window. [RQ-VST-003, ADR-VST-001 (DEC-VST-001)]
+    MainComponent::MainComponent(Session& session)
+        : _session(session),
+          _controller(session.controller()),
+          _settingsService(session.settingsService()),
           _lookAndFeel(std::make_unique<XplorerLookAndFeel>(juce::Colour(static_cast<juce::uint32>(
-              _settingsService->allUsersSettings().uiConfig.knobLedBorderColor)))) // [RQ-GUI-031]
+              _settingsService.allUsersSettings().uiConfig.knobLedBorderColor)))) // [RQ-GUI-031]
     {
-        _dispatcher = std::make_shared<JuceEventDispatcher>();
-        configureDiagnosticLogging(*_settingsService);
-        _controller = std::make_unique<controller::XpanderController>(
-            _backend, *_settingsService, _dispatcher, productNameAndVersion());
-        _registry = std::make_unique<ParameterBindingRegistry>(*_controller);
+        _registry = std::make_unique<ParameterBindingRegistry>(_controller);
         // Block palette: defaults with the persisted per-block overrides
         // applied. [RQ-DSN-095, RQ-SET-007, ADR-JUC-020]
         _lookAndFeel->setBlockPalette(
-            resolveBlockPalette(_settingsService->allUsersSettings().uiConfig));
+            resolveBlockPalette(_settingsService.allUsersSettings().uiConfig));
         // Global skin: covers fixed-block, page-family and matrix controls alike.
         juce::LookAndFeel::setDefaultLookAndFeel(_lookAndFeel.get());
-        _vfd = std::make_unique<VfdDisplayHelper>(_display, *_controller);
+        _vfd = std::make_unique<VfdDisplayHelper>(_display, _controller);
 
-        // Route controller parameter changes to the registry (UI refresh). [RQ-GUI-003]
-        // Automation from the synth moves the control, then the VFD shows it —
-        // the reference updates the display on programmatic value changes too.
-        _controller->setAutomationParameterChangeHandler(
-            [this](const std::string& name, int value)
-            {
-                _registry->onParameterChanged(name, value);
-                _vfd->showControlEdit(name, _registry->displayTextFor(name)); // [RQ-GUI-020]
-            });
         // Local panel edits refresh the VFD too, like the reference
         // MainForm.AnyValuedControl_ValueChanged. [RQ-GUI-020]
         _registry->setLocalEditHandler(
             [this](const std::string& name)
             { _vfd->showControlEdit(name, _registry->displayTextFor(name)); });
-        _controller->setMidiActivityHandler(
-            [this](controller::EnumMidiDevice device) { _midiLed.flash(device); }); // [RQ-GUI-022]
-        _controller->setFullToneChangeHandler(
-            [this](const controller::FullToneChangeEvent&)
-            {
-                _registry->refreshAllFromModel();
-                if (_matrixPanel != nullptr)
-                {
-                    _matrixPanel->refreshAll(); // [RQ-GUI-017]
-                }
-                _vfd->showToneInfo(); // [RQ-GUI-020]
-            });
-        _controller->setPageChangeHandler(
-            [this](const controller::PageChangeEvent& event) { onSynthPageChanged(event); });
-        _controller->setModulationEntryChangeHandler(
-            [this](const controller::ModulationEntryChangeEvent& event)
-            {
-                if (_matrixPanel != nullptr)
-                {
-                    _matrixPanel->refreshRow(event.entryNumber); // [RQ-GUI-017]
-                }
-            });
-        _controller->setAllDataDumpProgressionHandler(
-            [this](const controller::AllDataDumpProgressionEvent& event)
-            { onAllDataDumpProgression(event); }); // [RQ-GUI-026]
 
         setSize(LOGICAL_CANVAS_WIDTH, LOGICAL_CANVAS_HEIGHT);
         placeFixedBlockControls();
         placeStaticLabels();
         createPageFamilyBlocks();
-        _matrixPanel = std::make_unique<ModMatrixPanel>(*this, *_controller);
+        _matrixPanel = std::make_unique<ModMatrixPanel>(*this, _controller);
         createShortcutButtonsAndDisplay();
         _registry->refreshAllFromModel(); // seed all controls with the current tone
         _vfd->showToneInfo();
         _matrixPanel->setEditHandler(
             [this](int entryNumber)
             {
-                _vfd->showModulationEntry(_controller->getModulationEntryByNumber(entryNumber),
+                _vfd->showModulationEntry(_controller.getModulationEntryByNumber(entryNumber),
                                           false); // [RQ-GUI-020]
             });
         _matrixPanel->setMaxSourceReachedHandler(
@@ -354,7 +249,7 @@ namespace xplorer::app
                 // showModulationEntry already carried this exact notice; only
                 // the true-passing trigger was missing. [RQ-GUI-020,
                 // ADR-JUC-036 (DEC-JUC-123)]
-                _vfd->showModulationEntry(_controller->getModulationEntryByNumber(entryNumber), true);
+                _vfd->showModulationEntry(_controller.getModulationEntryByNumber(entryNumber), true);
             });
 
         // Modulation-matrix hover highlight: the colour is derived from the
@@ -388,32 +283,41 @@ namespace xplorer::app
             }
         }
 
-        // Apply persisted MIDI device/channel/delay settings at startup. [RQ-GUI-025]
-        applyMidiSettings(*_controller, *_settingsService, _backend);
-        // ...then run the controller, exactly where the reference's
-        // MainForm.OnLoad does. This starts the transmit worker — without it
-        // panel edits are queued and never sent — and consumes the once-only
-        // first-start branch, which aligns the current program number on the
-        // editing one and asks the synth for that patch, so the editor opens
-        // in step with it. Leaving that branch unconsumed is what let the
-        // session's first load or randomize be overwritten by a late patch
-        // request. Balanced by stop() in the destructor.
-        // [RQ-BUG-002, RQ-BUG-003, ADR-BUG-002 (DEC-BUG-005, DEC-BUG-006)]
-        _controller->start();
+        _session.setListener(this); // last: everything it updates now exists
     }
 
     MainComponent::~MainComponent()
     {
-        // Balances start() above, and has to be here rather than left to
-        // ~XpanderController: this body runs before _controller is destroyed,
-        // so the synth output device is still open and the smart all-notes-off
-        // stop() sends actually goes out. ~AbstractController runs after, and
-        // only stops the worker and closes the devices — it sends nothing, so
-        // relying on it alone would leave a held note sounding.
-        // [RQ-CTL-060, RQ-BUG-003, ADR-BUG-002 (DEC-BUG-005)]
-        _controller->stop();
+        _session.setListener(nullptr);
         juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
-        midiapp::service::Logger::shutdown(); // releases the log file handle [RQ-NFR-008]
+    }
+
+    // --- what the session reports [RQ-VST-003] ------------------------------
+
+    void MainComponent::onParameterChanged(const std::string& parameterName, int value)
+    {
+        // Automation from the synth moves the control, then the VFD shows it —
+        // the reference updates the display on programmatic value changes too.
+        // [RQ-GUI-003]
+        _registry->onParameterChanged(parameterName, value);
+        _vfd->showControlEdit(parameterName, _registry->displayTextFor(parameterName)); // [RQ-GUI-020]
+    }
+
+    void MainComponent::onFullToneChanged()
+    {
+        _registry->refreshAllFromModel();
+        _matrixPanel->refreshAll(); // [RQ-GUI-017]
+        _vfd->showToneInfo();       // [RQ-GUI-020]
+    }
+
+    void MainComponent::onModulationEntryChanged(const controller::ModulationEntryChangeEvent& event)
+    {
+        _matrixPanel->refreshRow(event.entryNumber); // [RQ-GUI-017]
+    }
+
+    void MainComponent::onMidiActivity(controller::EnumMidiDevice device)
+    {
+        _midiLed.flash(device); // [RQ-GUI-022]
     }
 
     void MainComponent::placeFixedBlockControls()
@@ -425,7 +329,7 @@ namespace xplorer::app
             {
                 continue;
             }
-            auto built = buildFixedBlockControl(spec, tag, *_registry, _controller->getParameter(tag));
+            auto built = buildFixedBlockControl(spec, tag, *_registry, _controller.getParameter(tag));
             if (built.component == nullptr)
             {
                 continue;
@@ -495,11 +399,11 @@ namespace xplorer::app
                 }
             }
             _familyBlocks.push_back(std::make_unique<PageFamilyBlock>(
-                *this, *_registry, *_controller, family, controlSpecs, selectorSpecs, radioGroup++));
+                *this, *_registry, _controller, family, controlSpecs, selectorSpecs, radioGroup++));
         }
     }
 
-    void MainComponent::onSynthPageChanged(const controller::PageChangeEvent& event)
+    void MainComponent::onPageChanged(const controller::PageChangeEvent& event)
     {
         // Map the synth page to a family + instance and activate the selector,
         // via the same family/page table selectInstance() uses to send. [RQ-GUI-012, RQ-CTL-028]
@@ -569,14 +473,14 @@ namespace xplorer::app
         // 8 shortcut buttons using the reference GIF triples (normal/hover/down).
         // [RQ-GUI-021, RQ-GUI-031]
         _shortcutActions[SHORTCUT_ID_PATCH_MINUS] = [this]
-        { _controller->decreaseCurrentProgramNumber(); };
+        { _controller.decreaseCurrentProgramNumber(); };
         _shortcutActions[SHORTCUT_ID_PATCH_PLUS] = [this]
-        { _controller->increaseCurrentProgramNumber(); };
+        { _controller.increaseCurrentProgramNumber(); };
         // One implementation shared with the Patch menu item, like rename
         // already is. [RQ-QLT-005]
         _shortcutActions[SHORTCUT_ID_PATCH_GOTO] = [this] { showGotoPatchDialog(); };
         _shortcutActions[SHORTCUT_ID_PATCH_RANDOM] = [this]
-        { _controller->randomizeTone(midiapp::controller::RandomizeToneArguments{}); };
+        { _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{}); };
         _shortcutActions[SHORTCUT_ID_PATCH_LOAD] = [this]
         {
             _fileChooser = std::make_unique<juce::FileChooser>("Load patch", juce::File(), SYSEX_FILE_FILTER);
@@ -1120,25 +1024,25 @@ namespace xplorer::app
 
     void MainComponent::showRenameDialogForCurrentTone()
     {
-        showRenameDialog(_controller->toneName(),
+        showRenameDialog(_controller.toneName(),
                          [this](const std::string& name)
                          {
-                             _controller->setToneName(name);
+                             _controller.setToneName(name);
                              _vfd->showToneInfo();
                          });
     }
 
     void MainComponent::showGotoPatchDialog()
     {
-        showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller->currentProgramNumber(),
+        showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
                               [this](int program)
-                              { _controller->sendProgramChangeAndGetSinglePatchFromSynth(program); });
+                              { _controller.sendProgramChangeAndGetSinglePatchFromSynth(program); });
     }
 
     void MainComponent::showStorePatchDialog()
     {
-        showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller->currentProgramNumber(),
-                              [this](int program) { _controller->storeSinglePatchToSynth(program); });
+        showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
+                              [this](int program) { _controller.storeSinglePatchToSynth(program); });
     }
 
     void MainComponent::showSavePatchDialog()
@@ -1153,7 +1057,7 @@ namespace xplorer::app
         // format), which are meaningless trailing characters in a file
         // name and not caught by the sanitizer (space is a legal file-name
         // character everywhere else in a name).
-        const auto trimmedToneName = midiapp::service::trimTrailingSpaces(_controller->toneName());
+        const auto trimmedToneName = midiapp::service::trimTrailingSpaces(_controller.toneName());
         const auto documentsDirectory = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
         const auto defaultFileName = midiapp::service::makeUniqueFilenameFromString(
             trimmedToneName, midiapp::service::SYSEX_FILE_EXTENSION_WITH_DOT,
@@ -1167,7 +1071,7 @@ namespace xplorer::app
                 const auto file = chooser.getResult();
                 if (file != juce::File())
                 {
-                    _controller->saveXplorerTone(file.getFullPathName().toStdString());
+                    _controller.saveXplorerTone(file.getFullPathName().toStdString());
                 }
             });
     }
@@ -1218,7 +1122,7 @@ namespace xplorer::app
                 }
                 try
                 {
-                    _controller->loadXplorerTone(file.getFullPathName().toStdString());
+                    _controller.loadXplorerTone(file.getFullPathName().toStdString());
                 }
                 catch (const std::exception& e)
                 {
@@ -1239,10 +1143,10 @@ namespace xplorer::app
                 juce::JUCEApplication::getInstance()->systemRequestedQuit();
                 break;
             case PatchNext:
-                _controller->increaseCurrentProgramNumber();
+                _controller.increaseCurrentProgramNumber();
                 break;
             case PatchPrevious:
-                _controller->decreaseCurrentProgramNumber();
+                _controller.decreaseCurrentProgramNumber();
                 break;
             case PatchGoto:
                 showGotoPatchDialog();
@@ -1254,25 +1158,25 @@ namespace xplorer::app
                 showRenameDialogForCurrentTone();
                 break;
             case PatchRandomize:
-                _controller->randomizeTone(midiapp::controller::RandomizeToneArguments{});
+                _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{});
                 break;
             case PatchSynchronize:
                 // Re-fetch the current patch from the synth, the same call
                 // Go to / Store already make.
                 // [RQ-GUI-008, ADR-JUC-032 (DEC-JUC-101)]
-                _controller->sendProgramChangeAndGetSinglePatchFromSynth(
-                    _controller->currentProgramNumber());
+                _controller.sendProgramChangeAndGetSinglePatchFromSynth(
+                    _controller.currentProgramNumber());
                 break;
             case ToolsSettings:
                 openSettingsDialog();
                 break;
             case ToolsTuneRequest:
-                _controller->sendTuneRequestToSynth();
+                _controller.sendTuneRequestToSynth();
                 break;
             case ToolsPianoKeyboard: // [RQ-GUI-028]
                 if (_pianoWindow == nullptr)
                 {
-                    _pianoWindow = std::make_unique<PianoWindow>(*_controller);
+                    _pianoWindow = std::make_unique<PianoWindow>(_controller);
                 }
                 else
                 {
@@ -1293,7 +1197,7 @@ namespace xplorer::app
                 // AboutForm.cs:90); the JUCE port already carries a faithful
                 // sendGreetingsToSynth() but nothing called it here — this was
                 // the missing link. [RQ-GUI-076, RQ-CTL-061]
-                _controller->sendGreetingsToSynth();
+                _controller.sendGreetingsToSynth();
                 break;
             // The three Help URLs, opened in the system browser exactly as the
             // reference's OpenBrowserWithUrl does — no update check of our own.
@@ -1311,7 +1215,7 @@ namespace xplorer::app
                 getAllSinglePatchesFromSynth();
                 break;
             case ToolsExtractSinglePatches:
-                showExtractSingleTonesDialog(*_controller);
+                showExtractSingleTonesDialog(_controller);
                 break;
             case ToolsBackupAllData:
                 backupAllData();
@@ -1328,7 +1232,7 @@ namespace xplorer::app
 
     void MainComponent::openSettingsDialog()
     {
-        showSettingsDialog(*_controller, *_settingsService, _backend,
+        showSettingsDialog(_controller, _settingsService, _session.backend(),
                            [this](int argb) { updateLedColour(argb); }, // [RQ-GUI-025]
                            [this](const BlockPalette& palette)
                            { updateBlockPalette(palette); }); // [RQ-GUI-046]
@@ -1375,7 +1279,7 @@ namespace xplorer::app
                 _dumpProgress.modeIsAll = true;
                 try
                 {
-                    _controller->backupAllDataDumpToFile(file.getFullPathName().toStdString()); // [RQ-CTL-005]
+                    _controller.backupAllDataDumpToFile(file.getFullPathName().toStdString()); // [RQ-CTL-005]
                 }
                 catch (const std::exception& e)
                 {
@@ -1395,7 +1299,7 @@ namespace xplorer::app
                 const auto file = chooser.getResult();
                 if (file.existsAsFile())
                 {
-                    runRestoreAllDataWithProgress(*_controller, file.getFullPathName().toStdString());
+                    runRestoreAllDataWithProgress(_controller, file.getFullPathName().toStdString());
                 }
             });
     }
@@ -1429,12 +1333,12 @@ namespace xplorer::app
     void MainComponent::loadSysexFileByType(const juce::String& filePath)
     {
         const auto path = filePath.toStdString();
-        switch (_controller->determineSysexFileType(path))
+        switch (_controller.determineSysexFileType(path))
         {
             case model::SysexFileType::SingleTone:
                 try
                 {
-                    _controller->loadXplorerTone(path); // [RQ-CTL-001]
+                    _controller.loadXplorerTone(path); // [RQ-CTL-001]
                 }
                 catch (const std::exception& e)
                 {
@@ -1456,7 +1360,7 @@ namespace xplorer::app
                         {
                             if (result == MODAL_RESULT_FIRST_BUTTON)
                             {
-                                runRestoreAllDataWithProgress(*_controller, path);
+                                runRestoreAllDataWithProgress(_controller, path);
                             }
                         }));
                 break;
@@ -1485,7 +1389,7 @@ namespace xplorer::app
                 _dumpProgress.modeIsAll = false;
                 try
                 {
-                    _controller->getSingleTonesFromSynth(folder.getFullPathName().toStdString()); // [RQ-CTL-004]
+                    _controller.getSingleTonesFromSynth(folder.getFullPathName().toStdString()); // [RQ-CTL-004]
                 }
                 catch (const std::exception& e)
                 {
@@ -1501,7 +1405,7 @@ namespace xplorer::app
         const auto line1="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         const auto line2="0123456789<>()[]/+-*$'";
         // Send to Xpander hardware. [RQ-GUI-082]
-        _controller->sendDisplayCharacterTestToSynth(line1,line2);
+        _controller.sendDisplayCharacterTestToSynth(line1,line2);
         // Display on app VFD for alignment verification. [RQ-GUI-082]
         _vfd->displayCharacters(line1, line2);
     }
@@ -1543,8 +1447,8 @@ namespace xplorer::app
         }
     }
 
-    ScaledCanvasComponent::ScaledCanvasComponent()
-        : _menuBar(&_canvas)
+    ScaledCanvasComponent::ScaledCanvasComponent(Session& session)
+        : _canvas(session), _menuBar(&_canvas)
     {
         addAndMakeVisible(_menuBar);
         addAndMakeVisible(_canvas);

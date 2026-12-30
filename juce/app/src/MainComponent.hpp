@@ -8,7 +8,6 @@
 #include "DesignTokens.hpp"
 #include "DisplayPanel.hpp"
 #include "VfdDisplayHelper.hpp"
-#include "JuceEventDispatcher.hpp"
 #include "ModMatrixPanel.hpp"
 #include "PageFamilyBlock.hpp"
 #include "PianoWindow.hpp"
@@ -19,9 +18,9 @@
 
 #include "xplorer/app/KnobPresetValues.hpp"
 #include "xplorer/app/ParameterBindingRegistry.hpp"
+#include "xplorer/app/Session.hpp"
 #include "xplorer/controller/XpanderController.hpp"
 #include "xplorer/settings/SettingsService.hpp"
-#include "common/midi/JuceMidiBackend.hpp"
 
 #include <juce_gui_extra/juce_gui_extra.h>
 
@@ -38,10 +37,13 @@ namespace xplorer::app
     /// [RQ-SCL-001, RQ-SCL-002, ADR-JUC-025 (DEC-JUC-063, DEC-JUC-064)]
     void applyWindowScale(juce::ResizableWindow& window, float scale);
 
-    class MainComponent final : public juce::Component, public juce::MenuBarModel
+    class MainComponent final : public juce::Component,
+                                public juce::MenuBarModel,
+                                private SessionListener
     {
     public:
-        MainComponent();
+        /// Shows `session`, which must outlive it. [RQ-VST-003]
+        explicit MainComponent(Session& session);
         ~MainComponent() override;
 
         void paint(juce::Graphics& g) override;
@@ -78,8 +80,14 @@ namespace xplorer::app
         void placeStaticLabels();
         void createPageFamilyBlocks();
         void createShortcutButtonsAndDisplay();
-        void onSynthPageChanged(const controller::PageChangeEvent& event);
-        void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event);
+        // SessionListener [RQ-VST-003]
+        void onParameterChanged(const std::string& parameterName, int value) override;
+        void onFullToneChanged() override;
+        void onPageChanged(const controller::PageChangeEvent& event) override;
+        void onModulationEntryChanged(const controller::ModulationEntryChangeEvent& event) override;
+        void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) override;
+        void onMidiActivity(controller::EnumMidiDevice device) override;
+
         void openSettingsDialog();
         /// The window's current content width, or 0 when not yet parented —
         /// what DEC-JUC-066 ticks the View menu against.
@@ -144,10 +152,9 @@ namespace xplorer::app
         // binding it to guessed characters. [RQ-GUI-080, ADR-JUC-037]
         std::vector<ResolvedPresetKey> _presetKeys;
 
-        common::midi::JuceMidiBackend _backend;
-        std::shared_ptr<JuceEventDispatcher> _dispatcher;
-        std::unique_ptr<settings::XmlSettingsService> _settingsService;
-        std::unique_ptr<controller::XpanderController> _controller;
+        Session& _session;
+        controller::XpanderController& _controller;
+        settings::ISettingsService& _settingsService;
         std::unique_ptr<ParameterBindingRegistry> _registry;
         std::vector<std::unique_ptr<juce::Component>> _controls;
         std::vector<std::unique_ptr<PageFamilyBlock>> _familyBlocks;
@@ -228,7 +235,7 @@ namespace xplorer::app
                                         public juce::FileDragAndDropTarget
     {
     public:
-        ScaledCanvasComponent();
+        explicit ScaledCanvasComponent(Session& session);
         ~ScaledCanvasComponent() override;
 
         void resized() override;

@@ -31,6 +31,7 @@ juce_add_gui_app(XplorerApp
 target_sources(XplorerApp PRIVATE
     src/Main.cpp
     src/DesignTokens.hpp
+    src/ApplicationSession.cpp
     src/MainComponent.cpp
     src/LoggingSink.cpp
     src/BackgroundRenderer.cpp

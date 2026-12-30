@@ -13,15 +13,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-004: Move the session out of the window
 - **Tier**: L
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Create `Session` and make `MainComponent` use it, without a change of behaviour.
 - **Requirement refs**: RQ-VST-003
 - **ADR refs**: ADR-VST-001 (DEC-VST-001)
 - **Acceptance Criteria** (Gherkin): Given the existing suite, When the session has moved, Then it passes unmodified And a test destroys and recreates the window without closing a port.
 - **Dependencies**: TASK-VST-003
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Untouched commit: 199/199. After: 202/202, 0 skipped, no existing test modified. The window test destroys and recreates the real `MainComponent`: output port still open, cutoff shown.
+- **Assumptions**: The window sources are built in the test target without warnings as errors, as in the application.
 
 ### TASK-VST-005: Prove the order of the messages
 - **Tier**: L

@@ -441,50 +441,6 @@ namespace xplorer::app
         };
     }
 
-    void applyMidiSettings(controller::XpanderController& controller,
-                           settings::ISettingsService& settingsService, common::midi::MidiBackend&)
-    {
-        const auto& midi = settingsService.allUsersSettings().midiConfig;
-        // Reference: SettingsManager.LoadSettings()'s deviceNameError flag, logged as one
-        // undifferentiated Warning. Ported as three distinct messages -- one per device -- since
-        // that is more diagnosable than the reference's single flag (owner decision, session LOG,
-        // ADR-FMW-001 DEC-FMW-004). [RQ-FMW-075, RQ-NFR-008]
-        if (!controller.setSynthOutputDevice(midi.synthOutputDeviceName) && !midi.synthOutputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open synth output device: " + midi.synthOutputDeviceName);
-        }
-        if (!controller.setSynthInputDevice(midi.synthInputDeviceName) && !midi.synthInputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open synth input device: " + midi.synthInputDeviceName);
-        }
-        if (!controller.setAutomationInputDevice(midi.automationInputDeviceName)
-            && !midi.automationInputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open automation input device: " + midi.automationInputDeviceName);
-        }
-        // Reference MIDI channel is 1-based in settings, 0-based on the wire.
-        controller.setMidiChannel(juce::jlimit(0, 15, midi.midiChannel - 1));
-        controller.setParameterTransmitDelay(juce::jmax(0, midi.sysexTransmitDelay));
-        controller.setEditingProgramNumber(
-            juce::jlimit(model::XpanderTone::MIN_PROGRAM_NUMBER, model::XpanderTone::MAX_PROGRAM_NUMBER,
-                         midi.editingProgramNumber));
-
-        // Load the persisted "NAME;CC" table into the controller dictionary so
-        // incoming CCs drive the mapped parameters and the VFD shows the CC.
-        // Reference SettingsManager.LoadSettings. [RQ-GUI-036, ADR-JUC-012]
-        controller.controlChangeAutomationTable().clear();
-        for (const auto& entry : midi.automationTable)
-        {
-            if (const auto parsed = parseAutomationEntry(entry))
-            {
-                controller.controlChangeAutomationTable().add(parsed->first, parsed->second);
-            }
-        }
-    }
-
     namespace
     {
         const juce::String SYSEX_WILDCARD = "*.syx;*.mid";
