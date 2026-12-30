@@ -27,7 +27,7 @@ RQ-VST-021|195-203||Preferences shared with the application
 RQ-VST-022|204-212||Independence of plugin instances
 RQ-VST-028|213-223||Order of the modulation matrix commands
 RQ-VST-023|226-236||Audio thread load
-RQ-VST-024|237-247||Delay of automated changes
+RQ-VST-024|237-247||Fidelity of automated movements
 RQ-VST-025|248-258||Message thread availability
 RQ-VST-026|259-269||Acceptance by VST3 hosts
 RQ-VST-027|270-279||Delivery of both products
@@ -672,14 +672,14 @@ DEC-QLT-005|78-85||Menu labels stay at their construction sites
 ADR-SET-001|1-152|Accepted — implemented in TASK-SET-001 (session SET, 2026-08-19).|Settings-Directory Fallback and In-Memory Safety Net
 DEC-SET-001|61-101||— `XmlSettingsService` takes a preferred and a fallback directory; the app supplies the per-user one as fallback; the loader never dereferences an empty cache
 @agnos-process/2.architecture/ADR-VST-001-vst3-plugin-architecture.md
-ADR-VST-001|1-139|Proposed|VST3 plugin beside the standalone application
+ADR-VST-001|1-137|Proposed|VST3 plugin beside the standalone application
 DEC-VST-001|14-17||Processor as session owner
 DEC-VST-002|18-21||One plugin target for both formats
 DEC-VST-003|22-25||Silent external instrument
 DEC-VST-004|26-29||Host parameters taken from the model
 DEC-VST-005|30-33||Modulation amounts by line number
 DEC-VST-006|34-37||Lock-free mailbox for host changes
-DEC-VST-007|38-41||Mailbox read when the queue is empty
+DEC-VST-007|38-41||Host values through the transmit queue
 DEC-VST-008|42-45||JSON state with patch bytes
 DEC-VST-009|46-49||Commands with delays on a worker thread
 DEC-VST-010|50-53||Settings split by owner

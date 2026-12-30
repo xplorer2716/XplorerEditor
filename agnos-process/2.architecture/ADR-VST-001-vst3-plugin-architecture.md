@@ -5,7 +5,7 @@ Proposed
 
 ## Context
 FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
-the sending queue, which the modulation matrix depends on, fills up under automation, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
+the sending queue, which the modulation matrix depends on, keeps every edit in order, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
 of the same owner, already ships both products; its decisions are reused where the synthesizer allows it. The plugin
 window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
@@ -35,9 +35,9 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Statement**: The plugin SHALL use one atomic value and one flag per host parameter, and a fixed line of notes, for passing the changes of the audio thread to the sending thread (RQ-VST-016, RQ-VST-023).
 - **Rationale**: `setParameter()` locks and allocates. Same mechanism as DEC-DAW-005 and DEC-DAW-013 of SuperJX.
 
-### DEC-VST-007: Mailbox read when the queue is empty
-- **Statement**: The sending thread SHALL take one value from the mailbox, in the order of the model, only when the transmit queue is empty, for bounding the delay without changing the queue (RQ-VST-024, RQ-VST-028).
-- **Rationale**: The queue keeps the order that the modulation matrix needs (ADR-JUC-005 unchanged, the application too). Measured with a simulated synthesizer: 0 wrong matrix in 60 runs, and 0.1 s instead of 33 s for a matrix edit during automation (`agnos-process/1.requirements/KB-VST-transmit-queue-report.md`).
+### DEC-VST-007: Host values through the transmit queue
+- **Statement**: The sending thread SHALL take all the changed values of the mailbox at each tick and put them in the existing transmit queue for playing them as those of a knob (RQ-VST-024, RQ-VST-028).
+- **Rationale**: Decision of the owner: the queue keeps the increments of a movement and the order that the modulation matrix needs. ADR-JUC-005 and the application are unchanged. Measured with a simulated synthesizer: 0 wrong matrix in 60 runs (`agnos-process/1.requirements/KB-VST-transmit-queue-report.md`).
 
 ### DEC-VST-008: JSON state with patch bytes
 - **Statement**: The plugin SHALL use a JSON text with a format number, the SysEx bytes of the patch in hexadecimal, the MIDI settings and the window size for its state (RQ-VST-009, RQ-VST-010, RQ-VST-014).
@@ -68,7 +68,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Harder**: the session leaves `MainComponent` (1620 lines), the riskiest step; it comes first, without a change of behaviour.
 - **Constrained**:
   - the plugin and manufacturer codes and the identifiers never change after the first published version;
-  - automating many parameters gives audible steps, since the synthesizer takes one message per delay;
+  - several curves together arrive late, and so do the edits made meanwhile: 8 curves for 5 s took 34 s more to send, at 20 ms. The manual must say it;
   - on Windows, a port already open in the host may be refused to the plugin;
   - RQ-VST-011 needs a trial on a real Xpander first: the code does not prove that a dump leaves the program unchanged.
 
@@ -79,7 +79,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Separate plugin target beside `juce_add_gui_app`**: leaves the application untouched, but doubles the sources, options and packaging.
 - **Queue replaced by the newest values, page by page** (first version of DEC-VST-007): contested by the owner; the matrix was wrong in 58 runs of 60.
 - **Simple values merged inside the queue**: bounded too, but changes the application and the component the matrix depends on.
-- **Queue alone, as today**: right order, but 33 s late after 5 s of automation of 8 parameters.
+- **Mailbox read only when the queue is empty**: no delay, but increments are lost as soon as several curves play: 20 then 60 only, for 8 curves at 100 ms.
 - **Context menu for all the actions, as in SuperJX**: refused by the owner, the buttons exist; a right click only offers About.
 - **Upgrade to JUCE 9 at the same time**: mixes two sources of regressions.
 
@@ -126,9 +126,7 @@ sequenceDiagram
     Note over W: shows ENV 1
     H->>M: ENV_3_ATTACK = 40
     H->>M: ENV_3_ATTACK = 42
-    S->>Q: empty?
-    Q-->>S: yes
-    S->>M: next changed value
+    S->>M: changed values, at each tick
     M-->>S: ENV_3_ATTACK = 42
     S->>Q: ENV_3_ATTACK = 42
     Q-->>S: ENV_3_ATTACK = 42

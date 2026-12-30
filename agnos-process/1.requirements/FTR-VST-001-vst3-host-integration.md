@@ -234,16 +234,16 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 - **Acceptance Criteria**: Given 207 changes and 128 notes in one block, When the callback runs, Then it allocates nothing.
 - **Dependencies**: None
 
-### RQ-VST-024: Delay of automated changes
+### RQ-VST-024: Fidelity of automated movements
 - **Category**: Non-Functional
-- **NFR Type**: Performance
+- **NFR Type**: Reliability
 - **EARS Type**: State-driven
-- **Statement**: WHILE the host changes N parameters spread over P pages, the plugin SHALL send the newest value of each one that differs from the last sent at least once every N + P + 2 transmit delays, no edit of the user being in progress.
-- **Metric**: 240 ms + 2 delays for 8 parameters on 4 pages at 20 ms
-- **Measurement Method**: Test with a simulated port and clock
+- **Statement**: WHILE the host changes parameters, the plugin SHALL put the value of each changed parameter in the transmit queue at each transmit delay, and send all of them in order.
+- **Metric**: 0 queued value dropped; no interval between two SysEx messages under the transmit delay
+- **Measurement Method**: Test with a simulated port, against the same movement made with a knob
 - **Priority**: Must
-- **Acceptance Criteria**: Given 8 parameters on 4 pages changed for 10 s, When the messages are read, Then the longest gap respects the limit And no message is closer to the former one than the transmit delay.
-- **Dependencies**: RQ-CTL-020, RQ-FMW-040
+- **Acceptance Criteria**: Given a transmit delay of 20 ms, When the host moves the cutoff from 20 to 60 in one second, Then the synthesizer receives the same increments as for a knob, to one step And the last value is 60.
+- **Dependencies**: RQ-CTL-020, RQ-FMW-040, RQ-FMW-042
 
 ### RQ-VST-025: Message thread availability
 - **Category**: Non-Functional

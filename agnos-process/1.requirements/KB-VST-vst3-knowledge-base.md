@@ -46,7 +46,7 @@ The host must see the parameters of the **model**, not the knobs of the window. 
 
 Sources, destinations and quantize build the patch rather than play it: they are saved with the project but not automated. An amount means nothing on a line without a source.
 
-The page also exists on the synthesizer, which only accepts a parameter of the page it shows. A table before the queue, read in the order of the model, bounds the delay: with 8 parameters on 4 pages, each one is refreshed every 8 + 4 delays, 240 ms at 20 ms (257 measured) and 1.2 s at 100 ms.
+The page also exists on the synthesizer, which only accepts a parameter of the page it shows. The values of the host go into the transmit queue like those of a knob (decision of the owner): one curve follows in time, several curves together arrive late but whole. Figures in `KB-VST-transmit-queue-report.md`.
 
 ## Open point: does sending a sound overwrite a program?
 

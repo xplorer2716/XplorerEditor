@@ -26,7 +26,7 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 ### TASK-VST-005: Prove the order of the messages
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Turn the simulated Xpander of the bench into a permanent test, then add the mailbox before the queue, and cover a page changed between a page message and its parameter.
+- **Description**: Turn the simulated Xpander of the bench into a permanent test, then feed the transmit queue from the mailbox at each tick, and cover a page changed between a page message and its parameter.
 - **Requirement refs**: RQ-VST-024, RQ-VST-028
 - **ADR refs**: ADR-VST-001 (DEC-VST-005, DEC-VST-007)
 - **Acceptance Criteria** (Gherkin): Given random matrix edits during automation, When the simulated Xpander applies the messages, Then its matrix equals the image of the editor And no interval is under the transmit delay And the queue code is unchanged.

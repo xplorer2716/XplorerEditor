@@ -6,9 +6,17 @@ knowledge base `KB-VST-vst3-knowledge-base.md`.
 ## Conclusion
 
 1. **The owner was right: the queue stays as it is.** The first proposal, one waiting value per parameter sent page by page, corrupts the modulation matrix. It is withdrawn.
-2. **The queue alone is not enough for a host.** Two automated parameters already produce more values than the synthesizer takes. The order stays right, but the delay grows: after 5 s of automation of 8 parameters, a matrix edit of the user reached the synthesizer 33 s later.
-3. **Solution kept: a table before the queue, in the plugin only.** It holds the last value the host wants for each parameter. The sending thread takes one value from it only when the queue is empty. The matrix stayed right in all the trials, and the application does not change.
+2. **Decision of the owner: the values of the host go into this queue, like those of a knob.** The increments of a movement are kept and played, and the matrix commands keep their place.
+3. **Accepted consequence: a delay when several curves play together**, since they give more values than the synthesizer takes. After 5 s of automation of 8 parameters, a matrix edit of the user reached the synthesizer 33 s later. One curve alone has no such delay.
 4. **No SysEx delay is shortened.** In all the timing trials, no interval between two messages was under the delay chosen.
+
+A table before the queue, read only when the queue is empty, was also studied. It removes the delay but drops increments as soon as several curves play together. **It is not kept.** Its measurements stay below, as a comparison.
+
+## What the queue is for
+
+- **Accept edits at once**: the window, or the host, never waits for the synthesizer.
+- **Pace**: one message per delay, whatever the speed of the edits.
+- **Keep everything, in order**: the increments of a movement are heard, and the image of the matrix stays right.
 
 ## Constraints given by the owner
 
@@ -33,7 +41,7 @@ A second agent, asked to defend the queue, read the code without running it. Its
 | Sign and amount are two ordered messages | Holds |
 | Each intermediate value of a simple knob matters | Does not hold: the messages carry absolute values |
 
-The agent recommended merging the simple values **inside** the queue. This is not kept: it changes the application and the component the matrix depends on, while a table before the queue gives the same benefit without touching it.
+The agent recommended merging the simple values **inside** the queue. This is not kept: it drops increments and changes the component the matrix depends on.
 
 ## Measurements
 
@@ -79,6 +87,20 @@ With automation: 4 simple parameters and 8 matrix amounts, changed every 4 ms du
 
 The 8 parameters are on 4 pages. "Oldest value": time since the host had left the value sent. The final values were right in every case.
 
+### Cutoff automated from 20 to 60 in one second
+
+| Delay | Curves | Design | Values of the cutoff sent | Last one at |
+|---:|---:|---|---|---:|
+| 20 ms | 1 | today, and with table | the same 40 values | 0.98 s |
+| 100 ms | 1 | today | 20 28 32 36 40 44 48 53 57 60 | 1.01 s |
+| 100 ms | 1 | with table | 20 28 32 36 40 44 48 52 57 60 | 1.01 s |
+| 20 ms | 8 | today | 28 values | 7.38 s |
+| 20 ms | 8 | with table | 20 30 40 51 60 | 1.04 s |
+| 100 ms | 8 | today | 20 28 36 40 49 53 60 | 6.66 s |
+| 100 ms | 8 | with table | **20 60** | 1.31 s |
+
+The last line shows why the table is not kept.
+
 ### Matrix edit of the user during automation
 
 One source added after 5 s of automation of 8 parameters; time until its four commands are sent, in order.
@@ -90,7 +112,7 @@ One source added after 5 s of automation of 8 parameters; time until its four co
 
 ### Longest time without a new value, with table
 
-8 parameters on 4 pages, with a curve that never gives the same value twice in a row to one parameter. The limit is RQ-VST-024.
+8 parameters on 4 pages, with a curve that never gives the same value twice in a row to one parameter. The limit is N + P + 2 delays, for N parameters on P pages.
 
 | Delay | Measured | Limit (8 + 4 + 2 delays) |
 |---:|---:|---:|
@@ -99,12 +121,9 @@ One source added after 5 s of automation of 8 parameters; time until its four co
 
 A first trial gave 508 ms at 20 ms: its curve came back to the value already sent, so nothing had to be sent.
 
-## Why a table is not a second queue
+## From the host to the queue
 
-- **One slot per automated parameter** (207): a new value replaces the former one; nothing piles up and nothing is ordered.
-- **Needed anyway**: the host gives its values on its audio thread, where `setParameter()`, which locks and allocates, is not allowed.
-- **Matrix amounts**: the table keeps the amount wanted for a line, not a command. The sign and amount commands are made by `changeModulationSourceAmount()` when the value is taken, thus with the number of the source at that moment.
-- **Priority to the user**: while the queue holds something, automation waits.
+The host gives its values on its audio thread, where nothing may lock or allocate memory; `setParameter()` and the queue do both. The value is therefore left in a slot, one per parameter, and the sending thread takes **all the changed slots at each tick** to put them in the queue. This drops nothing more than today: for a knob too, the scan reads the value once per tick. A matrix amount goes through `changeModulationSourceAmount()`, so its sign and amount commands enter the queue together, with the number of the source at that moment.
 
 ## The waits of 100 ms
 
