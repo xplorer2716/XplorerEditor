@@ -14,6 +14,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace xplorer::app
@@ -64,8 +65,18 @@ namespace xplorer::app
         /// Opens the ports of the settings, then runs the controller. In the
         /// application, its first start asks the synth for the current patch.
         void start();
+        /// Opens the ports and sets the channel of the present settings. In a
+        /// plugin, the notes held by the host are ended first. [RQ-VST-017]
+        void applySettings();
         /// Balances start(); a second call does nothing.
         void stop();
+
+        /// Runs each change of port or channel, for the plugin to end its notes
+        /// before. Unset in the application. [RQ-VST-017]
+        void setPortChangeWrapper(std::function<void(const std::function<void()>&)> wrapper)
+        {
+            _portChangeWrapper = std::move(wrapper);
+        }
 
         /// The window to inform, or nullptr. Must be called on the thread of
         /// the event dispatcher.
@@ -111,6 +122,7 @@ namespace xplorer::app
         std::shared_ptr<Audience> _audience = std::make_shared<Audience>();
         controller::XpanderController _controller;
         bool _isStarted = false;
+        std::function<void(const std::function<void()>&)> _portChangeWrapper;
         std::unique_ptr<CommandThread> _commands; // last: destroyed first, it uses the others
     };
 }

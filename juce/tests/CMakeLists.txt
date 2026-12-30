@@ -101,7 +101,9 @@ add_executable(xpl_tests_app
     # Settings of a plugin, part project, part user. [RQ-VST-010, RQ-VST-021]
     app/ProjectSettingsServiceTests.cpp
     # What the host can automate, and its permanence. [RQ-VST-004, RQ-VST-005]
-    app/HostParameterListTests.cpp)
+    app/HostParameterListTests.cpp
+    # Notes of the host. [RQ-VST-016, RQ-VST-017]
+    app/HostPlayingTests.cpp)
 target_compile_definitions(xpl_tests_app PRIVATE
     XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
 target_link_libraries(xpl_tests_app PRIVATE

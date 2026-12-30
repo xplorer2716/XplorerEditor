@@ -75,3 +75,38 @@ SCENARIO("The plugin is a silent instrument", "[RQ-VST-001][RQ-VST-012]")
         }
     }
 }
+
+SCENARIO("The host plays the synth on the channel of the settings", "[RQ-VST-016][RQ-VST-017]")
+{
+    GIVEN("channel 3 in the settings")
+    {
+        constexpr int SETTINGS_CHANNEL = 3;
+        Fixture f;
+        auto& session = f.processor->session();
+        auto chosen = session.settingsService().allUsersSettings();
+        chosen.midiConfig.midiChannel = SETTINGS_CHANNEL;
+        session.settingsService().saveSettings(chosen);
+        session.applySettings();
+        f.backend->clearSentMessages();
+        juce::AudioBuffer<float> audio(2, 64);
+
+        WHEN("the host plays a note on channel 1, asks for a program, then the output changes")
+        {
+            juce::MidiBuffer midi;
+            midi.addEvent(juce::MidiMessage::noteOn(1, 60, juce::uint8{100}), 0);
+            midi.addEvent(juce::MidiMessage::programChange(1, 5), 1);
+            f.processor->processBlock(audio, midi);
+            session.applySettings();
+
+            THEN("the note is played on channel 3, then ended, and no program changes")
+            {
+                const auto sent = f.backend->sentMessages(SYNTH_OUT);
+                REQUIRE(sent.size() == 2);
+                CHECK(sent[0][0] == 0x92);
+                CHECK(sent[0][1] == 60);
+                CHECK(sent[1][0] == 0x82);
+                CHECK(midi.isEmpty());
+            }
+        }
+    }
+}

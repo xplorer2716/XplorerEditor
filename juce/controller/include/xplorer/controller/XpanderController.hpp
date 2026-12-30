@@ -109,6 +109,9 @@ namespace xplorer::controller
         [[nodiscard]] const model::ModulationMatrixEntry& getModulationEntryByNumber(int number) const;
 
         // --- automation by a plugin host [RQ-VST-024, RQ-VST-028] ------------
+        /// Sends a note or a controller of the host on the channel of the
+        /// settings, at once. [RQ-VST-016]
+        void playFromHost(common::midi::ChannelCommand command, int data1, int data2);
         /// Called on the sending thread at each tick, before the changed
         /// parameters enter the transmit queue. Must be set before start().
         /// Unset in the application, whose transmission is unchanged.

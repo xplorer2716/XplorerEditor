@@ -124,7 +124,7 @@ namespace xplorer::app
     // through them. [RQ-BUG-002, RQ-BUG-003, ADR-BUG-002 (DEC-BUG-005, DEC-BUG-006)]
     void Session::start()
     {
-        applyMidiSettings(_controller, *_settingsService);
+        applySettings();
         if (_product == Product::Plugin)
         {
             _controller.startWithoutSynchronizing(); // [RQ-VST-012]
@@ -134,6 +134,20 @@ namespace xplorer::app
             _controller.start();
         }
         _isStarted = true;
+    }
+
+    // [RQ-VST-017]
+    void Session::applySettings()
+    {
+        const auto apply = [this] { applyMidiSettings(_controller, *_settingsService); };
+        if (_portChangeWrapper)
+        {
+            _portChangeWrapper(apply);
+        }
+        else
+        {
+            apply();
+        }
     }
 
     // Must run while the output is still open, for the all-notes-off it sends.

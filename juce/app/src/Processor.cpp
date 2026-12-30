@@ -11,6 +11,10 @@ namespace xplorer::app
     {
         constexpr int PROGRAM_COUNT = 1; // VST3 wants one; the patches are not host programs
         constexpr int ONLY_PROGRAM = 0;
+        constexpr std::uint8_t COMMAND_MASK = 0xF0;
+        constexpr std::uint8_t PROGRAM_CHANGE = 0xC0;
+        constexpr std::uint8_t SYSTEM_MESSAGE = 0xF0;
+        constexpr int LONGEST_CHANNEL_MESSAGE = 3;
     }
 
     // [RQ-VST-001]
@@ -29,11 +33,22 @@ namespace xplorer::app
             *this, _session->controller(),
             [this] { updateHostDisplay(ChangeDetails{}.withNonParameterStateChanged(true)); });
         _session->controller().setTickHandler([this] { _hostParameters->applyHostChanges(); });
+        // [RQ-VST-016, RQ-VST-017]
+        _hostPlaying = std::make_unique<HostPlaying>(
+            [&controller = _session->controller()](const PlayedMessage& message)
+            {
+                controller.playFromHost(static_cast<common::midi::ChannelCommand>(message.command), message.data1,
+                                        message.data2);
+            });
+        _session->setPortChangeWrapper([this](const std::function<void()>& apply) { _hostPlaying->change(apply); });
         _session->start();
     }
 
     // [RQ-VST-003]
-    Processor::~Processor() = default;
+    Processor::~Processor()
+    {
+        _session->setPortChangeWrapper({});
+    }
 
     // [RQ-VST-001]
     const juce::String Processor::getName() const
@@ -45,7 +60,10 @@ namespace xplorer::app
     void Processor::prepareToPlay(double, int) {/* no sound is made */}
 
     // [RQ-VST-001]
-    void Processor::releaseResources() {/* no sound is made */}
+    void Processor::releaseResources()
+    {
+        _hostPlaying->requestRelease(); // the host stops calling the plugin [RQ-VST-017]
+    }
 
     // [ADR-VST-001 (DEC-VST-003)]
     bool Processor::isBusesLayoutSupported(const BusesLayout& layout) const
@@ -53,10 +71,27 @@ namespace xplorer::app
         return layout.inputBuses.isEmpty() && layout.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
     }
 
-    // What the host left in the buffers must be neither heard nor sent back.
-    // [RQ-VST-023, ADR-VST-001 (DEC-VST-003)]
+    // What the host left in the buffers must be neither heard nor sent back. A
+    // program change would replace the sound of the project, and an export goes
+    // faster than the synth can play.
+    // [RQ-VST-016, RQ-VST-023, ADR-VST-001 (DEC-VST-003)]
     void Processor::processBlock(juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
     {
+        if (!isNonRealtime())
+        {
+            _hostPlaying->keepAwake();
+            for (const auto metadata : midi)
+            {
+                const auto status = metadata.data[0];
+                const auto command = static_cast<std::uint8_t>(status & COMMAND_MASK);
+                if (metadata.numBytes <= LONGEST_CHANNEL_MESSAGE && command < SYSTEM_MESSAGE
+                    && command != PROGRAM_CHANGE)
+                {
+                    _hostPlaying->put({command, metadata.numBytes > 1 ? metadata.data[1] : std::uint8_t{0},
+                                       metadata.numBytes > 2 ? metadata.data[2] : std::uint8_t{0}});
+                }
+            }
+        }
         audio.clear();
         midi.clear();
     }

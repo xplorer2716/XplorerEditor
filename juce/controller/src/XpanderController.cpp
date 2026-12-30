@@ -868,6 +868,15 @@ namespace xplorer::controller
 
     // --- automation by a plugin host [RQ-VST-024, RQ-VST-028, ADR-VST-001 (DEC-VST-007)] ---
 
+    // [RQ-VST-016]
+    void XpanderController::playFromHost(ChannelCommand command, int data1, int data2)
+    {
+        if (verifySynthOutputDevice())
+        {
+            sendDataToSynthOutputDevice(MidiMessage::channelMessage(command, tone().midiChannel(), data1, data2));
+        }
+    }
+
     void XpanderController::setTickHandler(std::function<void()> handler)
     {
         _tickHandler = std::move(handler);

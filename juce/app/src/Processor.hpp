@@ -7,6 +7,8 @@
 #include "HostParameters.hpp"
 #include "SessionFactory.hpp"
 
+#include "xplorer/app/HostPlaying.hpp"
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 namespace xplorer::app
@@ -50,6 +52,7 @@ namespace xplorer::app
         // Before the session, whose sending thread uses them: destroyed after it.
         std::unique_ptr<HostParameters> _hostParameters;
         std::unique_ptr<Session> _session;
+        std::unique_ptr<HostPlaying> _hostPlaying; // ends its notes while the output is open
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)
     };

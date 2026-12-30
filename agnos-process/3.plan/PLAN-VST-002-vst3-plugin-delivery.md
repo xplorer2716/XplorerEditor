@@ -73,15 +73,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-009: Transmit the playing of the host
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Send the notes of the host and end the held ones.
 - **Requirement refs**: RQ-VST-016, RQ-VST-017, RQ-VST-023
 - **ADR refs**: ADR-VST-001 (DEC-VST-006)
 - **Acceptance Criteria** (Gherkin): Given a held note, When the plugin is removed, Then its end is sent.
 - **Dependencies**: TASK-VST-007
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 225/225, 0 skipped, no existing test modified. A note on channel 1 is sent on channel 3 of the settings, then ended when the output changes; same when the plugin goes; a full line leaves no note held. Program changes of the host are not sent.
+- **Assumptions**: A program change of the host is ignored: it would replace the sound of the project. Nothing is played during an export faster than real time.
 
 ### TASK-VST-010: Save the state in the project
 - **Tier**: L

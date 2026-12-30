@@ -1086,7 +1086,7 @@ TASK-VST-005|26-37|Done|Prove the order of the messages
 TASK-VST-006|38-49|Done|Free the message thread
 TASK-VST-007|50-61|Done|Build both formats
 TASK-VST-008|62-73|Done|Expose the host parameters
-TASK-VST-009|74-85|Not Started|Transmit the playing of the host
+TASK-VST-009|74-85|Done|Transmit the playing of the host
 TASK-VST-010|86-97|Not Started|Save the state in the project
 TASK-VST-011|98-109|Not Started|Send the sound on reload
 TASK-VST-012|110-121|Not Started|Adapt the plugin window
