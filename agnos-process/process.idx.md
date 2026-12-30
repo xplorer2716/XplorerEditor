@@ -801,7 +801,7 @@ TASK-BLD-021|85-90|Done|README.md functional-description rewrite
 TASK-BLD-022|91-96|Done|`main`-branch alpha pre-release
 TASK-MAC-001|97-102|Done|macOS Release CI build
 TASK-MAC-002|103-108|Done|macOS Debug CI build
-TASK-MAC-003|109-114|In Progress|Shared alpha pre-release across all build workflows
+TASK-MAC-003|109-114|Done (closed 2026-12-30, owner) — mechanism since superseded by ADR-BLD-003 (RQ-BLD-013 superseded; `alpha-prerelease` action removed)|Shared alpha pre-release across all build workflows
 TASK-MAC-004|115-120|Done|macOS portability fix
 TASK-MAC-005|121-126|Done|Naming symmetry on the load side
 TASK-BLD-023|127-132|Done|Alpha tag readability
