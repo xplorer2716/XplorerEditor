@@ -1098,5 +1098,5 @@ TASK-VST-012|110-121|Done|Adapt the plugin window
 TASK-VST-013|122-133|Done|Deliver both products
 TASK-VST-014|134-145|Done|Show the transfer progress on the VFD
 TASK-VST-015|146-157|Done|Refuse to close while a bank is sent
-TASK-VST-016|158-168|In Progress|Validate on a real Xpander
+TASK-VST-016|158-168|Done|Validate on a real Xpander
 @agnos-process/3.plan/implementation-plan.md

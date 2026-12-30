@@ -104,7 +104,7 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Acceptance Criteria** (Gherkin): Given a reloaded project, When the synthesizer restarts, Then its programs are unchanged.
 - **Dependencies**: TASK-VST-010
 - **Assignee**: AI, trial by a human
-- **Verification**: Blocked: needs a real synthesizer. Trial: note the sound of program P; in the application, go to P, load another patch from a file, do not store; switch the synthesizer off then on; P must have its first sound. Until then, a plugin sends nothing when a project opens.
+- **Verification**: Trial made on 2026-12-30: a dump alone replaces the program in the memory. The requirement cannot be met as written; blocked until the owner decides. A plugin sends nothing when a project opens.
 - **Assumptions**: None
 
 ### TASK-VST-012: Adapt the plugin window
@@ -157,12 +157,12 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-016: Validate on a real Xpander
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Run the cases of RQ-TST-009 on the Xpander of the owner and report them.
 - **Requirement refs**: RQ-TST-009
 - **ADR refs**: ADR-VST-001
 - **Acceptance Criteria** (Gherkin): those of RQ-TST-009.
 - **Dependencies**: TASK-VST-015
 - **Assignee**: AI; V7 heard by a human
-- **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 right for the notes, the pedal sent but not heard; V8 to V11 pending
+- **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 right for the notes, the pedal sent but not heard; V8, V10 and V11 right; V9 right from 50 ms, wrong at 20 and 30 ms (pages not followed). Memory at the end: 0 byte of 52200 differs
 - **Assumptions**: None

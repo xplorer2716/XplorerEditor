@@ -28,11 +28,50 @@ The pedal leaves the plugin as from any keyboard. Whether this Xpander follows c
 which was not checked: to try with a pedal on a MIDI keyboard. Two first trials gave no sound; its cause, on the side of the
 synthesizer, was found by the owner.
 
+## 2026-12-30, V8 to V11
+
+| Case | Result | Measured |
+|---|---|---|
+| V8 project | right | sound, program and output back in the editor; 0 message sent |
+| V9 at 20 ms | **wrong** | 4 parameters and the matrix of the synthesizer differ from the editor |
+| V9 at 30 ms | **wrong** | 1 parameter and 3 matrix pages differ |
+| V9 at 50 ms | right | all the parameters and the whole matrix equal; 351 messages |
+| V9 at 100 ms | right | the same |
+| V10 bank sent | right | 200 steps on the display, up to 200/200, in 30 s; then the patch again |
+| V11 whole memory | right | 0 byte of 52200 differs from the first file, before V10 and after it |
+
+Program 99 was put back after each V9, and read again: 0 byte differs.
+
+### What fails under 50 ms: the change of page
+
+The values that went wrong were applied on the **page selected before**, to the parameter with the same button number:
+
+| Sent | Found on the synthesizer | Same button |
+|---|---|---|
+| ENV 3 attack | VCF resonance 27 | 09 |
+| LFO 2 speed 30 | ENV 3 delay 30 | 08 |
+
+The messages sent were right (V5, and the same check inside V9), so the order of the queue is not the cause: this Xpander did
+not follow a page selected 20 or 30 ms before the value. V3, on one page only, could not show it. The sending loop is that of the
+application: moving from page to page quickly in the application should give the same fault. It was not tried.
+
+The trials used 5 automated values on 4 pages and random matrix edits, thus a change of page for almost each value. One run was
+made for each delay.
+
+### A dump writes the memory of the synthesizer
+
+A patch dump alone, without a store command, replaced program 99 in the memory: read back after going to another program, 0 byte
+differed from the dump. Consequences:
+
+- sending the sound of a project when it opens (RQ-VST-011) would **overwrite a program**, against its own statement;
+- "load a patch" in the application writes the program too, as before the VST3 work.
+
 ## Limits
 
-- V5 checks the messages that were sent, not the matrix of the synthesizer: V9 does it.
-- V3 and V4 do not prove that the synthesizer applied the values: V9 does it too.
-- The first run reported errors in V2 and V4. They came from the validation program, which did not expect the "all notes off" of the application and counted the messages before they were sent. It was corrected, and all the cases run again.
+- One instrument, one MIDI interface, one run of V9 for each delay.
+- V9 stores what the synthesizer plays, without a dump of the editor, which would have hidden the lost values.
+- The first run of the program reported errors of its own in V2, V4 and V8, and did not put program 99 back: a store command sent
+  after the dump wrote the sound being played. Program 99 was repaired from the saved file, and the program corrected.
 
 ## Seen on the way
 
@@ -41,4 +80,5 @@ synthesizer, was found by the owner.
 
 ## Left
 
-The pedal of V7 on a keyboard; V8 to V11; the comparison of the whole memory.
+- The pedal of V7, on a keyboard.
+- Decisions of the owner: the transmit delay of the plugin, 30 ms by default today; what to do of RQ-VST-011.

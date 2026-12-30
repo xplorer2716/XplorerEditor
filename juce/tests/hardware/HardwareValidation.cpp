@@ -2,7 +2,8 @@
 //
 //   xpl_hardware_validation <output> <input> <saved memory .syx> <case>...
 //
-// V1 to V7 write nothing in the memory of the synth. Each message is printed to
+// V1 to V8 and V11 write nothing in the memory of the synth. V9 uses program 99,
+// then puts it back; V10 rewrites the whole memory with the saved one. Each message is printed to
 // <case>.log in the current folder. [RQ-TST-009]
 
 #include "../support/MessageLoop.hpp"
@@ -31,7 +32,7 @@ using Bytes = std::vector<std::uint8_t>;
 
 namespace
 {
-    constexpr int DELAY_MILLISECONDS = 20;
+    int transmitDelay = 20; // XPL_DELAY changes it
     constexpr std::size_t COMMAND = 3;
     constexpr std::size_t PROGRAM = 5;
     constexpr std::size_t VALUE = 9;
@@ -163,10 +164,19 @@ namespace
         [[nodiscard]] std::unique_ptr<common::midi::MidiOutputPort> openOutput(const std::string& name) override
         {
             auto port = _real.openOutput(name);
-            return port == nullptr ? nullptr : std::make_unique<JournalOutput>(std::move(port), _journal);
+            if (port == nullptr)
+            {
+                return nullptr;
+            }
+            auto opened = std::make_unique<JournalOutput>(std::move(port), _journal);
+            _output = opened.get();
+            return opened;
         }
+        /// For what the product never sends by itself.
+        void send(const Bytes& bytes) { _output->send(common::midi::MidiMessage::sysEx(bytes)); }
 
     private:
+        JournalOutput* _output = nullptr;
         common::midi::JuceMidiBackend _real;
         Journal& _journal;
     };
@@ -180,11 +190,12 @@ namespace
             auto chosen = service->allUsersSettings();
             chosen.midiConfig.synthOutputDeviceName = outputName;
             chosen.midiConfig.synthInputDeviceName = inputName;
-            chosen.midiConfig.sysexTransmitDelay = DELAY_MILLISECONDS;
+            chosen.midiConfig.sysexTransmitDelay = transmitDelay;
             chosen.midiConfig.automationTable.clear();
             service->saveSettings(chosen);
-            auto made = std::make_unique<app::Session>(std::make_unique<JournalBackend>(journal), std::move(service),
-                                                       loop, "Xplorer", product);
+            auto ports = std::make_unique<JournalBackend>(journal);
+            backend = ports.get();
+            auto made = std::make_unique<app::Session>(std::move(ports), std::move(service), loop, "Xplorer", product);
             if (product == app::Product::Plugin)
             {
                 plugin = std::make_unique<app::Processor>(std::move(made)); // starts it, as in a host
@@ -227,6 +238,7 @@ namespace
 
         Journal journal; // first: the ports use it to their end
         std::shared_ptr<testing::MessageLoop> loop = std::make_shared<testing::MessageLoop>();
+        JournalBackend* backend = nullptr;
         std::unique_ptr<app::Session> application;
         std::unique_ptr<app::Processor> plugin;
         app::Session* session = nullptr;
@@ -331,7 +343,7 @@ namespace
             move(LAST);
             bench.deliverUntilSilent();
             const auto sent = bench.journal.messages(true);
-            check(shortestInterval(sent) >= DELAY_MILLISECONDS - 1.0,
+            check(shortestInterval(sent) >= transmitDelay - 1.0,
                   "shortest interval " + std::to_string(shortestInterval(sent)) + " ms");
             return valuesOf(sent);
         };
@@ -376,19 +388,26 @@ namespace
         check(picture() == shown, "the window still shows the same page");
     }
 
-    void v5(Bench& bench)
+    void goTo(Bench& bench, int program)
+    {
+        bench.session->run([&bench, program]
+                           { bench.controller().sendProgramChangeAndGetSinglePatchFromSynth(program); });
+        bench.loop->deliverUntilIdle(*bench.session);
+        bench.deliverFor(1s);
+    }
+
+    /// Random edits of the matrix during the automation of three parameters and
+    /// two amounts, from the patch of `program`.
+    void editDuringAutomation(Bench& bench, int program)
     {
         constexpr int EDITS = 40;
         constexpr int LAST_DESTINATION = 3;
         constexpr int LAST_SOURCE = 20;
         auto& editor = bench.controller();
         const int none = static_cast<int>(model::EnumModulationSourcesModMatrix::NONE);
-        // From the patch of a program, known by both sides.
-        bench.session->run([&editor] { editor.sendProgramChangeAndGetSinglePatchFromSynth(0); });
-        bench.loop->deliverUntilIdle(*bench.session);
-        bench.deliverFor(1s);
+        goTo(bench, program);
         testing::SimulatedXpander synth;
-        synth.receive(savedPatches[0]);
+        synth.receive(savedPatches[program]);
         bench.journal.clear();
 
         std::atomic isPlaying{true};
@@ -448,9 +467,191 @@ namespace
         }
         check(synth.commandsWithoutSource() == 0, "commands to a missing source: " + std::to_string(synth.commandsWithoutSource()));
         check(synth.matrix() == testing::SimulatedXpander::imageOf(editor), "the messages sent rebuild the matrix of the editor");
-        check(shortestInterval(sent) >= DELAY_MILLISECONDS - 1.0,
+        check(shortestInterval(sent) >= transmitDelay - 1.0,
               std::to_string(sent.size()) + " messages, shortest interval " + std::to_string(shortestInterval(sent)) + " ms");
         std::cout << "        received meanwhile: " << bench.journal.messages(false).size() << std::endl;
+    }
+
+    void v5(Bench& bench)
+    {
+        editDuringAutomation(bench, 0);
+    }
+
+    void v8(Bench& bench)
+    {
+        goTo(bench, 41);
+        bench.automate("VCF_FREQ", 77);
+        bench.automate("ENV_2_DECAY", 33);
+        bench.deliverUntilSilent();
+        // Without the program number, which the editor keeps apart.
+        const auto sound = [&]
+        {
+            auto bytes = bench.controller().patchBytes();
+            bytes[PROGRAM] = 0;
+            return bytes;
+        };
+        const auto wanted = sound();
+        juce::MemoryBlock project;
+        bench.plugin->getStateInformation(project);
+        goTo(bench, 42);
+        check(sound() != wanted, "another sound before the project is opened");
+        bench.journal.clear();
+        bench.plugin->setStateInformation(project.getData(), static_cast<int>(project.getSize()));
+        bench.deliverFor(2s);
+        check(sound() == wanted, "the sound of the project is back in the editor");
+        check(bench.controller().currentProgramNumber() == 41, "its program too");
+        check(bench.controller().hasSynthOutput(), "its output is open");
+        check(bench.journal.messages(true).empty(),
+              "messages sent: " + std::to_string(bench.journal.messages(true).size()));
+    }
+
+    /// The last patch the synth sent.
+    Bytes lastPatch(const Bench& bench)
+    {
+        Bytes found;
+        for (const auto& each : bench.journal.messages(false))
+        {
+            if (each.bytes.size() == PATCH_LENGTH)
+            {
+                found = each.bytes;
+            }
+        }
+        return found;
+    }
+
+    /// The synth stores what it plays, without a dump of the editor, which would
+    /// hide a value lost on the way.
+    void v9(Bench& bench)
+    {
+        constexpr int PROGRAM_USED = 99;
+        constexpr std::uint8_t STORE = 0x07;
+        const Bytes store{common::midi::SYSEX_START, 0x10, 0x02, STORE, PROGRAM_USED, common::midi::SYSEX_END};
+        editDuringAutomation(bench, PROGRAM_USED);
+        model::XpanderTone edited;
+        edited.fromByteArray(bench.controller().patchBytes());
+        const auto image = testing::SimulatedXpander::imageOf(bench.controller());
+
+        bench.backend->send(store);
+        bench.deliverFor(500ms);
+        goTo(bench, 0); // so that the patch is read from the memory
+        bench.journal.clear();
+        goTo(bench, PROGRAM_USED);
+        const auto stored = lastPatch(bench);
+        check(!stored.empty() && stored[PROGRAM] == PROGRAM_USED, "program 99 read back");
+        check(stored != savedPatches[PROGRAM_USED], "the synth has stored something else than the saved patch");
+        if (!stored.empty())
+        {
+            model::XpanderTone real;
+            real.fromByteArray(stored);
+            int different = 0;
+            for (const auto& entry : edited.parameterMap())
+            {
+                const auto isMatrix = entry.name.starts_with("MOD_");
+                if (const int value = real.parameterMap().at(entry.name).value();
+                    !isMatrix && value != entry.parameter->value())
+                {
+                    ++different;
+                    std::cout << "        " << entry.name << ": editor " << entry.parameter->value() << ", synth " << value
+                              << std::endl;
+                }
+            }
+            check(different == 0, "parameters that differ: " + std::to_string(different));
+            testing::SimulatedXpander asStored;
+            asStored.receive(stored);
+            check(asStored.matrix() == image, "the matrix of the synth is that of the editor");
+            const auto onSynth = asStored.matrix();
+            for (const auto& [page, sources] : image)
+            {
+                const auto found = onSynth.find(page);
+                if (found == onSynth.end() || found->second != sources)
+                {
+                    std::cout << "        page " << page.first << "/" << page.second << " differs" << std::endl;
+                }
+            }
+        }
+
+        // The dump alone: the synth writes it in the memory. A store command
+        // after it would write the sound being played instead.
+        goTo(bench, 0);
+        bench.backend->send(savedPatches[PROGRAM_USED]);
+        bench.deliverFor(500ms);
+        goTo(bench, 0);
+        bench.journal.clear();
+        goTo(bench, PROGRAM_USED);
+        check(lastPatch(bench) == savedPatches[PROGRAM_USED], "program 99 has its first content again");
+    }
+
+    std::string savedPath;
+
+    void v10(Bench& bench)
+    {
+        const auto window = std::make_unique<app::MainComponent>(*bench.session);
+        const app::DisplayPanel* display = nullptr;
+        for (auto* child : window->getChildren())
+        {
+            display = display == nullptr ? dynamic_cast<const app::DisplayPanel*>(child) : display;
+        }
+        std::vector<juce::String> seen;
+        const auto start = Clock::now();
+        window->restoreBank(savedPath);
+        while (bench.session->isBusy())
+        {
+            bench.deliverFor(10ms);
+            if (const auto line = display->lines()[0]; seen.empty() || seen.back() != line)
+            {
+                seen.push_back(line);
+            }
+        }
+        const auto count = std::ranges::count_if(seen, [](const auto& line) { return line.startsWith("SENDING BANK"); });
+        const auto isEnd = [](const auto& line) { return line == "SENDING BANK 200/200"; };
+        check(count == 200, "steps shown on the display: " + std::to_string(count));
+        check(std::ranges::any_of(seen, isEnd), "the last one is 200/200");
+        check(!seen.back().startsWith("SENDING"), "the display then shows \"" + seen.back().toStdString() + "\"");
+        std::cout << "        " << std::chrono::duration<double>(Clock::now() - start).count() << " s" << std::endl;
+        bench.deliverFor(1s);
+    }
+
+    void v11(Bench& bench)
+    {
+        struct Follower final : app::SessionListener
+        {
+            void onParameterChanged(const std::string&, int) override {}
+            void onFullToneChanged() override {}
+            void onPageChanged(const controller::PageChangeEvent&) override {}
+            void onModulationEntryChanged(const controller::ModulationEntryChangeEvent&) override {}
+            void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) override
+            {
+                steps += 1;
+                isDone = !event.isWaitingForAllDataDumpRequest;
+            }
+            void onMidiActivity(controller::EnumMidiDevice) override {}
+            void onBusyChanged(bool) override {}
+            void onNotice(const std::string&) override {}
+            void onSendingProgress(int, int) override {}
+            int steps = 0;
+            bool isDone = false;
+        } follower;
+        bench.session->setListener(&follower);
+        const juce::TemporaryFile file(".syx");
+        bench.controller().backupAllDataDumpToFile(file.getFile().getFullPathName().toStdString());
+        constexpr auto LONGEST = 90s;
+        for (const auto start = Clock::now(); !follower.isDone && Clock::now() - start < LONGEST;)
+        {
+            bench.deliverFor(50ms);
+        }
+        bench.session->setListener(nullptr);
+        check(follower.isDone, "steps received: " + std::to_string(follower.steps));
+        juce::MemoryBlock now;
+        juce::MemoryBlock saved;
+        file.getFile().loadFileAsData(now);
+        juce::File(savedPath).loadFileAsData(saved);
+        std::size_t different = now.getSize() == saved.getSize() ? 0 : saved.getSize();
+        for (std::size_t i = 0; different < saved.getSize() && i < saved.getSize(); ++i)
+        {
+            different += now[i] == saved[i] ? 0 : 1;
+        }
+        check(different == 0, "bytes that differ from the saved memory: " + std::to_string(different) + " of "
+                                  + std::to_string(saved.getSize()));
     }
 
     /// Heard by a human: a chord, the same held by the pedal alone, then a chord
@@ -539,8 +740,11 @@ int main(int count, char** arguments)
         return 1;
     }
     const juce::ScopedJuceInitialiser_GUI juceInit;
+    transmitDelay = juce::SystemStats::getEnvironmentVariable("XPL_DELAY", juce::String(transmitDelay)).getIntValue();
+    std::cout << "transmit delay " << transmitDelay << " ms" << std::endl;
     outputName = arguments[1];
     inputName = arguments[2];
+    savedPath = arguments[3];
     std::ifstream saved(arguments[3], std::ios::binary);
     const Bytes memory(std::istreambuf_iterator<char>(saved), {});
     for (const auto& frame : common::midi::SysexStreamIterator::allMessages(memory))
@@ -558,7 +762,9 @@ int main(int count, char** arguments)
     const std::map<std::string, std::pair<app::Product, void (*)(Bench&)>> cases{
         {"V1", {app::Product::Plugin, v1}}, {"V2", {app::Product::Application, v2}}, {"V3", {app::Product::Plugin, v3}},
         {"V4", {app::Product::Plugin, v4}}, {"V5", {app::Product::Plugin, v5}},      {"V6", {app::Product::Plugin, v6}},
-        {"V7", {app::Product::Plugin, v7}}};
+        {"V7", {app::Product::Plugin, v7}},       {"V8", {app::Product::Plugin, v8}},
+        {"V9", {app::Product::Plugin, v9}},       {"V10", {app::Product::Plugin, v10}},
+        {"V11", {app::Product::Plugin, v11}}};
     for (int i = FIRST_CASE; i < count; ++i)
     {
         const std::string name = arguments[i];

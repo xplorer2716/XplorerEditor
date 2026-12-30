@@ -58,7 +58,7 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 | V6 | TASK-VST-006 | In a plugin session: program up, down, go to | call back within 50 ms; right patch received each time | no |
 | V7 | TASK-VST-009 | Host plays a chord and the pedal, then the output is closed with the notes held | owner hears the chord, then silence | no |
 | V8 | TASK-VST-010 | Save a project, change the sound, open the project again | patch and settings back in the editor, nothing sent | no |
-| V9 | TASK-VST-005, 008 | Store the sound made by V3 to V5 in program 99, read it back | parameters and matrix equal to those of the editor; program 99 then put back | **program 99** |
+| V9 | TASK-VST-005, 008 | From program 99, automate and edit as in V5, let the synthesizer store what it plays (no dump of the editor), read it back | parameters and matrix equal to those of the editor; program 99 then put back | **program 99** |
 | V10 | TASK-VST-014 | Send the saved bank, follow the progress | n/total up to the end, one message at a time; memory equal to the first file | **whole memory** |
 | V11 | TASK-VST-014 | Receive all the memory again | n/total up to the end; file equal to the first one | no |
 
