@@ -95,16 +95,16 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Verification**: Suite 229/229, 0 skipped, no existing test modified. A state given to another plugin: same patch bytes, program, matrix and MIDI settings; five faulty states refused without a change; absent output named, sound kept, next save identical; an output refused to a second plugin of the process until the first goes. Validator passed.
 - **Assumptions**: The preferences file of the user is written only when a preference changes, thus not when a project opens. Restoring a project sends nothing (TASK-VST-011).
 
-### TASK-VST-011: Send the sound on reload
-- **Tier**: M
-- **Status**: Blocked
-- **Description**: Try on a real synthesizer whether a dump changes a program, then send the sound of the project.
+### TASK-VST-011: Agree with the synthesizer on project opening
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Read the program of the project, compare it, and ask when it differs. Replaces the sending of the sound, which would overwrite a program (trial of 2026-12-30).
 - **Requirement refs**: RQ-VST-011
-- **ADR refs**: ADR-VST-001 (DEC-VST-008)
-- **Acceptance Criteria** (Gherkin): Given a reloaded project, When the synthesizer restarts, Then its programs are unchanged.
+- **ADR refs**: ADR-VST-001 (DEC-VST-009, DEC-VST-015)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-011, with a simulated synthesizer, then the first two on the real one.
 - **Dependencies**: TASK-VST-010
-- **Assignee**: AI, trial by a human
-- **Verification**: Trial made on 2026-12-30: a dump alone replaces the program in the memory. The requirement cannot be met as written; blocked until the owner decides. A plugin sends nothing when a project opens.
+- **Assignee**: AI
+- **Verification**: Pending
 - **Assumptions**: None
 
 ### TASK-VST-012: Adapt the plugin window

@@ -102,14 +102,40 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 - **Acceptance Criteria**: Given two instances with different outputs, When the project is reopened, Then each one opens its own.
 - **Dependencies**: RQ-SET-002
 
-### RQ-VST-011: Sound sent on project reload
+### RQ-VST-011: Agreement with the synthesizer on project opening
 - **Category**: Functional
-- **EARS Type**: Event-driven
-- **Statement**: WHEN the host gives back a state and its output is open, the plugin SHALL send the complete patch to the synthesizer without storing it in a program.
-- **Rationale**: Confirmed by the owner on 2026-12-30.
+- **EARS Type**: Complex
+- **Statement**: WHILE its synthesizer input and output are open, WHEN the host gives the plugin its first state after its creation, the plugin SHALL read from the synthesizer the program of the project, compare it with the sound of the project, and, IF they differ, THEN keep the sound of the project in the editor and ask the user what to do.
+- **Reading**: the program of the project is selected, then its patch requested; the answer is compared, not loaded in the editor. The program number is left out of the comparison, the name is not.
+- **Outcomes**:
+
+| Case | Editor | Synthesizer | User |
+|---|---|---|---|
+| Same sound | project | unchanged | told nothing |
+| Different sound | project, until the answer | unchanged, until the answer | asked |
+| No answer within 2 s | project | unchanged | told that the synthesizer did not answer |
+| Input or output closed | project | nothing sent | told as in RQ-VST-013, for the output |
+
+- **Question**, titled "Project sound": `Program 41 of the synthesizer differs from the sound of this project.`
+
+| Button | Effect |
+|---|---|
+| `Use the synthesizer's` | the patch read replaces the sound in the editor; the host is told that the project is modified |
+| `Send the project's` | the sound of the project is sent; the button is preceded by `Sending overwrites program 41 of the synthesizer.` |
+| `Later`, or the dialog closed | nothing; the synchronize button (RQ-VST-018) then takes the sound of the synthesizer, and the store button writes that of the project |
+
+- **Window closed**: many hosts open a project without the window of the plugin. The reading is done, and the question waits for the window to open.
+- **Later states**: a host can give a state again, on undo for example. The plugin then reads nothing, asks nothing and sends nothing: only the editor changes.
+- **Known effect**: the synthesizer changes program, so a sound being edited on it and not stored is lost.
+- **Rationale**: sending a patch overwrites a program of the Xpander, seen on 2026-12-30 (`KB-VST-hardware-validation.md`), so the first version of this requirement, sending without storing, cannot be met. Reading is harmless; decision of the owner, 2026-12-30.
 - **Priority**: Must
-- **Acceptance Criteria**: Given a program P of the synthesizer, When a project is reloaded and the synthesizer switched off then on, Then P holds its earlier sound.
-- **Dependencies**: RQ-VST-009, RQ-VST-010
+- **Acceptance Criteria**:
+  - Given a synthesizer whose program is that of the project, When the project is opened, Then one program change and one request are sent, no patch is sent, and nothing is asked.
+  - Given a program that differs, When the project is opened, Then the editor shows the sound of the project and the question appears once, when the window opens.
+  - Given the question, When each button is chosen in turn, Then the editor and the synthesizer hold what the table says, and a patch is sent only by `Send the project's`.
+  - Given a synthesizer that does not answer, When 2 s have passed, Then the user is told and the plugin works as usual.
+  - Given a project already open, When the host gives another state, Then nothing is sent.
+- **Dependencies**: RQ-VST-009, RQ-VST-010, RQ-VST-013, RQ-VST-018, RQ-VST-025, RQ-CTL-006
 
 ### RQ-VST-012: Silence without a saved state
 - **Category**: Functional

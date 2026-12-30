@@ -67,6 +67,10 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Statement**: The `Session` SHALL report the progress of a bank transfer to the window, which shows it on the VFD in both products, for replacing `ProgressWindow` and `juce::ThreadWithProgressWindow` (RQ-GUI-084).
 - **Rationale**: Decision of the owner. The restoration of the application then runs on the command thread of DEC-VST-009, for this command only: its other commands keep their present thread. Approved by the owner on 2026-12-30.
 
+### DEC-VST-015: Patch read apart from the edited one
+- **Statement**: The controller SHALL give the patch asked for a comparison to the `Session`, instead of loading it, for leaving the sound of the project untouched (RQ-VST-011).
+- **Rationale**: A patch received replaces the edited one today, whatever asked for it. The request is a command of DEC-VST-009. The application never asks for a comparison, so its reception does not change. Approved by the owner on 2026-12-30.
+
 ## Consequences
 - **Easier**: one code for both products; recall of the sound with the project.
 - **Harder**: the session leaves `MainComponent` (1620 lines), the riskiest step; it comes first, without a change of behaviour.
@@ -74,7 +78,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
   - the plugin and manufacturer codes and the identifiers never change after the first published version;
   - several curves together arrive late, and so do the edits made meanwhile: 8 curves for 5 s took 34 s more to send, at 20 ms. The manual must say it;
   - on Windows, a port already open in the host may be refused to the plugin;
-  - RQ-VST-011 needs a trial on a real Xpander first: the code does not prove that a dump leaves the program unchanged.
+  - a dump overwrites a program of the Xpander: a plugin sends the sound of a project only when the user asks for it (RQ-VST-011).
 
 ## Alternatives Considered
 - **One host parameter per visible control, plus a page parameter**: 1-1 with the window, but two envelopes could not be automated together, and changing the page would change what a curve means.
