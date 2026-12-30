@@ -133,14 +133,16 @@ These waits (`DELAY_BETWEEN_MESSAGES`) are limits of the synthesizer and stay. T
 
 The matrix image has no lock. In the trials, the edits of the user and the automated amounts took turns under one lock, added by the bench. The plugin must do the same, or a sequence could be cut in two (DEC-VST-005).
 
-## Weaknesses seen in the present code
+## Potential defects of the application
 
-Read in the code, **not reproduced**; outside of this work unless the owner decides otherwise.
+Read in the code, **not reproduced**. **Listed only**: the owner decided on 2026-12-30 that the VST3 work does not correct them. Add here those found later.
 
-1. **Page changed at the wrong moment**: the sending thread selects a page then waits; if the user clicks another page during this wait, the parameter goes to the wrong page (`sendPageUpdate()`, `workerThreadProc()`). Automation makes this more likely, so TASK-VST-005 must cover it.
+1. **Page changed at the wrong moment**: the sending thread selects a page then waits; if the user clicks another page during this wait, the parameter goes to the wrong page (`sendPageUpdate()`, `workerThreadProc()`). Automation makes this more likely in the plugin.
 2. **Old values after a panel edit**: a knob turned on the synthesizer updates the model, but older values still in the queue leave afterwards.
 3. **Program change with a full queue**: the queue is not emptied, so old edits can reach the new program until its dump arrives.
-4. **Several controllers mapped to parameters, in the application**: same growth as in the table above.
+4. **Several controllers mapped to parameters, in the application**: same delay as in the table above.
+5. **Edits lost by a restart**: the changed flag is cleared when a value enters the queue, and `stop()` empties the queue; values waiting when a bank is requested are not sent again (`getSingleTonesFromSynth()`).
+6. **Negative matrix amount**: between `setValue()` and `setChanged(false)` in `changeModulationSourceAmount()`, the sending thread could queue the signed value, which is not a valid SysEx byte.
 
 ## Limits of the evidence
 

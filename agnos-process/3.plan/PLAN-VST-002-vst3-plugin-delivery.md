@@ -1,7 +1,7 @@
 # PLAN-VST-002: VST3 plugin delivery
 
 ## Overview
-Implements FTR-VST-001. The first three tasks also serve the application and change no visible behaviour.
+Implements FTR-VST-001. The behaviour of the application does not change; its potential defects are listed in `KB-VST-transmit-queue-report.md`, not corrected.
 
 ## References
 - **Requirements**: RQ-VST-001 to RQ-VST-028
@@ -26,7 +26,7 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 ### TASK-VST-005: Prove the order of the messages
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Turn the simulated Xpander of the bench into a permanent test, then feed the transmit queue from the mailbox at each tick, and cover a page changed between a page message and its parameter.
+- **Description**: Turn the simulated Xpander of the bench into a permanent test, then feed the transmit queue from the mailbox at each tick.
 - **Requirement refs**: RQ-VST-024, RQ-VST-028
 - **ADR refs**: ADR-VST-001 (DEC-VST-005, DEC-VST-007)
 - **Acceptance Criteria** (Gherkin): Given random matrix edits during automation, When the simulated Xpander applies the messages, Then its matrix equals the image of the editor And no interval is under the transmit delay And the queue code is unchanged.
@@ -38,7 +38,7 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 ### TASK-VST-006: Free the message thread
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Run the commands with delays on a worker thread, the delays unchanged.
+- **Description**: In the plugin only, run the commands with delays on a worker thread, the delays unchanged.
 - **Requirement refs**: RQ-VST-025
 - **ADR refs**: ADR-VST-001 (DEC-VST-009)
 - **Acceptance Criteria** (Gherkin): Given a simulated port, When each command is called, Then it returns within 50 ms and its messages keep their order.

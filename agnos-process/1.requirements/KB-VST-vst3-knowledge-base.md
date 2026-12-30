@@ -57,6 +57,10 @@ A dump carries a program number. `storeSinglePatchToSynth()` sends the dump **an
 - **Taken**: processor owning the session, own standalone application without an audio device, silent external instrument, lock-free exchange with the audio thread, JSON state, one plugin per output, Steinberg validator, archive with both products.
 - **Not taken**: context menu for the actions (the shortcut buttons exist), fact index, JUCE 9 (this project stays on 8.0.9, to keep the upgrade apart).
 
+## Rule of scope
+
+The VST3 work does not change the behaviour of the application (owner, 2026-12-30). A potential defect found on the way is added to the list of `KB-VST-transmit-queue-report.md`, not corrected.
+
 ## Where things are in XplorerEditor
 
 | Subject | Place |

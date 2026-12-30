@@ -44,7 +44,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Rationale**: The conversion of the patch to bytes is already tested. The text is checked whole before any change.
 
 ### DEC-VST-009: Commands with delays on a worker thread
-- **Statement**: The `Session` SHALL run the commands that wait between messages on one worker thread for leaving the message thread free (RQ-VST-025).
+- **Statement**: The plugin SHALL run the commands that wait between messages on one worker thread, the application keeping its present thread, for leaving the message thread free (RQ-VST-025).
 - **Rationale**: Each program change waits at least 100 ms today, on the message thread. The synthesizer needs these delays: only the thread that waits changes. The order with the queue is to be proven as for DEC-VST-007.
 
 ### DEC-VST-010: Settings split by owner
