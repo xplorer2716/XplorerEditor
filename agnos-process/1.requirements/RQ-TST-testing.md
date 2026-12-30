@@ -31,3 +31,40 @@ Tests shall reference the requirement IDs they verify (in test names or tags), a
 ### RQ-TST-008: No test weakened to pass
 
 Existing failing behavior shall never be made to pass by weakening a test; fixture or expected-value changes require an ADR note.
+
+### RQ-TST-009: Validation of the VST3 work on a real Xpander
+
+- **Category**: Functional
+- **EARS Type**: Event-driven
+- **Statement**: WHEN a change of the VST3 work touches what is sent to or received from the synthesizer, its behaviour SHALL be validated on a real Xpander by the cases below, with the code of the product and the real MIDI ports.
+- **Setup**: Xpander on the ESI M8U, output `MIDIOUT3`, input `MIDIIN4`, channel 1; transmit delay 20 ms, then 30 ms if a value is lost.
+- **Out of scope**: the behaviour of the synthesizer itself, thus the open point of TASK-VST-011; the look of the windows; a real host.
+
+**Protection of the synthesizer**
+
+1. The whole memory is saved to a file before any test. Without a complete file, no test runs.
+2. Only the cases marked "writes" change a stored program: V9 uses program 99 only, V10 rewrites the whole memory with the file just saved.
+3. At the end, the memory is saved again and compared byte by byte with the first file. Any difference is reported and repaired from this file, after the agreement of the owner.
+
+**Cases**
+
+| Case | Changed by | Action | Expected | Writes |
+|---|---|---|---|---|
+| V1 | TASK-VST-004, 007 | Start a plugin session, wait 2 s | nothing sent | no |
+| V2 | TASK-VST-004 | Start an application session | program change, request, patch received, then shown by the model | no |
+| V3 | TASK-VST-005, 008 | Host moves the cutoff from 20 to 60 in 1 s | same increments as a knob to one step, 20 ms at least between messages, last value 60 | no |
+| V4 | TASK-VST-008 | Host moves ENV 3 attack, then LFO 2 speed, window on ENV 1 | page selected before each parameter; the other envelopes unchanged | no |
+| V5 | TASK-VST-005 | Matrix edits at random during the automation of 3 parameters and 2 amounts | order kept; matrix of V9 equal to the image of the editor | no |
+| V6 | TASK-VST-006 | In a plugin session: program up, down, go to | call back within 50 ms; right patch received each time | no |
+| V7 | TASK-VST-009 | Host plays a chord and the pedal, then the output is closed with the notes held | owner hears the chord, then silence | no |
+| V8 | TASK-VST-010 | Save a project, change the sound, open the project again | patch and settings back in the editor, nothing sent | no |
+| V9 | TASK-VST-005, 008 | Store the sound made by V3 to V5 in program 99, read it back | parameters and matrix equal to those of the editor; program 99 then put back | **program 99** |
+| V10 | TASK-VST-014 | Send the saved bank, follow the progress | n/total up to the end, one message at a time; memory equal to the first file | **whole memory** |
+| V11 | TASK-VST-014 | Receive all the memory again | n/total up to the end; file equal to the first one | no |
+
+- **How a value is checked**: the Xpander cannot return its live matrix, and it is not known whether a patch request returns the edits not stored. V9 therefore stores, then reads.
+- **Report**: the messages of each case, with their times, and the result, in `KB-VST-hardware-validation.md`.
+- **Rationale**: the automatic tests use a simulated synthesizer, made from what the code expects of it.
+- **Priority**: Must
+- **Acceptance Criteria**: Given the saved memory, When the cases are run, Then each result equals the expected one And the memory at the end equals the saved one.
+- **Dependencies**: RQ-VST-012, RQ-VST-016, RQ-VST-017, RQ-VST-024, RQ-VST-025, RQ-VST-028, RQ-GUI-084
