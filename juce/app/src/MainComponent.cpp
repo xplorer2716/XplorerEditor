@@ -344,10 +344,20 @@ namespace xplorer::app
         juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Xplorer", text);
     }
 
+    // [RQ-GUI-084]
+    void MainComponent::onSendingProgress(int done, int total)
+    {
+        _vfd->showTransfer("SENDING BANK", done, total);
+    }
+
     void MainComponent::onBusyChanged(bool isBusy)
     {
-        // What the frozen thread does in the application: no edit reaches the
-        // sound during a command. [RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
+        // What a frozen thread does: no edit reaches the sound during a
+        // command. [RQ-VST-025, RQ-GUI-084, ADR-VST-001 (DEC-VST-009)]
+        if (_pianoWindow != nullptr)
+        {
+            _pianoWindow->setEnabled(!isBusy);
+        }
         if (isBusy)
         {
             _shield.setBounds(getLocalBounds());
@@ -1225,6 +1235,10 @@ namespace xplorer::app
     void MainComponent::menuItemSelected(int selectedId, int)
     {
         using enum MenuItem;
+        if (_session.isBusy())
+        {
+            return; // a bank is being sent [RQ-GUI-084]
+        }
         // View menu, handled before the switch because its scale items are a
         // contiguous id range rather than individual cases. [RQ-SCL-002]
         const auto scaleIndex = selectedId - VIEW_SCALE_FIRST_ID;
@@ -1424,7 +1438,7 @@ namespace xplorer::app
                 {
                     return;
                 }
-                _dumpProgress.modeIsAll = true;
+                _isWholeBankAsked = true;
                 try
                 {
                     _controller.backupAllDataDumpToFile(file.getFullPathName().toStdString()); // [RQ-CTL-005]
@@ -1452,33 +1466,23 @@ namespace xplorer::app
             });
     }
 
-    // The progress window of the application runs its own thread, which would
-    // outlive a plugin that its host removes: there, the restoration is a
-    // command as the others, given up between two patches. [RQ-VST-025]
+    // [RQ-GUI-026, RQ-GUI-084]
     void MainComponent::restoreBank(const std::string& path)
     {
-        if (_session.product() == Product::Application)
-        {
-            runRestoreAllDataWithProgress(_controller, path);
-            return;
-        }
-        _session.run(
-            [&session = _session, path]
+        _session.sendBank(path,
+                          [](const std::string& reason)
+                          {
+                              juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                                                                    "All data dump restore", reason);
+                          });
+        // Done or not, the display goes back to the patch.
+        _session.whenIdle(
+            [window = juce::Component::SafePointer<MainComponent>(this)]
             {
-                session.controller().restoreAllDataDumpToSynth(
-                    path,
-                    [&session](int, int)
-                    {
-                        if (session.isEnding())
-                        {
-                            throw std::runtime_error("The restoration was interrupted.");
-                        }
-                    });
-            },
-            [](const std::string& reason)
-            {
-                juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                      "Restore all data", reason);
+                if (window != nullptr)
+                {
+                    window->_vfd->showToneInfo();
+                }
             });
     }
 
@@ -1510,6 +1514,10 @@ namespace xplorer::app
 
     void MainComponent::loadSysexFileByType(const juce::String& filePath)
     {
+        if (_session.isBusy())
+        {
+            return; // a file dropped while a bank is being sent [RQ-GUI-084]
+        }
         const auto path = filePath.toStdString();
         switch (_controller.determineSysexFileType(path))
         {
@@ -1561,7 +1569,7 @@ namespace xplorer::app
                 {
                     return;
                 }
-                _dumpProgress.modeIsAll = false;
+                _isWholeBankAsked = false;
                 try
                 {
                     _controller.getSingleTonesFromSynth(folder.getFullPathName().toStdString()); // [RQ-CTL-004]
@@ -1585,41 +1593,19 @@ namespace xplorer::app
         _vfd->displayCharacters(line1, line2);
     }
 
+    // A bank being received, message after message. The panel stays usable: the
+    // synth can stop answering. [RQ-GUI-026, RQ-GUI-084]
     void MainComponent::onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event)
     {
-        // Event-driven progress for backup / get-all-single-patches (the
-        // reception is fed by incoming MIDI). Port of MainForm's progression
-        // handler. [RQ-GUI-026]
         const int received = event.singlePatchCount + event.multiPatchCount;
-        const int maxValue = _dumpProgress.modeIsAll
-                                 ? model::constants::SINGLE_TONES_MAX_COUNT + model::constants::MULTI_PATCHES_MAX_COUNT
-                                 : model::constants::SINGLE_TONES_MAX_COUNT;
-
-        if (_dumpProgress.window == nullptr)
+        const int total = model::constants::SINGLE_TONES_MAX_COUNT
+                          + (_isWholeBankAsked ? model::constants::MULTI_PATCHES_MAX_COUNT : 0);
+        if (!event.isWaitingForAllDataDumpRequest || received >= total)
         {
-            _dumpProgress.window = std::make_unique<ProgressWindow>();
-            _dumpProgress.window->begin(_dumpProgress.modeIsAll ? "All data dump request in progress..."
-                                                                 : "Receiving single patches...",
-                                        maxValue);
+            _vfd->showToneInfo();
+            return;
         }
-
-        const bool finished = !event.isWaitingForAllDataDumpRequest || received >= maxValue;
-        if (finished)
-        {
-            _dumpProgress.window.reset();
-        }
-        else if (event.multiPatchCount == 0)
-        {
-            _dumpProgress.window->setStatus("Receiving single patch [" + juce::String(event.singlePatchCount) + "/"
-                                           + juce::String(model::constants::SINGLE_TONES_MAX_COUNT) + "]",
-                                       received);
-        }
-        else
-        {
-            _dumpProgress.window->setStatus("Receiving multi patch [" + juce::String(event.multiPatchCount) + "/"
-                                           + juce::String(model::constants::MULTI_PATCHES_MAX_COUNT) + "]",
-                                       received);
-        }
+        _vfd->showTransfer(_isWholeBankAsked ? "RECEIVING BANK" : "RECEIVING", received, total);
     }
 
     // Uniform scale, aspect ratio preserved, canvas centred. [RQ-GUI-005, RQ-VST-019]

@@ -25,7 +25,7 @@
 //
 // THREAD AFFINITY: nothing here is thread-safe by itself. Menu-driven
 // operations run on the JUCE message thread; restoreAllDataDumpToSynth runs on
-// a ThreadWithProgressWindow worker; workerThreadProc runs on the transmit
+// the command thread of the session; workerThreadProc runs on the transmit
 // thread. The sleeps below are therefore reachable from the message thread and
 // will freeze the UI for their duration -- see the note on
 // storeSinglePatchToSynth.
@@ -307,8 +307,8 @@ namespace xplorer::controller
     //
     // This BLOCKS for the whole transfer -- hundreds of frames, so tens of
     // seconds -- and must therefore never be called on the message thread. The
-    // UI runs it on a ThreadWithProgressWindow and receives `progressionAction`
-    // callbacks to drive the progress bar. [RQ-CTL-005, RQ-GUI-026]
+    // UI runs it on the command thread of the session and receives `progressionAction`
+    // callbacks to show the progress. [RQ-CTL-005, RQ-GUI-026, RQ-GUI-084]
     //
     // The trailing resync matters: the synth has just had its memory rewritten
     // underneath the editor, so the editing buffer is stale until the current

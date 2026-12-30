@@ -46,6 +46,7 @@ namespace
         void onMidiActivity(controller::EnumMidiDevice) override {}
         void onBusyChanged(bool) override {}
         void onNotice(const std::string&) override {}
+        void onSendingProgress(int, int) override {}
         int parameters = 0;
         int tones = 0;
     };

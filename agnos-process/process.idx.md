@@ -1093,5 +1093,5 @@ TASK-VST-010|86-97|Done|Save the state in the project
 TASK-VST-011|98-109|Blocked|Send the sound on reload
 TASK-VST-012|110-121|Done|Adapt the plugin window
 TASK-VST-013|122-133|Done|Deliver both products
-TASK-VST-014|134-144|Not Started|Show the transfer progress on the VFD
+TASK-VST-014|134-144|Done|Show the transfer progress on the VFD
 @agnos-process/3.plan/implementation-plan.md

@@ -168,7 +168,7 @@ Long operations (all-data dump backup/restore, get-all-patches) shall run off th
   3. empty;
   4. and 5. `PLEASE WAIT UNTIL THE` / `END BEFORE EDITING`.
 - **Edits**:
-  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window of the system (move, size, close) still works. The present window of the application already blocks them.
+  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window of the system (move, size, close) still works. The former window of the application, modal, blocked them already; that of a reception did not.
   - WHILE a bank is **received**, edits stay possible, as today: the synthesizer can stop answering, and a blocked panel would then stay so. Only the advice is shown.
 - **End**: WHEN the transfer ends, the VFD SHALL show the program and the name of the patch again. IF it fails, THEN the reason SHALL be shown in a message, as today.
 - **Cancellation**: none, as today.
@@ -208,7 +208,7 @@ WHEN the user opens the save-patch dialog (File → Save, or the "save patch" sh
 
 ### RQ-GUI-078: Progress bar fill in the LED colour
 
-*Retired once RQ-GUI-084 is implemented: no progress bar remains.*
+*Retired 2026-12-30 by RQ-GUI-084: no progress bar remains.*
 
 *(specified 2026-08-26, session GUI — owner report)* — **A progress bar's fill colour SHALL be the LookAndFeel's `ledColour()`, like every other accent-coloured control.** **Category:** Functional. **EARS type:** Ubiquitous. Every progress bar shown by a RQ-GUI-026 long-operation display — the event-driven `ProgressWindow` (backup, get-all-single-patches) and the blocking-loop `juce::ThreadWithProgressWindow` (restore) alike — SHALL render its value/fill in `XplorerLookAndFeel::ledColour()`, the same runtime-owned accent the rotary knobs, tick boxes and radio buttons already use (ADR-JUC-011), not an untokenised `LookAndFeel_V4` default.
 - *Rationale:* neither progress bar had a `juce::ProgressBar` colour set anywhere, so both fell back to `LookAndFeel_V4`'s own default fill — the one remaining accent-bearing control that did not follow a user re-theme (ADR-JUC-020). The colour is read live via the LookAndFeel rather than baked as a design-system token, for the same reason RQ-GUI-067 gives for the shortcut-button hover: `ledColour` is the single runtime source of truth and the user can change it.

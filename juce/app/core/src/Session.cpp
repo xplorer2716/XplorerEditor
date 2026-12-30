@@ -8,6 +8,7 @@
 #include "xplorer/model/XpanderTone.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 namespace xplorer::app
@@ -75,16 +76,11 @@ namespace xplorer::app
           _controller(*_backend, *_settingsService, _dispatcher, std::move(productNameAndVersion))
     {
         connectController();
-        if (_product == Product::Plugin)
-        {
-            _commands = std::make_unique<CommandThread>();
-        }
     }
 
     // [RQ-VST-003, RQ-CTL-060]
     Session::~Session()
     {
-        _commands.reset(); // the command in progress first: it uses the ports
         stop();
     }
 
@@ -195,6 +191,7 @@ namespace xplorer::app
     // [RQ-CTL-060, ADR-BUG-002 (DEC-BUG-005)]
     void Session::stop()
     {
+        endCommands(); // the one in progress uses the ports
         if (std::exchange(_isStarted, false))
         {
             _controller.stop();
@@ -204,7 +201,7 @@ namespace xplorer::app
     // [RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
     void Session::run(std::function<void()> command, std::function<void(const std::string&)> onFailure)
     {
-        if (_commands == nullptr)
+        if (_product == Product::Application)
         {
             if (!onFailure)
             {
@@ -220,6 +217,16 @@ namespace xplorer::app
                 onFailure(e.what());
             }
             return;
+        }
+        runOnOwnThread(std::move(command), std::move(onFailure));
+    }
+
+    // [RQ-VST-025, RQ-GUI-084]
+    void Session::runOnOwnThread(std::function<void()> command, std::function<void(const std::string&)> onFailure)
+    {
+        if (_commands == nullptr)
+        {
+            _commands = std::make_unique<CommandThread>();
         }
         if (++_audience->pendingCommands == 1 && _audience->listener != nullptr)
         {
@@ -251,6 +258,43 @@ namespace xplorer::app
                         }
                     });
             });
+    }
+
+    // The flag first: a bank would else be sent to its end, tens of seconds
+    // later. [RQ-VST-025, RQ-GUI-084]
+    void Session::endCommands()
+    {
+        _isEnding = true;
+        _commands.reset();
+        _isEnding = false;
+    }
+
+    // [RQ-GUI-084, RQ-CTL-005, ADR-VST-001 (DEC-VST-014)]
+    void Session::sendBank(const std::string& fileName, std::function<void(const std::string&)> onFailure)
+    {
+        runOnOwnThread(
+            [this, fileName]
+            {
+                _controller.restoreAllDataDumpToSynth(
+                    fileName,
+                    [this](int index, int total)
+                    {
+                        if (_isEnding)
+                        {
+                            throw std::runtime_error("The transfer was interrupted.");
+                        }
+                        _dispatcher->post(
+                            [audience = std::weak_ptr(_audience), done = index + 1, total]
+                            {
+                                if (const auto alive = audience.lock();
+                                    alive != nullptr && alive->listener != nullptr)
+                                {
+                                    alive->listener->onSendingProgress(done, total);
+                                }
+                            });
+                    });
+            },
+            std::move(onFailure));
     }
 
     // [RQ-VST-025]

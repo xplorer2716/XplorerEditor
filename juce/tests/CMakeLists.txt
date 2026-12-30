@@ -126,7 +126,6 @@ if(XPL_BUILD_APP)
         ../app/src/PageFamilyBlock.cpp
         ../app/src/VfdDisplayHelper.cpp
         ../app/src/SettingsDialog.cpp
-        ../app/src/ProgressWindow.cpp
         ../app/src/PianoWindow.cpp
         ../app/src/PianoLabelledKeyboardComponent.cpp)
     set_source_files_properties(${XPL_WINDOW_SOURCES} PROPERTIES
@@ -232,7 +231,8 @@ if(XPL_BUILD_APP)
         plugin/ProcessorTests.cpp
         plugin/HostParametersTests.cpp
         plugin/ProjectStateTests.cpp
-        plugin/PluginWindowTests.cpp)
+        plugin/PluginWindowTests.cpp
+        plugin/TransferProgressTests.cpp)
     target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
         $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
     target_compile_definitions(xpl_tests_plugin PRIVATE

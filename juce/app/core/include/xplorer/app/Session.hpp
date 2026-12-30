@@ -11,6 +11,7 @@
 #include "xplorer/settings/SettingsService.hpp"
 #include "common/midi/MidiPorts.hpp"
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <string>
@@ -39,12 +40,15 @@ namespace xplorer::app
         virtual void onModulationEntryChanged(const controller::ModulationEntryChangeEvent& event) = 0;
         virtual void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) = 0;
         virtual void onMidiActivity(controller::EnumMidiDevice device) = 0;
-        /// While the session is busy, the window must not edit the sound. Never
-        /// called in the application, where a command holds the thread instead.
+        /// While the session is busy, the window must not edit the sound. In
+        /// the application, only a bank being sent makes it so: the other
+        /// commands hold the thread instead.
         virtual void onBusyChanged(bool isBusy) = 0;
         /// Something the user of a plugin must know. Never called in the
         /// application.
         virtual void onNotice(const std::string& text) = 0;
+        /// `done` messages of a bank were sent, of `total`. [RQ-GUI-084]
+        virtual void onSendingProgress(int done, int total) = 0;
     };
 
     /// Applies the persisted MIDI settings to the controller (device
@@ -92,13 +96,14 @@ namespace xplorer::app
         /// it, the application lets the exception through.
         /// [RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
         void run(std::function<void()> command, std::function<void(const std::string&)> onFailure = {});
+        /// Sends a bank file to the synth, in both products on the thread of the
+        /// commands, and reports its progress. Given up between two messages
+        /// when the session ends. [RQ-GUI-084, ADR-VST-001 (DEC-VST-014)]
+        void sendBank(const std::string& fileName, std::function<void(const std::string&)> onFailure);
         /// Calls `action` once the commands given so far are done: at once if
         /// there is none.
         void whenIdle(std::function<void()> action);
         [[nodiscard]] bool isBusy() const { return _audience->pendingCommands > 0; }
-        /// Tells a long command that it must give up.
-        [[nodiscard]] bool isEnding() const { return _commands != nullptr && _commands->isEnding(); }
-
         /// Shown by the window, now or when it opens. [RQ-VST-013, RQ-VST-014, RQ-VST-015]
         void notify(const std::string& text);
 
@@ -119,6 +124,8 @@ namespace xplorer::app
 
         static void finishCommand(Audience& audience);
         void reportClosedOutput();
+        void runOnOwnThread(std::function<void()> command, std::function<void(const std::string&)> onFailure);
+        void endCommands();
 
         void connectController();
 
@@ -131,6 +138,7 @@ namespace xplorer::app
         bool _isStarted = false;
         std::string _waitingNotice;
         std::function<void(const std::function<void()>&)> _portChangeWrapper;
+        std::atomic<bool> _isEnding{false}; // read by a command, while its thread is being ended
         std::unique_ptr<CommandThread> _commands; // last: destroyed first, it uses the others
     };
 }

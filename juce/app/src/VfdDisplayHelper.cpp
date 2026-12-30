@@ -100,6 +100,21 @@ namespace xplorer::app
         _display.setLines({toneLine(), line2, line3, juce::String(), ccLine});
     }
 
+    // [RQ-GUI-084]
+    juce::StringArray transferLines(const juce::String& transfer, int done, int total, int width)
+    {
+        const int filled = total > 0 ? juce::jlimit(0, width, width * done / total) : 0;
+        return {transfer + " " + juce::String(done) + "/" + juce::String(total),
+                juce::String::repeatedString("=", filled) + juce::String::repeatedString("-", width - filled),
+                juce::String(), "PLEASE WAIT UNTIL THE", "END BEFORE EDITING"};
+    }
+
+    // [RQ-GUI-084]
+    void VfdDisplayHelper::showTransfer(const juce::String& transfer, int done, int total)
+    {
+        _display.setLines(transferLines(transfer, done, total, _display.maxCharsPerLine()));
+    }
+
     void VfdDisplayHelper::displayCharacters(const std::string& line1, const std::string& line2)
     {
         // Same content as XpanderController::sendDisplayCharacterTestToSynth,

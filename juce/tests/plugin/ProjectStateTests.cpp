@@ -29,6 +29,7 @@ namespace
         void onMidiActivity(controller::EnumMidiDevice) override {}
         void onBusyChanged(bool) override {}
         void onNotice(const std::string& text) override { notice = text; }
+        void onSendingProgress(int, int) override {}
         std::string notice;
     };
 

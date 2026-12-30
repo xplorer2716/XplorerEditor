@@ -71,7 +71,6 @@ namespace xplorer::app::tokens
         inline constexpr int indicatorSize = 7;  // MIDI LED lamp diameter. FIRST VERSION (owner, 2026-08-04, RQ-GUI-056): 7 px is provisional and expected to be retuned after visual review -- which is why it is a token and no longer a LED_SIZE constant. Three independent ceilings, all satisfied: <= 10 (twice the 5 px .NET reference, owner allowance), < 14 (the check-box indicator, so a read-only lamp can never be mistaken for a control), <= 8 (three lamps plus spacing must fit the extracted 32x8 _ledPanelControl bounds -- the binding limit). ADR-JUC-031 (DEC-JUC-096)
         inline constexpr float hoverBrightenFactor = 0.4F;  // knob ring hover brighten
         inline constexpr float tickBoxBorderAlpha = 0.6F;  // tick-box border vs accent
-        inline constexpr float progressBarLabelFontRatio = 0.6F;  // progress-bar percentage label font height, as a fraction of the bar's own height. Value-preserving from JUCE LookAndFeel_V4::drawLinearProgressBar's own literal, carried into XplorerLookAndFeel's override (RQ-GUI-078) which draws the label itself instead of leaving it to the JUCE default
         inline constexpr int indicatorHoldMs = 100;  // MIDI LED retriggerable hold
         inline constexpr float indicatorGlowAlpha = 0.55F;  // peak opacity of the radial glow at a lit MIDI LED's centre, fading to fully transparent at its outer edge. Below the accent hover brighten (0.4 is a colour delta, this is an alpha) and deliberately under 1.0: a glow that reaches full opacity reads as a second, larger lamp rather than as light around the first. ADR-JUC-031 (DEC-JUC-095)
         inline constexpr float indicatorGlowRadius = 2.0F;  // glow outer radius as a MULTIPLE of the lamp's own radius (indicatorSize/2), not of its diameter -- at 2.0 the glow reaches exactly one lamp-radius past the visible dot's edge (3.5 px at the 7 px first version), so retuning indicatorSize scales the halo with it. Checked against the real clearance around _ledPanelControl (11 px to the VFD glass, 14+ px to the button row): a diameter-multiple reading would have reached 14 px and left only 0.5 px before touching the glass -- deliberately kept well inside instead. Also sets how far LedPanelComponent inflates its painting bounds past the extracted panel rect, since the 8 px-high panel has no room for a halo (DEC-JUC-097). ADR-JUC-031 (DEC-JUC-095)
@@ -82,8 +81,8 @@ namespace xplorer::app::tokens
         inline constexpr int space6 = 6;  // sm gap — inter-section gaps, label/bar gap
         inline constexpr int space8 = 8;  // md gap — inter-button gaps
         inline constexpr int space12 = 12;  // lg gap — dialog outer margin
-        inline constexpr int space24 = 24;  // xl gap — progress bar height
-        inline constexpr int dialogRowHeight = 28;  // SettingsDialog/ProgressWindow row height
+        inline constexpr int space24 = 24;  // xl gap
+        inline constexpr int dialogRowHeight = 28;  // SettingsDialog row height
         inline constexpr int dialogLabelWidth = 150;  // SettingsDialog label column width, sized to the longest existing label
         inline constexpr int dialogRandomizerCol1Width = 90;  // FM / Amount column — sized to 'Amount', the wider of the pair
         inline constexpr int dialogRandomizerCol2Width = 100;  // Noise / Quantize column — sized to 'Quantize', the wider of the pair
@@ -216,8 +215,8 @@ namespace xplorer::app::tokens
         inline constexpr int indicatorHoldMs = global::indicatorHoldMs;
         inline constexpr int layoutHairline = global::space2;  // SettingsDialog row/swatch fine inset
         inline constexpr int layoutFieldGap = global::space4;  // SettingsDialog pre-table gap
-        inline constexpr int layoutSectionGap = global::space6;  // SettingsDialog section gaps, ProgressWindow label/bar gap
-        inline constexpr int layoutButtonGap = global::space8;  // SettingsDialog/ProgressWindow inter-button gap
+        inline constexpr int layoutSectionGap = global::space6;  // SettingsDialog section gaps
+        inline constexpr int layoutButtonGap = global::space8;  // SettingsDialog inter-button gap
         inline constexpr int layoutMargin = global::space12;  // dialog outer margin
         inline constexpr int dialogRowHeight = global::dialogRowHeight;
         inline constexpr int dialogLabelWidth = global::dialogLabelWidth;
@@ -239,8 +238,6 @@ namespace xplorer::app::tokens
         inline const juce::Colour textHint = global::caption;  // muted settings hint lines (same muted grey as diagram captions), RQ-GUI-046
         inline const juce::Colour pianoKeyLabelOnWhite = global::darkGrey;  // piano-window key-mapping character on a white key — darker than the black-key value for contrast against the light key
         inline const juce::Colour pianoKeyLabelOnBlack = global::white;  // piano-window key-mapping character on a black key — owner report 2026-08-18: the mid grey was unreadable against the near-black key; white matches the white-key surface colour for maximum contrast on its opposite
-        inline constexpr int progressBarHeight = global::space24;  // ProgressWindow bar height
-        inline constexpr float progressBarLabelFontRatio = global::progressBarLabelFontRatio;  // percentage-label font height, RQ-GUI-078
         inline constexpr int controlRowHeight = global::controlRowHeight;  // shared control-row height for stacked in-panel controls (BoundRadioGroup rows aligned with sibling check boxes)
     }
 

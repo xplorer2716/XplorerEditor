@@ -66,7 +66,6 @@ target_sources(XplorerApp PRIVATE
     src/Dialogs.cpp
     src/SbomReader.cpp
     src/SettingsDialog.cpp
-    src/ProgressWindow.cpp
     src/PianoWindow.cpp
     src/PianoLabelledKeyboardComponent.cpp
     src/XplorerLookAndFeel.cpp

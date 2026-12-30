@@ -133,12 +133,12 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-014: Show the transfer progress on the VFD
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: In both products, follow the transfers of a bank on the VFD, and remove the two progress windows with their code.
 - **Requirement refs**: RQ-GUI-084, RQ-GUI-026, RQ-GUI-078, RQ-DSN-*
 - **ADR refs**: ADR-VST-001 (DEC-VST-009, DEC-VST-014), ADR-JUC-023
 - **Acceptance Criteria** (Gherkin): those of RQ-GUI-084, And the messages sent by a restoration are the same as before.
 - **Dependencies**: TASK-VST-012
 - **Assignee**: AI, look checked by a human
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 238/238, 0 skipped, no existing test modified; the new tests repeated 16 times in parallel without a failure. In the application and in the plugin: 1/3, 2/3 and 3/3 on the VFD, no window opened, a menu command and a dropped file refused meanwhile, the bank then one resynchronization sent. A reception that stops leaves the panel usable. A plugin removed during a transfer goes within a second. Picture of the VFD looked at.
+- **Assumptions**: The former window of a restoration was modal (`enterModalState()` in JUCE), that of a reception was not: both behaviours are kept.

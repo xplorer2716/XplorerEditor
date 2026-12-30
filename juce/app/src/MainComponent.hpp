@@ -11,7 +11,6 @@
 #include "ModMatrixPanel.hpp"
 #include "PageFamilyBlock.hpp"
 #include "PianoWindow.hpp"
-#include "ProgressWindow.hpp"
 #include "XplorerLookAndFeel.hpp"
 
 #include <map>
@@ -81,6 +80,10 @@ namespace xplorer::app
         /// [RQ-MOD-043, RQ-CTL-001]
         void loadSysexFileByType(const juce::String& filePath);
 
+        /// Sends a bank to the synth, whose patches it overwrites: the user has
+        /// confirmed. [RQ-GUI-026, RQ-GUI-084]
+        void restoreBank(const std::string& path);
+
     private:
         void placeFixedBlockControls();
         void placeStaticLabels();
@@ -95,6 +98,7 @@ namespace xplorer::app
         void onMidiActivity(controller::EnumMidiDevice device) override;
         void onBusyChanged(bool isBusy) override;
         void onNotice(const std::string& text) override;
+        void onSendingProgress(int done, int total) override;
 
         void openSettingsDialog();
         void spreadShortcutButtons();
@@ -109,7 +113,6 @@ namespace xplorer::app
         void updateBlockPalette(const BlockPalette& palette); // [RQ-DSN-095, ADR-JUC-020]
         void backupAllData();
         void restoreAllData();
-        void restoreBank(const std::string& path);
         void getAllSinglePatchesFromSynth();
         void onControlHovered(juce::Component* component); // matrix highlight [RQ-GUI-018]
         /// Sets the knob under the pointer to one of its preset values when
@@ -191,15 +194,9 @@ namespace xplorer::app
         std::map<std::string, std::function<void()>, std::less<>> _shortcutActions;
         std::unique_ptr<juce::FileChooser> _fileChooser;
         std::unique_ptr<PianoWindow> _pianoWindow;
-        // The progress window of an in-flight all-data-dump request, with the
-        // reception mode it displays so it shows the right range/labels (the
-        // event carries no mode). [RQ-QLT-018, TASK-QLT-018]
-        struct DumpProgress
-        {
-            std::unique_ptr<ProgressWindow> window;
-            bool modeIsAll = false;
-        };
-        DumpProgress _dumpProgress;
+        // What the bank being received holds, multi patches included or not:
+        // its events do not say. [RQ-GUI-084]
+        bool _isWholeBankAsked = false;
 
         // MIDI traffic LED panel (LedPanelControl port): three round lamps —
         // automation-in green, synth-in blue, synth-out red — each holding

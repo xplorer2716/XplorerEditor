@@ -24,9 +24,6 @@ namespace xplorer::app
         /// `command` must not throw.
         void add(std::function<void()> command);
 
-        /// For a long command, to give up when the thread is ending.
-        [[nodiscard]] bool isEnding() const { return _thread.get_stop_token().stop_requested(); }
-
     private:
         void work(const std::stop_token& stopToken);
 

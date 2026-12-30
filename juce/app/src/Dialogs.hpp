@@ -19,11 +19,6 @@ namespace xplorer::app
     /// runs the extraction and reports the file count. [RQ-GUI-025]
     void showExtractSingleTonesDialog(controller::XpanderController& controller);
 
-    /// Runs the (blocking) all-data-dump restore off the message thread with a
-    /// modal progress window; reports any error. [RQ-GUI-026]
-    void runRestoreAllDataWithProgress(controller::XpanderController& controller,
-                                       const std::string& fileName);
-
     /// Program-number chooser; `title` is "Go to patch" or "Store". Calls
     /// `onAccept(programNumber)`.
     void showStoreOrGotoDialog(const std::string& title, int currentProgram,

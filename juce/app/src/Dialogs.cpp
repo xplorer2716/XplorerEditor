@@ -525,65 +525,11 @@ namespace xplorer::app
             std::unique_ptr<juce::FileChooser> _bankChooser;
             std::unique_ptr<juce::FileChooser> _folderChooser;
         };
-
-        /// Background thread that runs the blocking restore loop and mirrors
-        /// its progression into the modal progress window. [RQ-GUI-026]
-        class RestoreThread final : public juce::ThreadWithProgressWindow
-        {
-        public:
-            RestoreThread(controller::XpanderController& controller, std::string fileName)
-                : juce::ThreadWithProgressWindow("All data dump restore", true, false),
-                  _controller(controller), _fileName(std::move(fileName))
-            {
-            }
-
-            void run() override
-            {
-                try
-                {
-                    _controller.restoreAllDataDumpToSynth(
-                        _fileName,
-                        [this](int current, int count)
-                        {
-                            setProgress(count > 0 ? static_cast<double>(current) / static_cast<double>(count)
-                                                  : 0.0);
-                            setStatusMessage("Sending data [" + juce::String(current) + "/"
-                                             + juce::String(count) + "]");
-                        });
-                }
-                catch (const std::exception& e)
-                {
-                    _error = e.what();
-                }
-            }
-
-            void threadComplete(bool /*userPressedCancel*/) override
-            {
-                if (_error.isNotEmpty())
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "All data dump restore", _error);
-                }
-                delete this; // self-owned; launched detached. [RQ-GUI-026]
-            }
-
-        private:
-            controller::XpanderController& _controller;
-            std::string _fileName;
-            juce::String _error;
-        };
     }
 
     void showExtractSingleTonesDialog(controller::XpanderController& controller)
     {
         (new ExtractFlow(controller))->start();
-    }
-
-    void runRestoreAllDataWithProgress(controller::XpanderController& controller, const std::string& fileName)
-    {
-        // Detached, self-deleting: keeps the message thread responsive while
-        // the blocking send loop runs on the worker. [RQ-GUI-026]
-        (new RestoreThread(controller, fileName))->launchThread();
     }
 
     namespace
