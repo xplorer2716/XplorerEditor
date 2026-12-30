@@ -61,7 +61,6 @@ RQ-SCL-003|115-146||View menu — Full Screen
 RQ-SCL-004|147-209||VFD glyph grid on whole device pixels
 @agnos-process/1.requirements/RQ-SET-settings.md
 @agnos-process/1.requirements/RQ-TST-testing.md
-@agnos-process/1.requirements/prompt.md
 @agnos-process/2.architecture/ADR-ABT-001-sbom-driven-dependency-disclosure.md
 ADR-ABT-001|1-189|Accepted — implemented and shipping. Flipped from `Proposed` in a documentation-hygiene|SBOM-Driven Dependency Disclosure (SPDX, Read at Run Time)
 @agnos-process/2.architecture/ADR-ABT-002-relicense-to-agplv3.md
