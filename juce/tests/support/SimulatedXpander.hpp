@@ -8,6 +8,7 @@
 #include "xplorer/controller/XpanderController.hpp"
 #include "xpl/util/EnumUtils.hpp"
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <map>
@@ -38,6 +39,7 @@ namespace xplorer::testing
             constexpr std::uint8_t MODULATION_EDIT = 0x0F;
             constexpr std::size_t PAGE_SELECT_LENGTH = 7;
             constexpr std::size_t MODULATION_EDIT_LENGTH = 12;
+            constexpr std::size_t PATCH_DUMP_LENGTH = 399;
             if (bytes.size() == PAGE_SELECT_LENGTH && bytes[COMMAND] == PAGE_SELECT)
             {
                 _page = {bytes[4], bytes[5]};
@@ -45,6 +47,12 @@ namespace xplorer::testing
             else if (bytes.size() == MODULATION_EDIT_LENGTH && bytes[COMMAND] == MODULATION_EDIT)
             {
                 edit(static_cast<model::EnumModulationEditCommands>(bytes[7]), bytes[5], bytes[9]);
+            }
+            else if (bytes.size() == PATCH_DUMP_LENGTH)
+            {
+                model::XpanderTone tone; // numbers the sources in the order of the patch
+                tone.fromByteArray(bytes);
+                _matrix = imageOf(tone.modulationMatrix());
             }
         }
 
@@ -60,10 +68,22 @@ namespace xplorer::testing
         /// What the editor believes the matrix to be, in the same form.
         [[nodiscard]] static Matrix imageOf(const controller::XpanderController& editor)
         {
-            std::map<Page, std::map<int, Source>> byNumber;
-            for (int number = 1; number <= model::constants::MODENTRIES_COUNT; ++number)
+            Entries entries;
+            for (std::size_t row = 0; row < entries.size(); ++row)
             {
-                const auto& entry = editor.getModulationEntryByNumber(number);
+                entries[row] = editor.getModulationEntryByNumber(static_cast<int>(row) + 1);
+            }
+            return imageOf(entries);
+        }
+
+    private:
+        using Entries = std::array<model::ModulationMatrixEntry, model::constants::MODENTRIES_COUNT>;
+
+        [[nodiscard]] static Matrix imageOf(const Entries& entries)
+        {
+            std::map<Page, std::map<int, Source>> byNumber;
+            for (const auto& entry : entries)
+            {
                 if (entry.idSource != model::ModulationMatrixEntry::UNDEFINED_ID_SOURCE)
                 {
                     const auto& page = model::PAGE_SUBPAGE_FOR_MODULATION_DESTINATION[
@@ -84,7 +104,6 @@ namespace xplorer::testing
             return image;
         }
 
-    private:
         void edit(model::EnumModulationEditCommands command, std::size_t number, int value)
         {
             using enum model::EnumModulationEditCommands;

@@ -1067,14 +1067,13 @@ namespace xplorer::app
         class SettingsContent final : public juce::Component
         {
         public:
-            SettingsContent(controller::XpanderController& controller,
-                            settings::ISettingsService& settingsService, common::midi::MidiBackend& backend,
-                            std::function<void(int)> onLedColourChanged,
+            SettingsContent(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged)
-                : _controller(controller), _settingsService(settingsService), _backend(backend),
+                : _session(session), _controller(session.controller()),
+                  _settingsService(session.settingsService()),
                   _onLedColourChanged(std::move(onLedColourChanged)),
                   _onBlockPaletteChanged(std::move(onBlockPaletteChanged)),
-                  _originalLedColour(settingsService.allUsersSettings().uiConfig.knobLedBorderColor),
+                  _originalLedColour(_settingsService.allUsersSettings().uiConfig.knobLedBorderColor),
                   _tabs(juce::TabbedButtonBar::TabsAtTop)
             {
                 // The reference brackets its settings dialog with
@@ -1090,14 +1089,14 @@ namespace xplorer::app
                 // Both colour snapshots are taken on open and restored on any
                 // non-accept close (Cancel, Esc, title bar).
                 // [DEC-JUC-038, DEC-JUC-113]
-                _originalPalette = resolveBlockPalette(settingsService.allUsersSettings().uiConfig);
+                _originalPalette = resolveBlockPalette(_settingsService.allUsersSettings().uiConfig);
 
                 // [RQ-QLT-014] Held in a smart pointer until the moment
                 // addTab(..., true) takes ownership.
-                auto midiPage = std::make_unique<MidiSettingsPage>(settingsService, backend);
-                auto uiPage = std::make_unique<UiSettingsPage>(settingsService, _onBlockPaletteChanged, _onLedColourChanged);
-                auto randomPage = std::make_unique<RandomizerSettingsPage>(settingsService);
-                auto loggingPage = std::make_unique<LoggingSettingsPage>(settingsService);
+                auto midiPage = std::make_unique<MidiSettingsPage>(_settingsService, session.backend());
+                auto uiPage = std::make_unique<UiSettingsPage>(_settingsService, _onBlockPaletteChanged, _onLedColourChanged);
+                auto randomPage = std::make_unique<RandomizerSettingsPage>(_settingsService);
+                auto loggingPage = std::make_unique<LoggingSettingsPage>(_settingsService);
                 _midiPage = midiPage.get();
                 _uiPage = uiPage.get();
                 _randomPage = randomPage.get();
@@ -1141,8 +1140,13 @@ namespace xplorer::app
                     // stopped its input ports are stopped with it, and the
                     // synth's reply dump would reach nobody.
                     // [RQ-BUG-002, ADR-BUG-002 (DEC-BUG-008)]
-                    _controller.sendProgramChangeAndGetSinglePatchFromSynth(
-                        _controller.currentProgramNumber());
+                    // Not in a plugin, whose sound belongs to the project: the
+                    // user asks for it with the synchronize button. [RQ-VST-012]
+                    if (_session.product() == Product::Application)
+                    {
+                        _controller.sendProgramChangeAndGetSinglePatchFromSynth(
+                            _controller.currentProgramNumber());
+                    }
                     return;
                 }
                 if (_onBlockPaletteChanged)
@@ -1214,9 +1218,9 @@ namespace xplorer::app
                 }
             }
 
+            Session& _session;
             controller::XpanderController& _controller;
             settings::ISettingsService& _settingsService;
-            common::midi::MidiBackend& _backend;
             std::function<void(int)> _onLedColourChanged;
             std::function<void(const BlockPalette&)> _onBlockPaletteChanged;
             int _originalLedColour = 0;
@@ -1233,15 +1237,12 @@ namespace xplorer::app
         };
     }
 
-    void showSettingsDialog(controller::XpanderController& controller,
-                            settings::ISettingsService& settingsService, common::midi::MidiBackend& backend,
-                            std::function<void(int)> onLedColourChanged,
+    void showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged)
     {
         juce::DialogWindow::LaunchOptions options;
         options.content.setOwned(
-            new SettingsContent(controller, settingsService, backend, std::move(onLedColourChanged),
-                                std::move(onBlockPaletteChanged)));
+            new SettingsContent(session, std::move(onLedColourChanged), std::move(onBlockPaletteChanged)));
         options.dialogTitle = "Settings";
         options.dialogBackgroundColour = tokens::semantic::surfaceBase;
         options.escapeKeyTriggersCloseButton = true;

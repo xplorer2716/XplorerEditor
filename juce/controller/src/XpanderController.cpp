@@ -155,6 +155,13 @@ namespace xplorer::controller
         AbstractController::start();
     }
 
+    // [RQ-VST-012]
+    void XpanderController::startWithoutSynchronizing()
+    {
+        _firstStart = false;
+        start();
+    }
+
     void XpanderController::stop()
     {
         if (settings().midiConfig.smartAllNotesOff)

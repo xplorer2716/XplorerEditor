@@ -44,6 +44,7 @@ namespace
         void onModulationEntryChanged(const controller::ModulationEntryChangeEvent&) override {}
         void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent&) override {}
         void onMidiActivity(controller::EnumMidiDevice) override {}
+        void onBusyChanged(bool) override {}
         int parameters = 0;
         int tones = 0;
     };

@@ -21,6 +21,7 @@
 #include <juce_core/juce_core.h>
 
 #include <algorithm>
+#include <stdexcept>
 
 namespace xplorer::app
 {
@@ -284,6 +285,7 @@ namespace xplorer::app
         }
 
         _session.setListener(this); // last: everything it updates now exists
+        onBusyChanged(_session.isBusy());
     }
 
     MainComponent::~MainComponent()
@@ -318,6 +320,22 @@ namespace xplorer::app
     void MainComponent::onMidiActivity(controller::EnumMidiDevice device)
     {
         _midiLed.flash(device); // [RQ-GUI-022]
+    }
+
+    void MainComponent::onBusyChanged(bool isBusy)
+    {
+        // What the frozen thread does in the application: no edit reaches the
+        // sound during a command. [RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
+        if (isBusy)
+        {
+            _shield.setBounds(getLocalBounds());
+            addAndMakeVisible(_shield);
+            _shield.toFront(false);
+        }
+        else
+        {
+            removeChildComponent(&_shield);
+        }
     }
 
     void MainComponent::placeFixedBlockControls()
@@ -473,14 +491,14 @@ namespace xplorer::app
         // 8 shortcut buttons using the reference GIF triples (normal/hover/down).
         // [RQ-GUI-021, RQ-GUI-031]
         _shortcutActions[SHORTCUT_ID_PATCH_MINUS] = [this]
-        { _controller.decreaseCurrentProgramNumber(); };
+        { _session.run([this] { _controller.decreaseCurrentProgramNumber(); }); };
         _shortcutActions[SHORTCUT_ID_PATCH_PLUS] = [this]
-        { _controller.increaseCurrentProgramNumber(); };
+        { _session.run([this] { _controller.increaseCurrentProgramNumber(); }); };
         // One implementation shared with the Patch menu item, like rename
         // already is. [RQ-QLT-005]
         _shortcutActions[SHORTCUT_ID_PATCH_GOTO] = [this] { showGotoPatchDialog(); };
         _shortcutActions[SHORTCUT_ID_PATCH_RANDOM] = [this]
-        { _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{}); };
+        { _session.run([this] { _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{}); }); };
         _shortcutActions[SHORTCUT_ID_PATCH_LOAD] = [this]
         {
             _fileChooser = std::make_unique<juce::FileChooser>("Load patch", juce::File(), SYSEX_FILE_FILTER);
@@ -987,6 +1005,10 @@ namespace xplorer::app
 
     bool MainComponent::keyPressed(const juce::KeyPress& key)
     {
+        if (_session.isBusy())
+        {
+            return true; // [RQ-VST-025]
+        }
         // A knob under the pointer claims the number row first. No menu
         // shortcut is an unmodified character key (they are all Ctrl+letter or
         // F-keys), so the two tables cannot contend -- and this one declines
@@ -1027,8 +1049,8 @@ namespace xplorer::app
         showRenameDialog(_controller.toneName(),
                          [this](const std::string& name)
                          {
-                             _controller.setToneName(name);
-                             _vfd->showToneInfo();
+                             _session.run([this, name] { _controller.setToneName(name); });
+                             _session.whenIdle([this] { _vfd->showToneInfo(); });
                          });
     }
 
@@ -1036,13 +1058,17 @@ namespace xplorer::app
     {
         showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
                               [this](int program)
-                              { _controller.sendProgramChangeAndGetSinglePatchFromSynth(program); });
+                              {
+                                  _session.run([this, program]
+                                               { _controller.sendProgramChangeAndGetSinglePatchFromSynth(program); });
+                              });
     }
 
     void MainComponent::showStorePatchDialog()
     {
         showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
-                              [this](int program) { _controller.storeSinglePatchToSynth(program); });
+                              [this](int program)
+                              { _session.run([this, program] { _controller.storeSinglePatchToSynth(program); }); });
     }
 
     void MainComponent::showSavePatchDialog()
@@ -1120,17 +1146,14 @@ namespace xplorer::app
                         "Unable to create a new patch: " + file.getFullPathName() + " is missing.");
                     break;
                 }
-                try
-                {
-                    _controller.loadXplorerTone(file.getFullPathName().toStdString());
-                }
-                catch (const std::exception& e)
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "New patch",
-                                                          juce::String("Unable to create a new patch: ")
-                                                              + e.what());
-                }
+                _session.run([this, path = file.getFullPathName().toStdString()]
+                             { _controller.loadXplorerTone(path); },
+                             [](const std::string& reason)
+                             {
+                                 juce::AlertWindow::showMessageBoxAsync(
+                                     juce::MessageBoxIconType::WarningIcon, "New patch",
+                                     "Unable to create a new patch: " + juce::String(reason));
+                             });
                 break;
             }
             case FileOpen: // reuse the load action
@@ -1143,10 +1166,10 @@ namespace xplorer::app
                 juce::JUCEApplication::getInstance()->systemRequestedQuit();
                 break;
             case PatchNext:
-                _controller.increaseCurrentProgramNumber();
+                _shortcutActions[SHORTCUT_ID_PATCH_PLUS]();
                 break;
             case PatchPrevious:
-                _controller.decreaseCurrentProgramNumber();
+                _shortcutActions[SHORTCUT_ID_PATCH_MINUS]();
                 break;
             case PatchGoto:
                 showGotoPatchDialog();
@@ -1158,14 +1181,17 @@ namespace xplorer::app
                 showRenameDialogForCurrentTone();
                 break;
             case PatchRandomize:
-                _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{});
+                _shortcutActions[SHORTCUT_ID_PATCH_RANDOM]();
                 break;
             case PatchSynchronize:
                 // Re-fetch the current patch from the synth, the same call
                 // Go to / Store already make.
                 // [RQ-GUI-008, ADR-JUC-032 (DEC-JUC-101)]
-                _controller.sendProgramChangeAndGetSinglePatchFromSynth(
-                    _controller.currentProgramNumber());
+                _session.run([this]
+                             {
+                                 _controller.sendProgramChangeAndGetSinglePatchFromSynth(
+                                     _controller.currentProgramNumber());
+                             });
                 break;
             case ToolsSettings:
                 openSettingsDialog();
@@ -1197,7 +1223,7 @@ namespace xplorer::app
                 // AboutForm.cs:90); the JUCE port already carries a faithful
                 // sendGreetingsToSynth() but nothing called it here — this was
                 // the missing link. [RQ-GUI-076, RQ-CTL-061]
-                _controller.sendGreetingsToSynth();
+                _session.run([this] { _controller.sendGreetingsToSynth(); });
                 break;
             // The three Help URLs, opened in the system browser exactly as the
             // reference's OpenBrowserWithUrl does — no update check of our own.
@@ -1232,10 +1258,15 @@ namespace xplorer::app
 
     void MainComponent::openSettingsDialog()
     {
-        showSettingsDialog(_controller, _settingsService, _session.backend(),
-                           [this](int argb) { updateLedColour(argb); }, // [RQ-GUI-025]
-                           [this](const BlockPalette& palette)
-                           { updateBlockPalette(palette); }); // [RQ-GUI-046]
+        // The dialog stops the controller: never during a command. [RQ-VST-025]
+        _session.whenIdle(
+            [this]
+            {
+                showSettingsDialog(_session,
+                                   [this](int argb) { updateLedColour(argb); }, // [RQ-GUI-025]
+                                   [this](const BlockPalette& palette)
+                                   { updateBlockPalette(palette); }); // [RQ-GUI-046]
+            });
     }
 
     void MainComponent::updateBlockPalette(const BlockPalette& palette)
@@ -1299,8 +1330,38 @@ namespace xplorer::app
                 const auto file = chooser.getResult();
                 if (file.existsAsFile())
                 {
-                    runRestoreAllDataWithProgress(_controller, file.getFullPathName().toStdString());
+                    restoreBank(file.getFullPathName().toStdString());
                 }
+            });
+    }
+
+    // The progress window of the application runs its own thread, which would
+    // outlive a plugin that its host removes: there, the restoration is a
+    // command as the others, given up between two patches. [RQ-VST-025]
+    void MainComponent::restoreBank(const std::string& path)
+    {
+        if (_session.product() == Product::Application)
+        {
+            runRestoreAllDataWithProgress(_controller, path);
+            return;
+        }
+        _session.run(
+            [&session = _session, path]
+            {
+                session.controller().restoreAllDataDumpToSynth(
+                    path,
+                    [&session](int, int)
+                    {
+                        if (session.isEnding())
+                        {
+                            throw std::runtime_error("The restoration was interrupted.");
+                        }
+                    });
+            },
+            [](const std::string& reason)
+            {
+                juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                                                      "Restore all data", reason);
             });
     }
 
@@ -1336,15 +1397,12 @@ namespace xplorer::app
         switch (_controller.determineSysexFileType(path))
         {
             case model::SysexFileType::SingleTone:
-                try
-                {
-                    _controller.loadXplorerTone(path); // [RQ-CTL-001]
-                }
-                catch (const std::exception& e)
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "Load patch", e.what());
-                }
+                _session.run([this, path] { _controller.loadXplorerTone(path); }, // [RQ-CTL-001]
+                             [](const std::string& reason)
+                             {
+                                 juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                                                                       "Load patch", reason);
+                             });
                 break;
 
             case model::SysexFileType::AllDataDump:
@@ -1360,7 +1418,7 @@ namespace xplorer::app
                         {
                             if (result == MODAL_RESULT_FIRST_BUTTON)
                             {
-                                runRestoreAllDataWithProgress(_controller, path);
+                                restoreBank(path);
                             }
                         }));
                 break;
@@ -1405,7 +1463,7 @@ namespace xplorer::app
         const auto line1="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         const auto line2="0123456789<>()[]/+-*$'";
         // Send to Xpander hardware. [RQ-GUI-082]
-        _controller.sendDisplayCharacterTestToSynth(line1,line2);
+        _session.run([this, line1, line2] { _controller.sendDisplayCharacterTestToSynth(line1, line2); });
         // Display on app VFD for alignment verification. [RQ-GUI-082]
         _vfd->displayCharacters(line1, line2);
     }

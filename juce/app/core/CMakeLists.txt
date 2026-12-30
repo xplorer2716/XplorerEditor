@@ -5,6 +5,7 @@ add_library(xpl_app_core STATIC
     src/ParameterBindingRegistry.cpp
     src/Session.cpp
     src/HostMailbox.cpp
+    src/CommandThread.cpp
     src/ControlMetadata.cpp
     src/ComboBoxSizing.cpp
     src/PageFamilyModel.cpp

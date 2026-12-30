@@ -94,7 +94,10 @@ add_executable(xpl_tests_app
     # The session without any window. [RQ-VST-003]
     app/SessionTests.cpp
     # Host automation against a simulated Xpander. [RQ-VST-024, RQ-VST-028]
-    app/HostAutomationTests.cpp)
+    app/HostAutomationTests.cpp
+    # Commands that wait for the synth, in the application and in a plugin.
+    # [RQ-VST-012, RQ-VST-025]
+    app/SessionCommandTests.cpp)
 target_link_libraries(xpl_tests_app PRIVATE
     xpl_app_core xpl::warnings Catch2::Catch2WithMain)
 catch_discover_tests(xpl_tests_app)

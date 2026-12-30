@@ -127,7 +127,7 @@ The host gives its values on its audio thread, where nothing may lock or allocat
 
 ## The waits of 100 ms
 
-These waits (`DELAY_BETWEEN_MESSAGES`) are limits of the synthesizer and stay. The only question is **which thread waits**: today it is the message thread, which in a plugin is that of the host, whose window freezes. RQ-VST-025 moves the wait, not its length. The order between these commands and the queue must be kept, with the same proof as here: TASK-VST-006, not studied yet.
+These waits (`DELAY_BETWEEN_MESSAGES`) are limits of the synthesizer and stay. The only question is **which thread waits**: today it is the message thread, which in a plugin is that of the host, whose window freezes. RQ-VST-025 moves the wait, not its length. The order between these commands and the queue must be kept, with the same proof as here: done in TASK-VST-006: the plugin sends the same messages as the application, in the same order (`SessionCommandTests.cpp`).
 
 ## Condition to respect
 
@@ -143,6 +143,7 @@ Read in the code, **not reproduced**. **Listed only**: the owner decided on 2026
 4. **Several controllers mapped to parameters, in the application**: same delay as in the table above.
 5. **Edits lost by a restart**: the changed flag is cleared when a value enters the queue, and `stop()` empties the queue; values waiting when a bank is requested are not sent again (`getSingleTonesFromSynth()`).
 6. **Negative matrix amount**: between `setValue()` and `setChanged(false)` in `changeModulationSourceAmount()`, the sending thread could queue the signed value, which is not a valid SysEx byte.
+7. **Two threads that restart the sending**: a patch received from the synthesizer stops and starts the sending thread from the MIDI input thread, while a command may do the same from its own (`synthInputDeviceSysExMessageReceived()`, `loadTone()`).
 
 ## Limits of the evidence
 

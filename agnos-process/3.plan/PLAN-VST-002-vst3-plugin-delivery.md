@@ -37,15 +37,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-006: Free the message thread
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: In the plugin only, run the commands with delays on a worker thread, the delays unchanged.
 - **Requirement refs**: RQ-VST-025
 - **ADR refs**: ADR-VST-001 (DEC-VST-009)
 - **Acceptance Criteria** (Gherkin): Given a simulated port, When each command is called, Then it returns within 50 ms and its messages keep their order.
 - **Dependencies**: TASK-VST-004
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 210/210, 0 skipped, no existing test modified. Six commands (program up, down, go to, randomize, rename, store): each call of the plugin under 50 ms, and its messages identical to those of the application, in the same order. Matrix of the simulated Xpander equal to the image after edits between commands.
+- **Assumptions**: The window of the plugin takes no edit while a command runs, as the frozen thread does in the application. After accepted settings, the plugin does not fetch the patch of the synthesizer, which would replace the sound of the project.
 
 ### TASK-VST-007: Build both formats
 - **Tier**: L

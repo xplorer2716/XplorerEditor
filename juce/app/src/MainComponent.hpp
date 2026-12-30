@@ -87,6 +87,7 @@ namespace xplorer::app
         void onModulationEntryChanged(const controller::ModulationEntryChangeEvent& event) override;
         void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) override;
         void onMidiActivity(controller::EnumMidiDevice device) override;
+        void onBusyChanged(bool isBusy) override;
 
         void openSettingsDialog();
         /// The window's current content width, or 0 when not yet parented —
@@ -98,6 +99,7 @@ namespace xplorer::app
         void updateBlockPalette(const BlockPalette& palette); // [RQ-DSN-095, ADR-JUC-020]
         void backupAllData();
         void restoreAllData();
+        void restoreBank(const std::string& path);
         void getAllSinglePatchesFromSynth();
         void onControlHovered(juce::Component* component); // matrix highlight [RQ-GUI-018]
         /// Sets the knob under the pointer to one of its preset values when
@@ -213,6 +215,7 @@ namespace xplorer::app
             std::array<juce::int64, LED_COUNT> _litUntil{}; // 0 = dark
         };
         LedPanelComponent _midiLed;
+        juce::Component _shield; // takes the clicks while the session is busy [RQ-VST-025]
     };
 
     /// How far LedPanelComponent's bounds must extend past its extracted

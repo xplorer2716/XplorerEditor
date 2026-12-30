@@ -66,17 +66,24 @@ namespace xplorer::app
     Session::Session(std::unique_ptr<common::midi::MidiBackend> backend,
                      std::unique_ptr<settings::ISettingsService> settingsService,
                      std::shared_ptr<midiapp::controller::EventDispatcher> dispatcher,
-                     std::string productNameAndVersion)
-        : _backend(std::move(backend)),
+                     std::string productNameAndVersion, Product product)
+        : _product(product),
+          _dispatcher(std::move(dispatcher)),
+          _backend(std::move(backend)),
           _settingsService(std::move(settingsService)),
-          _controller(*_backend, *_settingsService, std::move(dispatcher), std::move(productNameAndVersion))
+          _controller(*_backend, *_settingsService, _dispatcher, std::move(productNameAndVersion))
     {
         connectController();
+        if (_product == Product::Plugin)
+        {
+            _commands = std::make_unique<CommandThread>();
+        }
     }
 
     // [RQ-VST-003, RQ-CTL-060]
     Session::~Session()
     {
+        _commands.reset(); // the command in progress first: it uses the ports
         stop();
     }
 
@@ -118,7 +125,14 @@ namespace xplorer::app
     void Session::start()
     {
         applyMidiSettings(_controller, *_settingsService);
-        _controller.start();
+        if (_product == Product::Plugin)
+        {
+            _controller.startWithoutSynchronizing(); // [RQ-VST-012]
+        }
+        else
+        {
+            _controller.start();
+        }
         _isStarted = true;
     }
 
@@ -129,6 +143,88 @@ namespace xplorer::app
         if (std::exchange(_isStarted, false))
         {
             _controller.stop();
+        }
+    }
+
+    // [RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
+    void Session::run(std::function<void()> command, std::function<void(const std::string&)> onFailure)
+    {
+        if (_commands == nullptr)
+        {
+            if (!onFailure)
+            {
+                command();
+                return;
+            }
+            try
+            {
+                command();
+            }
+            catch (const std::exception& e)
+            {
+                onFailure(e.what());
+            }
+            return;
+        }
+        if (++_audience->pendingCommands == 1 && _audience->listener != nullptr)
+        {
+            _audience->listener->onBusyChanged(true);
+        }
+        _commands->add(
+            [command = std::move(command), onFailure = std::move(onFailure), dispatcher = _dispatcher,
+             audience = std::weak_ptr(_audience)]
+            {
+                std::string failure;
+                try
+                {
+                    command();
+                }
+                catch (const std::exception& e)
+                {
+                    failure = e.what();
+                }
+                dispatcher->post(
+                    [audience, failure, onFailure]
+                    {
+                        if (const auto alive = audience.lock(); alive != nullptr)
+                        {
+                            finishCommand(*alive);
+                            if (!failure.empty() && onFailure)
+                            {
+                                onFailure(failure);
+                            }
+                        }
+                    });
+            });
+    }
+
+    // [RQ-VST-025]
+    void Session::finishCommand(Audience& audience)
+    {
+        if (--audience.pendingCommands > 0)
+        {
+            return;
+        }
+        if (audience.listener != nullptr)
+        {
+            audience.listener->onBusyChanged(false);
+        }
+        for (const auto& action : std::exchange(audience.idleActions, {}))
+        {
+            action();
+        }
+    }
+
+    // [RQ-VST-025]
+    void Session::whenIdle(std::function<void()> action)
+    {
+        if (isBusy())
+        {
+            _audience->idleActions.push_back(std::move(action));
+        }
+        else
+        {
+            action();
         }
     }
 

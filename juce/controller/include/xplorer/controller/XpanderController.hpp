@@ -43,6 +43,9 @@ namespace xplorer::controller
         /// synth; stop sends smart all-notes-off when enabled.
         void start() override;
         void stop() override;
+        /// start() without the program change and the patch request, for a
+        /// sound that belongs to a project. [RQ-VST-012]
+        void startWithoutSynchronizing();
 
         // --- patch operations [RQ-CTL-001..008] -----------------------------
         /// Xplorer-level load, symmetric with `saveXplorerTone`: picks the
