@@ -20,7 +20,7 @@ State of `dev` on 2026-12-30, compared with SuperJX (`0996bf7`). Structure read 
 |---|---|---|---|
 | 1 | The window component owns the controller, the MIDI ports and the settings, and starts and stops them | `MainComponent` constructor and destructor | Closing the plugin window would lose the sound and close the ports |
 | 2 | Opening sends a program change and asks for the patch | `XpanderController::start()` | A project scan or load would change the synthesizer |
-| 3 | The sending queue is first in, first out, without a limit: each tick adds up to N changed parameters and sends one | `scanChangedParametersIntoQueue()`, `workerThreadProc()` | Automating several parameters makes the delay grow without end |
+| 3 | The sending queue is first in, first out: each tick adds up to N changed parameters and sends one. **It must not be changed**: the image of the modulation matrix depends on its order (`KB-VST-transmit-queue-report.md`) | `scanChangedParametersIntoQueue()`, `workerThreadProc()` | Automating several parameters makes the delay grow without end |
 | 4 | A parameter of another page needs a page message first, plus one more delay | `needsPageSelect()` | Alternating between two pages halves the rate |
 | 5 | `setParameter()` takes a lock, searches a text and allocates | `AbstractController`, `AbstractParameter` | Not allowed on the audio thread |
 | 6 | Waits of 100 ms and more on the message thread | `sleepMs()` callers | Freezes the window of the host |
@@ -46,7 +46,7 @@ The host must see the parameters of the **model**, not the knobs of the window. 
 
 Sources, destinations and quantize build the patch rather than play it: they are saved with the project but not automated. An amount means nothing on a line without a source.
 
-The page also exists on the synthesizer, which only accepts a parameter of the page it shows. Sending the newest values, grouped by page, bounds the delay: with 8 parameters on 4 pages and 20 ms between messages, each one is refreshed every (8 + 4) x 20 = 240 ms.
+The page also exists on the synthesizer, which only accepts a parameter of the page it shows. A table before the queue, read in the order of the model, bounds the delay: with 8 parameters on 4 pages, each one is refreshed every 8 + 4 delays, 240 ms at 20 ms (257 measured) and 1.2 s at 100 ms.
 
 ## Open point: does sending a sound overwrite a program?
 
@@ -55,7 +55,7 @@ A dump carries a program number. `storeSinglePatchToSynth()` sends the dump **an
 ## Taken from SuperJX, and not
 
 - **Taken**: processor owning the session, own standalone application without an audio device, silent external instrument, lock-free exchange with the audio thread, JSON state, one plugin per output, Steinberg validator, archive with both products.
-- **Not taken**: context menu (the shortcut buttons exist), fact index, JUCE 9 (this project stays on 8.0.9, to keep the upgrade apart).
+- **Not taken**: context menu for the actions (the shortcut buttons exist), fact index, JUCE 9 (this project stays on 8.0.9, to keep the upgrade apart).
 
 ## Where things are in XplorerEditor
 
@@ -97,7 +97,7 @@ A dump carries a program number. `storeSinglePatchToSynth()` sends the dump **an
 | Change a parameter of the page shown | `F0 10 02 0A 00 <button> 00 00 00 <value> <sign> F7` |
 | Edit a matrix line | `F0 10 02 0F 00 <id> 00 <command> 00 <value> 00 F7` |
 
-Delays: 20 ms between parameter messages by default (setting of the user), 100 ms around program changes, 150 ms between the patches of a bank. After a program change the editor selects the page VCO 1 itself.
+Delays: never under 20 ms between SysEx messages on an Xpander, up to 100 ms on a Matrix-12 (owner); 30 ms by default in the settings, 100 ms around program changes, 150 ms between the patches of a bank. After a program change the editor selects the page VCO 1 itself.
 
 ## Where to look in SuperJX
 
@@ -131,4 +131,5 @@ Differences to remember: SuperJX has one control per parameter and no page; it s
 | Does a dump without a store message change a program? | TASK-VST-011, on a real synthesizer |
 | Can a host and the plugin share a Windows port? | trial by the owner, TASK-VST-007 |
 | Does JUCE 8.0.9 pass the validator as 9.0.7 does? | TASK-VST-007 |
-| Room for two more buttons under the display | mockup of TASK-VST-012 |
+| Room for one more button under the display | mockup of TASK-VST-012 |
+| Order between the queue and the commands that wait 100 ms, once moved to another thread | TASK-VST-006 |

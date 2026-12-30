@@ -4,7 +4,7 @@
 Implements FTR-VST-001. The first three tasks also serve the application and change no visible behaviour.
 
 ## References
-- **Requirements**: RQ-VST-001 to RQ-VST-027
+- **Requirements**: RQ-VST-001 to RQ-VST-028
 - **ADRs**: ADR-VST-001; design system: ADR-JUC-014, ADR-GUI-001
 
 ---
@@ -23,13 +23,13 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 - **Verification**: Pending
 - **Assumptions**: None
 
-### TASK-VST-005: Replace the sending queue
+### TASK-VST-005: Prove the order of the messages
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Send the newest values page by page.
-- **Requirement refs**: RQ-VST-024
-- **ADR refs**: ADR-VST-001 (DEC-VST-007)
-- **Acceptance Criteria** (Gherkin): Given 8 parameters on 4 pages, When they change for 10 s, Then no gap exceeds the limit.
+- **Description**: Turn the simulated Xpander of the bench into a permanent test, then add the mailbox before the queue, and cover a page changed between a page message and its parameter.
+- **Requirement refs**: RQ-VST-024, RQ-VST-028
+- **ADR refs**: ADR-VST-001 (DEC-VST-005, DEC-VST-007)
+- **Acceptance Criteria** (Gherkin): Given random matrix edits during automation, When the simulated Xpander applies the messages, Then its matrix equals the image of the editor And no interval is under the transmit delay And the queue code is unchanged.
 - **Dependencies**: TASK-VST-004
 - **Assignee**: AI
 - **Verification**: Pending
@@ -38,7 +38,7 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 ### TASK-VST-006: Free the message thread
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Run the commands with delays on a worker thread.
+- **Description**: Run the commands with delays on a worker thread, the delays unchanged.
 - **Requirement refs**: RQ-VST-025
 - **ADR refs**: ADR-VST-001 (DEC-VST-009)
 - **Acceptance Criteria** (Gherkin): Given a simulated port, When each command is called, Then it returns within 50 ms and its messages keep their order.
@@ -110,7 +110,7 @@ Implements FTR-VST-001. The first three tasks also serve the application and cha
 ### TASK-VST-012: Adapt the plugin window
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Mock up then add the two buttons, the corner, the reduced settings and the shared objects.
+- **Description**: Mock up then add the synchronize button, the right click for About, the corner, the reduced settings and the shared objects.
 - **Requirement refs**: RQ-VST-018, RQ-VST-019, RQ-VST-020, RQ-VST-022, RQ-DSN-*, RQ-GUI-063
 - **ADR refs**: ADR-VST-001 (DEC-VST-011, DEC-VST-013; ADR-JUC-014, ADR-GUI-001)
 - **Acceptance Criteria** (Gherkin): Given two instances, When one closes, Then the other keeps its look And no menu bar is shown.

@@ -168,10 +168,10 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 ### RQ-VST-018: Plugin window without a menu bar
 - **Category**: Functional
 - **EARS Type**: State-driven
-- **Statement**: WHILE it runs in a host, the plugin SHALL show no menu bar and no context menu, and offer the eight shortcut buttons, plus one for synchronizing and one for the About window.
-- **Rationale**: The buttons already cover the main actions.
+- **Statement**: WHILE it runs in a host, the plugin SHALL show no menu bar, and offer the eight shortcut buttons, plus one for synchronizing, and the About window by a right click on the background of the panel.
+- **Rationale**: The buttons already cover the main actions; the right click saves a button for About (owner, 2026-12-30).
 - **Priority**: Must
-- **Acceptance Criteria**: Given the plugin window, When it opens, Then ten buttons are shown and each one runs its action.
+- **Acceptance Criteria**: Given the plugin window, When it opens, Then nine buttons are shown and each one runs its action And a right click on the background offers About.
 - **Dependencies**: RQ-GUI-063, RQ-DSN-*, ADR-GUI-001
 
 ### RQ-VST-019: Rename and window size in the plugin
@@ -210,6 +210,15 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 - **Acceptance Criteria**: Given two open instances, When the first is removed, Then the second still draws, logs and sends.
 - **Dependencies**: RQ-NFR-008
 
+### RQ-VST-028: Order of the modulation matrix commands
+- **Category**: Functional
+- **EARS Type**: State-driven
+- **Statement**: WHILE the host automates parameters, the plugin SHALL send each command of the modulation matrix once and in the order of the edits.
+- **Rationale**: The synthesizer cannot return its matrix, so the image kept by the editor depends on this order (owner, 2026-12-30).
+- **Priority**: Must
+- **Acceptance Criteria**: Given random matrix edits during automation, When a simulated synthesizer applies the messages, Then its matrix equals the image of the editor.
+- **Dependencies**: RQ-FMW-042, RQ-MOD-031
+
 ---
 
 ## Non-Functional Requirements
@@ -229,18 +238,18 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 - **Category**: Non-Functional
 - **NFR Type**: Performance
 - **EARS Type**: State-driven
-- **Statement**: WHILE the host changes N parameters spread over P pages, the plugin SHALL send a new value of each one at least once every N + P + 2 transmit delays.
+- **Statement**: WHILE the host changes N parameters spread over P pages, the plugin SHALL send the newest value of each one that differs from the last sent at least once every N + P + 2 transmit delays, no edit of the user being in progress.
 - **Metric**: 240 ms + 2 delays for 8 parameters on 4 pages at 20 ms
 - **Measurement Method**: Test with a simulated port and clock
 - **Priority**: Must
-- **Acceptance Criteria**: Given 8 parameters on 4 pages changed for 10 s, When the messages are read, Then the longest gap respects the limit And no old value is sent after the end.
+- **Acceptance Criteria**: Given 8 parameters on 4 pages changed for 10 s, When the messages are read, Then the longest gap respects the limit And no message is closer to the former one than the transmit delay.
 - **Dependencies**: RQ-CTL-020, RQ-FMW-040
 
 ### RQ-VST-025: Message thread availability
 - **Category**: Non-Functional
 - **NFR Type**: Performance
 - **EARS Type**: State-driven
-- **Statement**: WHILE it runs in a host, the plugin SHALL never hold the message thread more than 50 ms to wait for a MIDI delay.
+- **Statement**: WHILE it runs in a host, the plugin SHALL never hold the message thread more than 50 ms to wait for a MIDI delay, the delays between messages being unchanged.
 - **Metric**: 50 ms at most
 - **Measurement Method**: Test of each command with a simulated port
 - **Priority**: Must

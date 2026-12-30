@@ -5,7 +5,7 @@ Proposed
 
 ## Context
 FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
-the sending queue is not bounded, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
+the sending queue, which the modulation matrix depends on, fills up under automation, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
 of the same owner, already ships both products; its decisions are reused where the synthesizer allows it. The plugin
 window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
@@ -29,15 +29,15 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-005: Modulation amounts by line number
 - **Statement**: The plugin SHALL expose the amount of each of the 20 matrix lines, without source, destination or quantize, for automating the modulation depth (RQ-VST-004, RQ-VST-008).
-- **Rationale**: The three others change the structure of the patch, and a change of destination takes several messages. The line number is the only stable identity.
+- **Rationale**: The three others change the structure of the patch, and a change of destination takes several messages. The line number is the only stable identity. An amount goes through `changeModulationSourceAmount()`, never `setParameter()`, under one lock with the edits of the user, since the matrix image has none.
 
 ### DEC-VST-006: Lock-free mailbox for host changes
 - **Statement**: The plugin SHALL use one atomic value and one flag per host parameter, and a fixed line of notes, for passing the changes of the audio thread to the sending thread (RQ-VST-016, RQ-VST-023).
 - **Rationale**: `setParameter()` locks and allocates. Same mechanism as DEC-DAW-005 and DEC-DAW-013 of SuperJX.
 
-### DEC-VST-007: Newest values sent page by page
-- **Statement**: The sending thread SHALL replace its queue by a scan that sends the newest value of the changed parameters of the current page, then goes to the next page in turn, for bounding the delay (RQ-VST-024).
-- **Rationale**: The present queue grows without end under automation, and each page change costs one more message. Applies to both products: amends the queue of ADR-JUC-005.
+### DEC-VST-007: Mailbox read when the queue is empty
+- **Statement**: The sending thread SHALL take one value from the mailbox, in the order of the model, only when the transmit queue is empty, for bounding the delay without changing the queue (RQ-VST-024, RQ-VST-028).
+- **Rationale**: The queue keeps the order that the modulation matrix needs (ADR-JUC-005 unchanged, the application too). Measured with a simulated synthesizer: 0 wrong matrix in 60 runs, and 0.1 s instead of 33 s for a matrix edit during automation (`agnos-process/1.requirements/KB-VST-transmit-queue-report.md`).
 
 ### DEC-VST-008: JSON state with patch bytes
 - **Statement**: The plugin SHALL use a JSON text with a format number, the SysEx bytes of the patch in hexadecimal, the MIDI settings and the window size for its state (RQ-VST-009, RQ-VST-010, RQ-VST-014).
@@ -45,7 +45,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-009: Commands with delays on a worker thread
 - **Statement**: The `Session` SHALL run the commands that wait between messages on one worker thread for leaving the message thread free (RQ-VST-025).
-- **Rationale**: Each program change waits at least 100 ms today, on the message thread.
+- **Rationale**: Each program change waits at least 100 ms today, on the message thread. The synthesizer needs these delays: only the thread that waits changes. The order with the queue is to be proven as for DEC-VST-007.
 
 ### DEC-VST-010: Settings split by owner
 - **Statement**: The settings service SHALL take its MIDI section from the project in a host and from the file in the application for separating instances (RQ-VST-010, RQ-VST-020, RQ-VST-021).
@@ -61,10 +61,10 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-013: Command surface chosen by product
 - **Statement**: The window SHALL receive the list of its commands from its product, menu bar or extra buttons, for showing no menu in a host (RQ-VST-018, RQ-VST-019, RQ-VST-020).
-- **Rationale**: The actions already have one implementation each. The two buttons use vector icons (ADR-GUI-001) and design tokens (ADR-JUC-014), after a mockup approved by the owner.
+- **Rationale**: The actions already have one implementation each. The new button uses a vector icon (ADR-GUI-001) and design tokens (ADR-JUC-014), after a mockup approved by the owner.
 
 ## Consequences
-- **Easier**: one code for both products; recall of the sound with the project; more regular sending in the application too.
+- **Easier**: one code for both products; recall of the sound with the project.
 - **Harder**: the session leaves `MainComponent` (1620 lines), the riskiest step; it comes first, without a change of behaviour.
 - **Constrained**:
   - the plugin and manufacturer codes and the identifiers never change after the first published version;
@@ -77,7 +77,10 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **All 267 model values, matrix structure included**: complete, but a curve on a destination would rewire the patch at each step.
 - **SysEx through the host**: depends on each host (ADR-DAW-001 of SuperJX).
 - **Separate plugin target beside `juce_add_gui_app`**: leaves the application untouched, but doubles the sources, options and packaging.
-- **Context menu as in SuperJX**: refused by the owner, the buttons exist.
+- **Queue replaced by the newest values, page by page** (first version of DEC-VST-007): contested by the owner; the matrix was wrong in 58 runs of 60.
+- **Simple values merged inside the queue**: bounded too, but changes the application and the component the matrix depends on.
+- **Queue alone, as today**: right order, but 33 s late after 5 s of automation of 8 parameters.
+- **Context menu for all the actions, as in SuperJX**: refused by the owner, the buttons exist; a right click only offers About.
 - **Upgrade to JUCE 9 at the same time**: mixes two sources of regressions.
 
 ## Diagram
@@ -117,13 +120,18 @@ sequenceDiagram
     participant H as Host audio thread
     participant M as HostMailbox
     participant S as Sending thread
+    participant Q as Transmit queue
     participant X as Xpander
     participant W as Window
     Note over W: shows ENV 1
     H->>M: ENV_3_ATTACK = 40
     H->>M: ENV_3_ATTACK = 42
-    S->>M: read the changed values
+    S->>Q: empty?
+    Q-->>S: yes
+    S->>M: next changed value
     M-->>S: ENV_3_ATTACK = 42
+    S->>Q: ENV_3_ATTACK = 42
+    Q-->>S: ENV_3_ATTACK = 42
     S->>X: page select ENV 3
     Note over S: one transmit delay
     S->>X: attack = 42
