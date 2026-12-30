@@ -2,6 +2,7 @@
 
 Results of the cases of RQ-TST-009 (TASK-VST-016). Program: `juce/tests/hardware/HardwareValidation.cpp`, built with
 `XPL_BUILD_HARDWARE_VALIDATION=ON`, which uses the code of the plugin. Xpander of the owner, ESI M8U, transmit delay 20 ms.
+**The computer is a virtual machine** (owner): the times are those of the calls of the program, not those of the MIDI cable.
 
 ## 2026-12-30, V1 to V6
 
@@ -42,7 +43,7 @@ synthesizer, was found by the owner.
 
 Program 99 was put back after each V9, and read again: 0 byte differs.
 
-### What fails under 50 ms: the change of page
+### What fails under 50 ms, on this virtual machine: the change of page
 
 The values that went wrong were applied on the **page selected before**, to the parameter with the same button number:
 
@@ -52,8 +53,11 @@ The values that went wrong were applied on the **page selected before**, to the 
 | LFO 2 speed 30 | ENV 3 delay 30 | 08 |
 
 The messages sent were right (V5, and the same check inside V9), so the order of the queue is not the cause: this Xpander did
-not follow a page selected 20 or 30 ms before the value. V3, on one page only, could not show it. The sending loop is that of the
-application: moving from page to page quickly in the application should give the same fault. It was not tried.
+not follow a page selected 20 or 30 ms before the value, as the program measures it. V3, on one page only, could not show it.
+
+**Probable cause, given by the owner: the virtual machine**, whose USB can group messages that the program has spaced. This was not
+measured. It says nothing against a delay of 20 or 30 ms on a real computer: the default delay does not change. To close the
+point, run V9 at 20 and 30 ms from a computer that is not virtual.
 
 The trials used 5 automated values on 4 pages and random matrix edits, thus a change of page for almost each value. One run was
 made for each delay.
@@ -81,4 +85,5 @@ differed from the dump. Consequences:
 ## Left
 
 - The pedal of V7, on a keyboard.
-- Decisions of the owner: the transmit delay of the plugin, 30 ms by default today; what to do of RQ-VST-011.
+- V9 at 20 and 30 ms on a computer that is not virtual.
+- Decision of the owner: what to do of RQ-VST-011.
