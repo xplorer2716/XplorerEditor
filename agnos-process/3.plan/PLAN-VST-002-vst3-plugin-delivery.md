@@ -145,12 +145,12 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-015: Refuse to close while a bank is sent
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Keep the application open until the bank is sent; put its class in a file of its own, for testing it.
 - **Requirement refs**: RQ-GUI-085
 - **ADR refs**: ADR-VST-001 (DEC-VST-002, DEC-VST-014)
 - **Acceptance Criteria** (Gherkin): those of RQ-GUI-085.
 - **Dependencies**: TASK-VST-014
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 240/240, 0 skipped, no existing test modified. The real application class, over simulated ports: closed by its window during a transfer, it stays open and the three patches are sent; closed again afterwards, it quits; during a reception, it quits.
+- **Assumptions**: The GUI tests now open windows: the Linux build runs them under xvfb, not run yet.

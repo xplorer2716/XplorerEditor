@@ -1095,5 +1095,5 @@ TASK-VST-011|98-109|Blocked|Send the sound on reload
 TASK-VST-012|110-121|Done|Adapt the plugin window
 TASK-VST-013|122-133|Done|Deliver both products
 TASK-VST-014|134-145|Done|Show the transfer progress on the VFD
-TASK-VST-015|146-156|In Progress|Refuse to close while a bank is sent
+TASK-VST-015|146-156|Done|Refuse to close while a bank is sent
 @agnos-process/3.plan/implementation-plan.md

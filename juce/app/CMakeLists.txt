@@ -147,7 +147,7 @@ target_include_directories(XplorerApp PRIVATE src)
 # The application class and its window, in the standalone format only: the
 # plugin has none of this code. It replaces that of JUCE, which opens an audio
 # device. [RQ-VST-002, ADR-VST-001 (DEC-VST-002)]
-target_sources(XplorerApp_Standalone PRIVATE src/Main.cpp)
+target_sources(XplorerApp_Standalone PRIVATE src/Main.cpp src/Application.cpp)
 target_compile_definitions(XplorerApp_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
 target_compile_definitions(XplorerApp PUBLIC
     JUCE_VST3_CAN_REPLACE_VST2=0

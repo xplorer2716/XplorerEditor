@@ -232,7 +232,11 @@ if(XPL_BUILD_APP)
         plugin/HostParametersTests.cpp
         plugin/ProjectStateTests.cpp
         plugin/PluginWindowTests.cpp
-        plugin/TransferProgressTests.cpp)
+        plugin/TransferProgressTests.cpp
+        # Code of the application, which the shared target does not have.
+        # [RQ-GUI-085]
+        plugin/ApplicationTests.cpp
+        ../app/src/Application.cpp)
     target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
         $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
     target_compile_definitions(xpl_tests_plugin PRIVATE
