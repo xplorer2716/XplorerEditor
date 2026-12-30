@@ -1,0 +1,132 @@
+# PLAN-VST-002: VST3 plugin delivery
+
+## Overview
+Implements FTR-VST-001. The first three tasks also serve the application and change no visible behaviour.
+
+## References
+- **Requirements**: RQ-VST-001 to RQ-VST-027
+- **ADRs**: ADR-VST-001; design system: ADR-JUC-014, ADR-GUI-001
+
+---
+
+## Tasks
+
+### TASK-VST-004: Move the session out of the window
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Create `Session` and make `MainComponent` use it, without a change of behaviour.
+- **Requirement refs**: RQ-VST-003
+- **ADR refs**: ADR-VST-001 (DEC-VST-001)
+- **Acceptance Criteria** (Gherkin): Given the existing suite, When the session has moved, Then it passes unmodified And a test destroys and recreates the window without closing a port.
+- **Dependencies**: TASK-VST-003
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-005: Replace the sending queue
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Send the newest values page by page.
+- **Requirement refs**: RQ-VST-024
+- **ADR refs**: ADR-VST-001 (DEC-VST-007)
+- **Acceptance Criteria** (Gherkin): Given 8 parameters on 4 pages, When they change for 10 s, Then no gap exceeds the limit.
+- **Dependencies**: TASK-VST-004
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-006: Free the message thread
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Run the commands with delays on a worker thread.
+- **Requirement refs**: RQ-VST-025
+- **ADR refs**: ADR-VST-001 (DEC-VST-009)
+- **Acceptance Criteria** (Gherkin): Given a simulated port, When each command is called, Then it returns within 50 ms and its messages keep their order.
+- **Dependencies**: TASK-VST-004
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-007: Build both formats
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Move to `juce_add_plugin`, with the application class and a silent processor, and run the validator.
+- **Requirement refs**: RQ-VST-001, RQ-VST-002, RQ-VST-012, RQ-VST-026
+- **ADR refs**: ADR-VST-001 (DEC-VST-002, DEC-VST-003)
+- **Acceptance Criteria** (Gherkin): Given the build, When ctest runs, Then the validator passes And the application behaves as before.
+- **Dependencies**: TASK-VST-004
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-008: Expose the host parameters
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Create the 207 parameters, the mailbox and the report of changes.
+- **Requirement refs**: RQ-VST-004, RQ-VST-005, RQ-VST-006, RQ-VST-007, RQ-VST-008, RQ-VST-023
+- **ADR refs**: ADR-VST-001 (DEC-VST-004, DEC-VST-005, DEC-VST-006)
+- **Acceptance Criteria** (Gherkin): Given ENV 1 displayed, When the host changes ENV 3 Attack, Then it is sent and the page kept.
+- **Dependencies**: TASK-VST-005, TASK-VST-007
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-009: Transmit the playing of the host
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Send the notes of the host and end the held ones.
+- **Requirement refs**: RQ-VST-016, RQ-VST-017, RQ-VST-023
+- **ADR refs**: ADR-VST-001 (DEC-VST-006)
+- **Acceptance Criteria** (Gherkin): Given a held note, When the plugin is removed, Then its end is sent.
+- **Dependencies**: TASK-VST-007
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-010: Save the state in the project
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Write and read the JSON state; reserve the outputs; split the settings.
+- **Requirement refs**: RQ-VST-009, RQ-VST-010, RQ-VST-013, RQ-VST-014, RQ-VST-015, RQ-VST-021
+- **ADR refs**: ADR-VST-001 (DEC-VST-008, DEC-VST-010, DEC-VST-012)
+- **Acceptance Criteria** (Gherkin): Given a saved state, When it is restored, Then the patch has the same bytes.
+- **Dependencies**: TASK-VST-007
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-011: Send the sound on reload
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Try on a real synthesizer whether a dump changes a program, then send the sound of the project.
+- **Requirement refs**: RQ-VST-011
+- **ADR refs**: ADR-VST-001 (DEC-VST-008)
+- **Acceptance Criteria** (Gherkin): Given a reloaded project, When the synthesizer restarts, Then its programs are unchanged.
+- **Dependencies**: TASK-VST-010
+- **Assignee**: AI, trial by a human
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-012: Adapt the plugin window
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Mock up then add the two buttons, the corner, the reduced settings and the shared objects.
+- **Requirement refs**: RQ-VST-018, RQ-VST-019, RQ-VST-020, RQ-VST-022, RQ-DSN-*, RQ-GUI-063
+- **ADR refs**: ADR-VST-001 (DEC-VST-011, DEC-VST-013; ADR-JUC-014, ADR-GUI-001)
+- **Acceptance Criteria** (Gherkin): Given two instances, When one closes, Then the other keeps its look And no menu bar is shown.
+- **Dependencies**: TASK-VST-007, TASK-VST-010
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None
+
+### TASK-VST-013: Deliver both products
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Adapt the build and packaging actions, the inventory and the README.
+- **Requirement refs**: RQ-VST-027
+- **ADR refs**: ADR-VST-001 (DEC-VST-002)
+- **Acceptance Criteria** (Gherkin): Given a build without the plugin, When the archive is made, Then the workflow fails.
+- **Dependencies**: TASK-VST-007
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None

@@ -1,0 +1,131 @@
+# ADR-VST-001: VST3 plugin beside the standalone application
+
+## Status
+Proposed
+
+## Context
+FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
+the sending queue is not bounded, and one paged control stands for several parameters (`docs/vst3-analysis.md`). SuperJX,
+of the same owner, already ships both products; its decisions are reused where the synthesizer allows it. The plugin
+window follows the design system (RQ-DSN-*, ADR-JUC-014).
+
+## Decision
+
+### DEC-VST-001: Processor as session owner
+- **Statement**: A `Session` class SHALL hold the controller, the MIDI backend, the settings and the dispatcher, owned by the `AudioProcessor` for outliving the window (RQ-VST-003).
+- **Rationale**: `MainComponent` owns them today. The standalone application creates the same processor, so both products run the same code.
+
+### DEC-VST-002: One plugin target for both formats
+- **Statement**: The build SHALL use `juce_add_plugin` with the formats `VST3 Standalone` and an application class compiled in the standalone format only, for producing both products (RQ-VST-001, RQ-VST-002).
+- **Rationale**: Proven in SuperJX (DEC-BLD-002, DEC-STA-001, DEC-STA-005 there). `JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP` removes the audio device. JUCE stays at 8.0.9.
+
+### DEC-VST-003: Silent external instrument
+- **Statement**: The plugin SHALL use the category `Instrument|External`, one event input, one silent stereo output and an infinite tail for being accepted and kept running by hosts (RQ-VST-026).
+- **Rationale**: Same choice and evidence as DEC-DAW-001 and DEC-DAW-002 of SuperJX.
+
+### DEC-VST-004: Host parameters taken from the model
+- **Statement**: The plugin SHALL create one host parameter per page-independent parameter of `XpanderTone`, with its model name as identifier, for separating automation from the displayed page (RQ-VST-004, RQ-VST-005, RQ-VST-006).
+- **Rationale**: `setParameter()` already addresses the model by name, and the names hold the instance (`ENV_3_ATTACK`). Host names are readable, such as "ENV 3 Attack".
+
+### DEC-VST-005: Modulation amounts by line number
+- **Statement**: The plugin SHALL expose the amount of each of the 20 matrix lines, without source, destination or quantize, for automating the modulation depth (RQ-VST-004, RQ-VST-008).
+- **Rationale**: The three others change the structure of the patch, and a change of destination takes several messages. The line number is the only stable identity.
+
+### DEC-VST-006: Lock-free mailbox for host changes
+- **Statement**: The plugin SHALL use one atomic value and one flag per host parameter, and a fixed line of notes, for passing the changes of the audio thread to the sending thread (RQ-VST-016, RQ-VST-023).
+- **Rationale**: `setParameter()` locks and allocates. Same mechanism as DEC-DAW-005 and DEC-DAW-013 of SuperJX.
+
+### DEC-VST-007: Newest values sent page by page
+- **Statement**: The sending thread SHALL replace its queue by a scan that sends the newest value of the changed parameters of the current page, then goes to the next page in turn, for bounding the delay (RQ-VST-024).
+- **Rationale**: The present queue grows without end under automation, and each page change costs one more message. Applies to both products: amends the queue of ADR-JUC-005.
+
+### DEC-VST-008: JSON state with patch bytes
+- **Statement**: The plugin SHALL use a JSON text with a format number, the SysEx bytes of the patch in hexadecimal, the MIDI settings and the window size for its state (RQ-VST-009, RQ-VST-010, RQ-VST-014).
+- **Rationale**: The conversion of the patch to bytes is already tested. The text is checked whole before any change.
+
+### DEC-VST-009: Commands with delays on a worker thread
+- **Statement**: The `Session` SHALL run the commands that wait between messages on one worker thread for leaving the message thread free (RQ-VST-025).
+- **Rationale**: Each program change waits at least 100 ms today, on the message thread.
+
+### DEC-VST-010: Settings split by owner
+- **Statement**: The settings service SHALL take its MIDI section from the project in a host and from the file in the application for separating instances (RQ-VST-010, RQ-VST-020, RQ-VST-021).
+- **Rationale**: `ISettingsService` is already injectable (RQ-SET-005).
+
+### DEC-VST-011: Process-wide objects shared by count
+- **Statement**: The logger and the look-and-feel SHALL be held by `juce::SharedResourcePointer` for ending with the last instance (RQ-VST-022).
+- **Rationale**: The destructor of the window ends them today, whatever the other instances.
+
+### DEC-VST-012: Reservation of an output
+- **Statement**: The `midi` layer SHALL use one reservation per output name in the process for refusing it to a second plugin (RQ-VST-015).
+- **Rationale**: Same as DEC-DAW-008 of SuperJX. A host that isolates each plugin in a process escapes it.
+
+### DEC-VST-013: Command surface chosen by product
+- **Statement**: The window SHALL receive the list of its commands from its product, menu bar or extra buttons, for showing no menu in a host (RQ-VST-018, RQ-VST-019, RQ-VST-020).
+- **Rationale**: The actions already have one implementation each. The two buttons use vector icons (ADR-GUI-001) and design tokens (ADR-JUC-014), after a mockup approved by the owner.
+
+## Consequences
+- **Easier**: one code for both products; recall of the sound with the project; more regular sending in the application too.
+- **Harder**: the session leaves `MainComponent` (1620 lines), the riskiest step; it comes first, without a change of behaviour.
+- **Constrained**:
+  - the plugin and manufacturer codes and the identifiers never change after the first published version;
+  - automating many parameters gives audible steps, since the synthesizer takes one message per delay;
+  - on Windows, a port already open in the host may be refused to the plugin;
+  - RQ-VST-011 needs a trial on a real Xpander first: the code does not prove that a dump leaves the program unchanged.
+
+## Alternatives Considered
+- **One host parameter per visible control, plus a page parameter**: 1-1 with the window, but two envelopes could not be automated together, and changing the page would change what a curve means.
+- **All 267 model values, matrix structure included**: complete, but a curve on a destination would rewire the patch at each step.
+- **SysEx through the host**: depends on each host (ADR-DAW-001 of SuperJX).
+- **Separate plugin target beside `juce_add_gui_app`**: leaves the application untouched, but doubles the sources, options and packaging.
+- **Context menu as in SuperJX**: refused by the owner, the buttons exist.
+- **Upgrade to JUCE 9 at the same time**: mixes two sources of regressions.
+
+## Diagram
+
+```mermaid
+classDiagram
+    class XplorerProcessor {
+        processBlock()
+        getStateInformation()
+        setStateInformation()
+    }
+    class Session
+    class HostParameters
+    class HostMailbox
+    class XpanderController
+    class JuceMidiBackend
+    class ISettingsService {
+        <<interface>>
+    }
+    class MainComponent
+    class PluginWindow
+    class StandaloneApplication
+    XplorerProcessor *-- Session
+    XplorerProcessor *-- HostParameters
+    HostParameters *-- HostMailbox
+    Session *-- XpanderController
+    Session *-- JuceMidiBackend
+    Session *-- ISettingsService
+    PluginWindow *-- MainComponent
+    MainComponent --> Session
+    StandaloneApplication *-- XplorerProcessor
+    StandaloneApplication *-- MainComponent
+```
+
+```mermaid
+sequenceDiagram
+    participant H as Host audio thread
+    participant M as HostMailbox
+    participant S as Sending thread
+    participant X as Xpander
+    participant W as Window
+    Note over W: shows ENV 1
+    H->>M: ENV_3_ATTACK = 40
+    H->>M: ENV_3_ATTACK = 42
+    S->>M: read the changed values
+    M-->>S: ENV_3_ATTACK = 42
+    S->>X: page select ENV 3
+    Note over S: one transmit delay
+    S->>X: attack = 42
+    S-->>W: value changed, page kept
+```
