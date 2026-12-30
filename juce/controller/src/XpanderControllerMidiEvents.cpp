@@ -426,6 +426,7 @@ namespace xplorer::controller
                     + ", cmd=" + std::to_string(xpl::util::toUnderlying(command))
                     + ", idSource=" + std::to_string(modulationSourceNumber)
                     + ", value=" + std::to_string(value));
+        const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
         auto& xTone = xpanderTone();
         const auto destination = model::modulationDestinationForPageSubPage(page, subPage);
 

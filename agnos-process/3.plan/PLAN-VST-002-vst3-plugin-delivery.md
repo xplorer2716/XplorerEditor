@@ -25,15 +25,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-005: Prove the order of the messages
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Turn the simulated Xpander of the bench into a permanent test, then feed the transmit queue from the mailbox at each tick.
 - **Requirement refs**: RQ-VST-024, RQ-VST-028
 - **ADR refs**: ADR-VST-001 (DEC-VST-005, DEC-VST-007)
 - **Acceptance Criteria** (Gherkin): Given random matrix edits during automation, When the simulated Xpander applies the messages, Then its matrix equals the image of the editor And no interval is under the transmit delay And the queue code is unchanged.
 - **Dependencies**: TASK-VST-004
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 206/206, 0 skipped, no existing test modified. Simulated Xpander: matrix equal to the image after 4 x 120 random edits during automation of the cutoff and 3 amounts. Cutoff 20 to 40: 21 increments received, no interval under 20 ms. `git diff` of `juce/framework`, where the queue is: empty.
+- **Assumptions**: One lock added around the matrix edits of the controller, without effect on what the application sends.
 
 ### TASK-VST-006: Free the message thread
 - **Tier**: L

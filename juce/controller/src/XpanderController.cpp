@@ -508,6 +508,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSource(newModulationSource, modulationSourceAmount,
                                                  modulationQuantize, modulationDestination, entryNumber,
                                                  [this](const midiapp::model::AbstractParameter& parameter)
@@ -520,6 +521,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSourceAmount(modulationSource, modulationSourceAmount,
                                                        modulationDestination, entryNumber,
                                                        [this](const midiapp::model::AbstractParameter& parameter)
@@ -532,6 +534,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSourceQuantize(modulationSource, modulationDestination,
                                                          modulationQuantize, entryNumber,
                                                          [this](const midiapp::model::AbstractParameter& parameter)
@@ -545,6 +548,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationDestination(modulationSource, modulationSourceAmount,
                                                       modulationQuantize, oldModulationDestination,
                                                       newModulationDestination, entryNumber,
@@ -855,6 +859,47 @@ namespace xplorer::controller
         }
     }
 
+    // --- automation by a plugin host [RQ-VST-024, RQ-VST-028, ADR-VST-001 (DEC-VST-007)] ---
+
+    void XpanderController::setTickHandler(std::function<void()> handler)
+    {
+        _tickHandler = std::move(handler);
+    }
+
+    // [RQ-VST-004, RQ-VST-024]
+    bool XpanderController::automateParameter(const std::string& parameterName, int value)
+    {
+        if (!isSetParameterEnabled())
+        {
+            return false;
+        }
+        setParameter(parameterName, value);
+        notifyAutomationParameterChangeEvent(parameterName, value);
+        return true;
+    }
+
+    // The sign and amount commands are made here, thus with the number the
+    // source has at this moment. [RQ-VST-008, RQ-VST-028]
+    bool XpanderController::automateModulationAmount(int entryNumber, int amount)
+    {
+        if (!isSetParameterEnabled())
+        {
+            return false;
+        }
+        const std::lock_guard lock(_modulationMatrixMutex);
+        const auto& entry = xpanderTone().modulationMatrix()[static_cast<std::size_t>(entryNumber - 1)];
+        if (entry.source == model::EnumModulationSourcesModMatrix::NONE)
+        {
+            return true;
+        }
+        xpanderTone().changeModulationSourceAmount(xpl::util::toUnderlying(entry.source), amount,
+                                                   xpl::util::toUnderlying(entry.destination), entryNumber,
+                                                   [this](const midiapp::model::AbstractParameter& parameter)
+                                                   { enqueueParameter(parameter.clone()); });
+        notifyModulationEntryChangeEvent(entry, entryNumber, EnumModulationParameter::MODULATIONAMOUNT);
+        return true;
+    }
+
     // --- transmit worker [RQ-CTL-020, ADR-JUC-005] ---------------------------------------------
 
     // The transmit loop, and the only place in the application that sends a
@@ -881,6 +926,10 @@ namespace xplorer::controller
     {
         while (waitForTransmitDelay(stopToken))
         {
+            if (_tickHandler)
+            {
+                _tickHandler(); // [RQ-VST-024, ADR-VST-001 (DEC-VST-007)]
+            }
             scanChangedParametersIntoQueue();
 
             std::unique_ptr<midiapp::model::AbstractParameter> parameterToSend;

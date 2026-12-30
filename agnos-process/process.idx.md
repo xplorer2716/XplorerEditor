@@ -1082,7 +1082,7 @@ TASK-VST-003|38-48|Done|Write the VST3 requirements
 @agnos-process/3.plan/PLAN-VST-002-vst3-plugin-delivery.md
 PLAN-VST-002|1-132||VST3 plugin delivery
 TASK-VST-004|14-25|Done|Move the session out of the window
-TASK-VST-005|26-37|Not Started|Prove the order of the messages
+TASK-VST-005|26-37|Done|Prove the order of the messages
 TASK-VST-006|38-49|Not Started|Free the message thread
 TASK-VST-007|50-61|Not Started|Build both formats
 TASK-VST-008|62-73|Not Started|Expose the host parameters

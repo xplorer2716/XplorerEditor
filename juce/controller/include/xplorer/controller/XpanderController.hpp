@@ -14,6 +14,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 
@@ -103,6 +104,18 @@ namespace xplorer::controller
         [[nodiscard]] std::vector<model::EnumModulationDestinations>
         getAvailableModulationDestinationsForEntry(int entryNumber) const;
         [[nodiscard]] const model::ModulationMatrixEntry& getModulationEntryByNumber(int number) const;
+
+        // --- automation by a plugin host [RQ-VST-024, RQ-VST-028] ------------
+        /// Called on the sending thread at each tick, before the changed
+        /// parameters enter the transmit queue. Must be set before start().
+        /// Unset in the application, whose transmission is unchanged.
+        void setTickHandler(std::function<void()> handler);
+        /// Both change the model as an edit of the user does, then inform the
+        /// window. They return false when an exchange with the synth forbids
+        /// any edit at that moment: the caller has to try again later.
+        bool automateParameter(const std::string& parameterName, int value);
+        /// Does nothing on a line without a source. [RQ-VST-008]
+        bool automateModulationAmount(int entryNumber, int amount);
 
         // --- clipboard (page families) [RQ-CTL-040] --------------------------
         [[nodiscard]] const std::string& clipboardSource() const { return _clipboardSource; }
@@ -200,6 +213,13 @@ namespace xplorer::controller
                                               EnumModulationParameter parameter);
         void notifyAllDataDumpRequestProgressionEvent();
         void notifyMidiDataSendReceiveEvent(EnumMidiDevice device);
+
+        // Held during each edit of the matrix image: without it, an automated
+        // amount could enter the queue between two commands of one edit.
+        // Never held while the worker is being stopped, which would wait for
+        // ever. [RQ-VST-028, ADR-VST-001 (DEC-VST-005)]
+        std::mutex _modulationMatrixMutex;
+        std::function<void()> _tickHandler;
 
         settings::ISettingsService& _settingsService;
         std::string _productNameAndVersion;
