@@ -672,7 +672,7 @@ DEC-QLT-005|78-85||Menu labels stay at their construction sites
 ADR-SET-001|1-152|Accepted — implemented in TASK-SET-001 (session SET, 2026-08-19).|Settings-Directory Fallback and In-Memory Safety Net
 DEC-SET-001|61-101||— `XmlSettingsService` takes a preferred and a fallback directory; the app supplies the per-user one as fallback; the loader never dereferences an empty cache
 @agnos-process/2.architecture/ADR-VST-001-vst3-plugin-architecture.md
-ADR-VST-001|1-137|Proposed|VST3 plugin beside the standalone application
+ADR-VST-001|1-137|Accepted (owner, 2026-12-30)|VST3 plugin beside the standalone application
 DEC-VST-001|14-17||Processor as session owner
 DEC-VST-002|18-21||One plugin target for both formats
 DEC-VST-003|22-25||Silent external instrument
@@ -1078,10 +1078,10 @@ TASK-SET-001|19-44|Done|Writable-directory fallback and in-memory safety net for
 PLAN-VST-001|1-48||VST3 requirements and architecture
 TASK-VST-001|14-25|Done|Port the tree-sitter code reader
 TASK-VST-002|26-37|Done|Analyse the code for a plugin
-TASK-VST-003|38-48|In Progress|Write the VST3 requirements
+TASK-VST-003|38-48|Done|Write the VST3 requirements
 @agnos-process/3.plan/PLAN-VST-002-vst3-plugin-delivery.md
 PLAN-VST-002|1-132||VST3 plugin delivery
-TASK-VST-004|14-25|Not Started|Move the session out of the window
+TASK-VST-004|14-25|In Progress|Move the session out of the window
 TASK-VST-005|26-37|Not Started|Prove the order of the messages
 TASK-VST-006|38-49|Not Started|Free the message thread
 TASK-VST-007|50-61|Not Started|Build both formats

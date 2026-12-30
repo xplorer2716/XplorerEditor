@@ -37,12 +37,12 @@ Prepares the VST3 plugin: tool to read the code, analysis against SuperJX, requi
 
 ### TASK-VST-003: Write the VST3 requirements
 - **Tier**: L
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Write FTR-VST-001, ADR-VST-001 and the implementation plan PLAN-VST-002, then get the approval of the owner.
 - **Requirement refs**: FTR-VST-001
 - **ADR refs**: ADR-VST-001
 - **Acceptance Criteria** (Gherkin): Given the three documents, When the owner approves them, Then ADR-VST-001 becomes Accepted and the first task can start.
 - **Dependencies**: TASK-VST-002
 - **Assignee**: AI
-- **Verification**: Pending the approval.
-- **Assumptions**: 50 ms for RQ-VST-025; preferences shared with the application (RQ-VST-021).
+- **Verification**: Approved by the owner on 2026-12-30, after a contradictory analysis of the transmit queue (`KB-VST-transmit-queue-report.md`). Each RQ-VST and DEC-VST is cited by a task (checked by script).
+- **Assumptions**: 50 ms for RQ-VST-025.

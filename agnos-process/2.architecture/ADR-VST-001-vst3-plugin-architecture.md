@@ -1,7 +1,7 @@
 # ADR-VST-001: VST3 plugin beside the standalone application
 
 ## Status
-Proposed
+Accepted (owner, 2026-12-30)
 
 ## Context
 FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
@@ -33,7 +33,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-006: Lock-free mailbox for host changes
 - **Statement**: The plugin SHALL use one atomic value and one flag per host parameter, and a fixed line of notes, for passing the changes of the audio thread to the sending thread (RQ-VST-016, RQ-VST-023).
-- **Rationale**: `setParameter()` locks and allocates. Same mechanism as DEC-DAW-005 and DEC-DAW-013 of SuperJX.
+- **Rationale**: `setParameter()` locks and allocates. Same mechanism as DEC-DAW-005 and DEC-DAW-013 of SuperJX. Several values of one parameter within one tick leave only the last one, as for a knob; accepted by the owner on 2026-12-30.
 
 ### DEC-VST-007: Host values through the transmit queue
 - **Statement**: The sending thread SHALL take all the changed values of the mailbox at each tick and put them in the existing transmit queue for playing them as those of a knob (RQ-VST-024, RQ-VST-028).

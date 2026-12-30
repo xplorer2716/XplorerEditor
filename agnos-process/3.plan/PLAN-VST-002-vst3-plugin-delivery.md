@@ -13,7 +13,7 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-004: Move the session out of the window
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: In Progress
 - **Description**: Create `Session` and make `MainComponent` use it, without a change of behaviour.
 - **Requirement refs**: RQ-VST-003
 - **ADR refs**: ADR-VST-001 (DEC-VST-001)
