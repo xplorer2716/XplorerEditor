@@ -71,6 +71,8 @@ endif()
 # non-UI layers and their tests always build, headless. [RQ-BLD-002]
 option(XPL_BUILD_APP "Build the Xplorer JUCE GUI application" OFF)
 option(XPL_BUILD_TESTS "Build the test suites" ON)
+# Never part of the suites: it talks to the instrument of whoever runs it. [RQ-TST-009]
+option(XPL_BUILD_HARDWARE_VALIDATION "Build the validation on a real Xpander" OFF)
 
 # --- Third-party dependencies (pinned) [RQ-BLD-001] ---
 include(FetchContent)

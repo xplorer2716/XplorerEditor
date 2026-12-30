@@ -157,12 +157,12 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-016: Validate on a real Xpander
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: In Progress
 - **Description**: Run the cases of RQ-TST-009 on the Xpander of the owner and report them.
 - **Requirement refs**: RQ-TST-009
 - **ADR refs**: ADR-VST-001
 - **Acceptance Criteria** (Gherkin): those of RQ-TST-009.
 - **Dependencies**: TASK-VST-015
 - **Assignee**: AI; V7 heard by a human
-- **Verification**: Pending
+- **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 to V11 pending
 - **Assumptions**: None

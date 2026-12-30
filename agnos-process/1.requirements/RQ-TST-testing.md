@@ -51,7 +51,7 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 | Case | Changed by | Action | Expected | Writes |
 |---|---|---|---|---|
 | V1 | TASK-VST-004, 007 | Start a plugin session, wait 2 s | nothing sent | no |
-| V2 | TASK-VST-004 | Start an application session | program change, request, patch received, then shown by the model | no |
+| V2 | TASK-VST-004 | Start an application session | all notes off, program change, page, request, as before; patch received, then shown by the model | no |
 | V3 | TASK-VST-005, 008 | Host moves the cutoff from 20 to 60 in 1 s | same increments as a knob to one step, 20 ms at least between messages, last value 60 | no |
 | V4 | TASK-VST-008 | Host moves ENV 3 attack, then LFO 2 speed, window on ENV 1 | page selected before each parameter; the other envelopes unchanged | no |
 | V5 | TASK-VST-005 | Matrix edits at random during the automation of 3 parameters and 2 amounts | order kept; matrix of V9 equal to the image of the editor | no |

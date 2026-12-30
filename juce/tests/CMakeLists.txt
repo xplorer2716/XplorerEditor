@@ -245,6 +245,17 @@ if(XPL_BUILD_APP)
         XplorerApp xpl_app_core xpl_midi xpl::warnings Catch2::Catch2WithMain)
     catch_discover_tests(xpl_tests_plugin)
 
+    # Run by hand, with a real synth. [RQ-TST-009]
+    if(XPL_BUILD_HARDWARE_VALIDATION)
+        add_executable(xpl_hardware_validation hardware/HardwareValidation.cpp)
+        target_include_directories(xpl_hardware_validation SYSTEM PRIVATE
+            $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(xpl_hardware_validation PRIVATE
+            $<TARGET_PROPERTY:XplorerApp,COMPILE_DEFINITIONS>)
+        target_link_libraries(xpl_hardware_validation PRIVATE
+            XplorerApp xpl_app_core xpl_midi_juce xpl::warnings)
+    endif()
+
     # Program of Steinberg that checks a VST3 plugin, in a build of its own.
     # [RQ-VST-026]
     include(ExternalProject)

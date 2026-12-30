@@ -31,6 +31,7 @@ RQ-VST-024|237-247||Fidelity of automated movements
 RQ-VST-025|248-258||Message thread availability
 RQ-VST-026|259-269||Acceptance by VST3 hosts
 RQ-VST-027|270-279||Delivery of both products
+@agnos-process/1.requirements/KB-VST-hardware-validation.md
 @agnos-process/1.requirements/KB-VST-transmit-queue-report.md
 @agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md
 @agnos-process/1.requirements/RQ-BLD-build-tooling.md
@@ -1097,5 +1098,5 @@ TASK-VST-012|110-121|Done|Adapt the plugin window
 TASK-VST-013|122-133|Done|Deliver both products
 TASK-VST-014|134-145|Done|Show the transfer progress on the VFD
 TASK-VST-015|146-157|Done|Refuse to close while a bank is sent
-TASK-VST-016|158-168|Not Started|Validate on a real Xpander
+TASK-VST-016|158-168|In Progress|Validate on a real Xpander
 @agnos-process/3.plan/implementation-plan.md
