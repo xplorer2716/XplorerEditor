@@ -30,6 +30,7 @@ namespace
         void onBusyChanged(bool) override {}
         void onNotice(const std::string& text) override { notice = text; }
         void onSendingProgress(int, int) override {}
+        void onProjectSoundDiffers(int) override {}
         std::string notice;
     };
 

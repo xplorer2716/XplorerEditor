@@ -4,6 +4,7 @@
 #include "PluginWindow.hpp"
 
 #include <limits>
+#include <utility>
 
 namespace xplorer::app
 {
@@ -197,8 +198,8 @@ namespace xplorer::app
             });
     }
 
-    // The text is read whole before any change. The synth gets nothing: see
-    // TASK-VST-011. [RQ-VST-009, RQ-VST-010, RQ-VST-013, RQ-VST-014]
+    // The text is read whole before any change. The synth gets no patch: it is
+    // read, then the user decides. [RQ-VST-009, RQ-VST-011, RQ-VST-010, RQ-VST-013, RQ-VST-014]
     void Processor::restore(const juce::String& text)
     {
         std::string fault;
@@ -218,6 +219,13 @@ namespace xplorer::app
                 _session->controller().restorePatch(state.patch, state.programNumber);
                 _hostParameters->adoptModel();
                 _windowWidth = state.windowWidth;
+                // A host gives states again later, on undo for example: only
+                // the editor follows. [RQ-VST-011]
+                _session->forgetDifference();
+                if (!std::exchange(_isProjectOpened, true))
+                {
+                    _session->compareWithSynth();
+                }
             });
     }
 }

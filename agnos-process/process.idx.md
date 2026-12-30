@@ -370,7 +370,7 @@ RQ-SET-007|28-32||Per-block colour overrides
 RQ-SET-006|33-36||Import of the .NET settings
 RQ-SET-008|37-40||Diagnostic-logging settings
 @agnos-process/1.requirements/RQ-TST-testing.md
-FTR-TST-001|1-70||Testing & Verification
+FTR-TST-001|1-71||Testing & Verification
 RQ-TST-001|3-6||Unit tests for every non-UI layer
 RQ-TST-002|7-10||Serialization round-trip tests
 RQ-TST-003|11-14||Bit-exact SysEx tests
@@ -379,7 +379,7 @@ RQ-TST-005|19-22||Optional JUCE loopback test
 RQ-TST-006|23-26||Manual hardware validation checklist
 RQ-TST-007|27-30||Requirement IDs in the tests
 RQ-TST-008|31-34||No test weakened to pass
-RQ-TST-009|35-70||Validation of the VST3 work on a real Xpander
+RQ-TST-009|35-71||Validation of the VST3 work on a real Xpander
 @agnos-process/2.architecture/ADR-ABT-001-sbom-driven-dependency-disclosure.md
 ADR-ABT-001|1-197|Accepted — implemented and shipping. Flipped from `Proposed` in a documentation-hygiene|SBOM-Driven Dependency Disclosure (SPDX, Read at Run Time)
 DEC-ABT-001|55-65||The dependency list is a build artifact read at run time, never source code
@@ -1094,7 +1094,7 @@ TASK-VST-007|50-61|Done|Build both formats
 TASK-VST-008|62-73|Done|Expose the host parameters
 TASK-VST-009|74-85|Done|Transmit the playing of the host
 TASK-VST-010|86-97|Done|Save the state in the project
-TASK-VST-011|98-109|Not Started|Agree with the synthesizer on project opening
+TASK-VST-011|98-109|Done|Agree with the synthesizer on project opening
 TASK-VST-012|110-121|Done|Adapt the plugin window
 TASK-VST-013|122-133|Done|Deliver both products
 TASK-VST-014|134-145|Done|Show the transfer progress on the VFD

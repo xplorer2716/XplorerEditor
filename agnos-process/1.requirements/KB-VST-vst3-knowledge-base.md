@@ -146,7 +146,7 @@ Differences to remember: SuperJX has one control per parameter and no page; it s
 
 | Point | Settled by |
 |---|---|
-| Does a dump without a store message change a program? | settled: **yes** (`KB-VST-hardware-validation.md`); RQ-VST-011 to be decided again |
+| Does a dump without a store message change a program? | settled: **yes** (`KB-VST-hardware-validation.md`); RQ-VST-011 reads and asks instead |
 | Can a host and the plugin share a Windows port? | trial by the owner, TASK-VST-007 |
 | Does JUCE 8.0.9 pass the validator as 9.0.7 does? | settled: yes, 47 tests of 47 (TASK-VST-007) |
 | Room for one more button under the display | settled: nine buttons over the width of the glass (TASK-VST-012) |

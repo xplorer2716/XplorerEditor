@@ -941,6 +941,60 @@ namespace xplorer::controller
         notifyFullToneChangeEvent();
     }
 
+    // [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+    std::optional<std::vector<std::uint8_t>>
+    XpanderController::readPatchApart(int programNumber, const std::function<bool()>& isGivenUp)
+    {
+        constexpr std::chrono::seconds LONGEST_ANSWER{2};
+        constexpr std::chrono::milliseconds LOOK_PERIOD{20};
+        {
+            const std::lock_guard lock(_patchReadMutex);
+            _patchRead = PatchRead{programNumber, {}};
+        }
+        if (settings().midiConfig.smartAllNotesOff)
+        {
+            sendAllNotesOffToSynthOutput();
+        }
+        sendProgramChangeToSynthOutput(programNumber);
+        sendProgramDumpRequestToSynth(programNumber);
+
+        std::unique_lock lock(_patchReadMutex);
+        const auto end = std::chrono::steady_clock::now() + LONGEST_ANSWER;
+        while (_patchRead->bytes.empty() && !isGivenUp() && std::chrono::steady_clock::now() < end)
+        {
+            _patchReadArrived.wait_for(lock, LOOK_PERIOD);
+        }
+        auto bytes = std::move(_patchRead->bytes);
+        _patchRead.reset();
+        return bytes.empty() ? std::nullopt : std::optional(std::move(bytes));
+    }
+
+    // Tells whether readPatchApart() was waiting for this patch, which must then
+    // not replace the edited one. [RQ-VST-011]
+    bool XpanderController::takePatchRead(const MidiMessage& message)
+    {
+        constexpr std::size_t PROGRAM_INDEX = 5;
+        const std::lock_guard lock(_patchReadMutex);
+        if (!_patchRead.has_value() || message[PROGRAM_INDEX] != _patchRead->programNumber)
+        {
+            return false;
+        }
+        _patchRead->bytes = message.toBytes();
+        _patchReadArrived.notify_all();
+        return true;
+    }
+
+    // As loadTone() does: the values waiting in the queue are in the patch.
+    // [RQ-VST-011]
+    void XpanderController::overwriteProgram(int programNumber)
+    {
+        AbstractController::stop();
+        xpanderTone().setEditingProgramNumber(programNumber);
+        clearAllChangedFlags();
+        sendFullToneToSynthIntoProgram(programNumber);
+        AbstractController::start();
+    }
+
     // --- transmit worker [RQ-CTL-020, ADR-JUC-005] ---------------------------------------------
 
     // The transmit loop, and the only place in the application that sends a

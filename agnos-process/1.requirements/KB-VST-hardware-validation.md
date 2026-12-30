@@ -67,8 +67,15 @@ made for each delay.
 A patch dump alone, without a store command, replaced program 99 in the memory: read back after going to another program, 0 byte
 differed from the dump. Consequences:
 
-- sending the sound of a project when it opens (RQ-VST-011) would **overwrite a program**, against its own statement;
+- sending the sound of a project when it opens would **overwrite a program**: RQ-VST-011 now reads it, compares and asks;
 - "load a patch" in the application writes the program too, as before the VST3 work.
+
+## 2026-12-30, V12, a project that opens (delay 50 ms)
+
+| Project | Result | Measured |
+|---|---|---|
+| Same sound as program 41 | right | 4 messages sent, none of them a patch; program 41 received, equal to the saved memory; no question |
+| Another cutoff | right | the same messages; one question; the editor keeps the sound of the project |
 
 ## Limits
 
@@ -86,4 +93,4 @@ differed from the dump. Consequences:
 
 - The pedal of V7, on a keyboard.
 - V9 at 20 and 30 ms on a computer that is not virtual.
-- Decision of the owner: what to do of RQ-VST-011.
+- V12 with the answers of the user: on a simulated synthesizer only, since one of them overwrites a program.

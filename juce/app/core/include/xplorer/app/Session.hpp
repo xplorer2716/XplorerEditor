@@ -14,6 +14,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -49,6 +50,10 @@ namespace xplorer::app
         virtual void onNotice(const std::string& text) = 0;
         /// `done` messages of a bank were sent, of `total`. [RQ-GUI-084]
         virtual void onSendingProgress(int done, int total) = 0;
+        /// A program of the synth differs from the sound of the project: the
+        /// window asks, then calls useSynthSound(), sendProjectSound() or
+        /// nothing. Never called in the application. [RQ-VST-011]
+        virtual void onProjectSoundDiffers(int programNumber) = 0;
     };
 
     /// Applies the persisted MIDI settings to the controller (device
@@ -100,6 +105,16 @@ namespace xplorer::app
         /// commands, and reports its progress. Given up between two messages
         /// when the session ends. [RQ-GUI-084, ADR-VST-001 (DEC-VST-014)]
         void sendBank(const std::string& fileName, std::function<void(const std::string&)> onFailure);
+        /// Reads the program of the project from the synth and compares it with
+        /// the edited sound, which does not change. Nothing if a port is
+        /// closed. [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+        void compareWithSynth();
+        /// The two answers to onProjectSoundDiffers(). The second OVERWRITES a
+        /// program of the synth. [RQ-VST-011]
+        void useSynthSound();
+        void sendProjectSound();
+        /// Forgets a difference not yet answered. [RQ-VST-011]
+        void forgetDifference();
         /// Calls `action` once the commands given so far are done: at once if
         /// there is none.
         void whenIdle(std::function<void()> action);
@@ -124,6 +139,8 @@ namespace xplorer::app
 
         static void finishCommand(Audience& audience);
         void reportClosedOutput();
+        void endComparison(const std::vector<std::uint8_t>& project, int programNumber,
+                           const std::optional<std::vector<std::uint8_t>>& onSynth);
         void runOnOwnThread(std::function<void()> command, std::function<void(const std::string&)> onFailure);
         void endCommands();
 
@@ -137,6 +154,14 @@ namespace xplorer::app
         controller::XpanderController _controller;
         bool _isStarted = false;
         std::string _waitingNotice;
+        /// What the synth holds instead of the sound of the project.
+        struct Difference
+        {
+            int programNumber = 0;
+            std::vector<std::uint8_t> onSynth;
+            bool isAsked = false;
+        };
+        std::optional<Difference> _difference;
         std::function<void(const std::function<void()>&)> _portChangeWrapper;
         std::atomic<bool> _isEnding{false}; // read by a command, while its thread is being ended
         std::unique_ptr<CommandThread> _commands; // last: destroyed first, it uses the others

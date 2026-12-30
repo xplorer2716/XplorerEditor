@@ -233,6 +233,7 @@ if(XPL_BUILD_APP)
         plugin/ProjectStateTests.cpp
         plugin/PluginWindowTests.cpp
         plugin/TransferProgressTests.cpp
+        plugin/ProjectOpeningTests.cpp
         # Code of the application, which the shared target does not have.
         # [RQ-GUI-085]
         plugin/ApplicationTests.cpp

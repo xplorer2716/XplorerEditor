@@ -239,7 +239,8 @@ namespace xplorer::controller
             // being collected, so handleAllDataDumpRequest consumes it and
             // returns true. Outside a dump it is the reply to a single-patch
             // request, and replaces the editing buffer wholesale.
-            if (!handleAllDataDumpRequest(message, true))
+            // A patch read apart, for a comparison, stops here. [RQ-VST-011]
+            if (!takePatchRead(message) && !handleAllDataDumpRequest(message, true))
             {
                 // Live reload of the edited tone from the synth. [RQ-CTL-021]
                 // Full bracket: the worker is stopped so it cannot transmit

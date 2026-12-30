@@ -62,6 +62,7 @@ namespace xplorer::app
         std::unique_ptr<Session> _session;
         std::unique_ptr<HostPlaying> _hostPlaying; // ends its notes while the output is open
         std::atomic<int> _windowWidth{0};
+        bool _isProjectOpened = false; // the first state was given [RQ-VST-011]
 
         JUCE_DECLARE_WEAK_REFERENCEABLE(Processor)
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)

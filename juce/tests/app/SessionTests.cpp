@@ -47,6 +47,7 @@ namespace
         void onBusyChanged(bool) override {}
         void onNotice(const std::string&) override {}
         void onSendingProgress(int, int) override {}
+        void onProjectSoundDiffers(int) override {}
         int parameters = 0;
         int tones = 0;
     };

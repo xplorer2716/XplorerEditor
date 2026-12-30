@@ -12,9 +12,11 @@
 #include "xplorer/model/XpanderToneIO.hpp"
 #include "xplorer/settings/SettingsService.hpp"
 
+#include <condition_variable>
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -133,6 +135,16 @@ namespace xplorer::controller
         /// any change, when `bytes` are not a patch.
         void restorePatch(std::span<const std::uint8_t> bytes, int programNumber);
         [[nodiscard]] bool hasSynthOutput() const { return verifySynthOutputDevice(); }
+        [[nodiscard]] bool hasSynthInput() const { return verifySynthInputDevice(); }
+        /// Selects a program of the synth and reads its patch, which is given
+        /// here instead of replacing the edited one. Waits for the answer, 2 s
+        /// at most or until `isGivenUp`: not for the message thread.
+        /// [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+        [[nodiscard]] std::optional<std::vector<std::uint8_t>> readPatchApart(int programNumber,
+                                                                              const std::function<bool()>& isGivenUp);
+        /// Sends the edited patch to a program of the synth, WHOSE MEMORY IT
+        /// OVERWRITES, and selects it. [RQ-VST-011]
+        void overwriteProgram(int programNumber);
 
         // --- clipboard (page families) [RQ-CTL-040] --------------------------
         [[nodiscard]] const std::string& clipboardSource() const { return _clipboardSource; }
@@ -236,6 +248,18 @@ namespace xplorer::controller
         // Never held while the worker is being stopped, which would wait for
         // ever. [RQ-VST-028, ADR-VST-001 (DEC-VST-005)]
         std::mutex _modulationMatrixMutex;
+
+        /// The answer readPatchApart() waits for. [RQ-VST-011]
+        struct PatchRead
+        {
+            int programNumber = 0;
+            std::vector<std::uint8_t> bytes; // empty until it comes
+        };
+        [[nodiscard]] bool takePatchRead(const common::midi::MidiMessage& message);
+        std::mutex _patchReadMutex;
+        std::condition_variable _patchReadArrived;
+        std::optional<PatchRead> _patchRead;
+
         std::function<void()> _tickHandler;
 
         settings::ISettingsService& _settingsService;

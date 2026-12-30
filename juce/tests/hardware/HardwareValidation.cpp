@@ -2,7 +2,7 @@
 //
 //   xpl_hardware_validation <output> <input> <saved memory .syx> <case>...
 //
-// V1 to V8 and V11 write nothing in the memory of the synth. V9 uses program 99,
+// V1 to V8, V11 and V12 write nothing in the memory of the synth. V9 uses program 99,
 // then puts it back; V10 rewrites the whole memory with the saved one. Each message is printed to
 // <case>.log in the current folder. [RQ-TST-009]
 
@@ -10,6 +10,7 @@
 #include "../support/SimulatedXpander.hpp"
 #include "MainComponent.hpp"
 #include "Processor.hpp"
+#include "ProjectState.hpp"
 #include "xpl/util/EnumUtils.hpp"
 
 #include "common/midi/JuceMidiBackend.hpp"
@@ -628,6 +629,7 @@ namespace
             void onBusyChanged(bool) override {}
             void onNotice(const std::string&) override {}
             void onSendingProgress(int, int) override {}
+            void onProjectSoundDiffers(int) override {}
             int steps = 0;
             bool isDone = false;
         } follower;
@@ -652,6 +654,57 @@ namespace
         }
         check(different == 0, "bytes that differ from the saved memory: " + std::to_string(different) + " of "
                                   + std::to_string(saved.getSize()));
+    }
+
+    /// Opens a project on program 41, the same as on the synth or not.
+    void openProject(bool isSame)
+    {
+        constexpr int PROGRAM_READ = 41;
+        struct Window final : app::SessionListener
+        {
+            void onParameterChanged(const std::string&, int) override {}
+            void onFullToneChanged() override {}
+            void onPageChanged(const controller::PageChangeEvent&) override {}
+            void onModulationEntryChanged(const controller::ModulationEntryChangeEvent&) override {}
+            void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent&) override {}
+            void onMidiActivity(controller::EnumMidiDevice) override {}
+            void onBusyChanged(bool) override {}
+            void onNotice(const std::string& text) override { std::cout << "        notice: " << text << std::endl; }
+            void onSendingProgress(int, int) override {}
+            void onProjectSoundDiffers(int) override { ++questions; }
+            int questions = 0;
+        } window;
+        std::cout << (isSame ? "    same sound" : "    another sound") << std::endl;
+        Bench bench(app::Product::Plugin);
+        bench.session->setListener(&window);
+        model::XpanderTone project;
+        project.fromByteArray(savedPatches[PROGRAM_READ]);
+        auto& cutoff = project.parameterMap().at("VCF_FREQ");
+        cutoff.setValue(isSame ? cutoff.value() : (cutoff.value() + 40) % 100);
+        app::ProjectState state;
+        state.patch = project.toByteArray();
+        state.programNumber = PROGRAM_READ;
+        state.midi = bench.session->settingsService().allUsersSettings().midiConfig;
+        const auto text = app::toText(state);
+        bench.plugin->setStateInformation(text.toRawUTF8(), static_cast<int>(text.getNumBytesAsUTF8()));
+        bench.loop->deliverUntilIdle(*bench.session);
+        bench.deliverFor(500ms);
+        const auto sent = bench.journal.messages(true);
+        check(std::ranges::none_of(sent, [](const Message& each) { return each.bytes.size() == PATCH_LENGTH; }),
+              "no patch among the " + std::to_string(sent.size()) + " messages sent");
+        const auto received = bench.journal.messages(false);
+        check(std::ranges::any_of(received, [](const Message& each) { return each.bytes == savedPatches[PROGRAM_READ]; }),
+              "the synth sent program 41, equal to the saved memory");
+        check(window.questions == (isSame ? 0 : 1), "questions: " + std::to_string(window.questions));
+        check(bench.controller().getParameter("VCF_FREQ")->value() == cutoff.value(), "the editor keeps the project");
+        bench.session->setListener(nullptr);
+        bench.journal.write("V12.log");
+    }
+
+    void v12(Bench&)
+    {
+        openProject(true);
+        openProject(false);
     }
 
     /// Heard by a human: a chord, the same held by the pedal alone, then a chord
@@ -764,7 +817,7 @@ int main(int count, char** arguments)
         {"V4", {app::Product::Plugin, v4}}, {"V5", {app::Product::Plugin, v5}},      {"V6", {app::Product::Plugin, v6}},
         {"V7", {app::Product::Plugin, v7}},       {"V8", {app::Product::Plugin, v8}},
         {"V9", {app::Product::Plugin, v9}},       {"V10", {app::Product::Plugin, v10}},
-        {"V11", {app::Product::Plugin, v11}}};
+        {"V11", {app::Product::Plugin, v11}},     {"V12", {app::Product::Plugin, v12}}};
     for (int i = FIRST_CASE; i < count; ++i)
     {
         const std::string name = arguments[i];

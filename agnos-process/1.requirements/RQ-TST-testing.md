@@ -61,6 +61,7 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 | V9 | TASK-VST-005, 008 | From program 99, automate and edit as in V5, let the synthesizer store what it plays (no dump of the editor), read it back | parameters and matrix equal to those of the editor; program 99 then put back | **program 99** |
 | V10 | TASK-VST-014 | Send the saved bank, follow the progress | n/total up to the end, one message at a time; memory equal to the first file | **whole memory** |
 | V11 | TASK-VST-014 | Receive all the memory again | n/total up to the end; file equal to the first one | no |
+| V12 | TASK-VST-011 | Open a project on program 41, the same as on the synthesizer, then another sound | program 41 read, no patch sent; no question, then one; the editor keeps the project | no |
 
 - **How a value is checked**: the Xpander cannot return its live matrix, and it is not known whether a patch request returns the edits not stored. V9 therefore stores, then reads.
 - **Report**: the messages of each case, with their times, and the result, in `KB-VST-hardware-validation.md`.

@@ -99,6 +99,7 @@ namespace xplorer::app
         void onBusyChanged(bool isBusy) override;
         void onNotice(const std::string& text) override;
         void onSendingProgress(int done, int total) override;
+        void onProjectSoundDiffers(int programNumber) override;
 
         void openSettingsDialog();
         void spreadShortcutButtons();
@@ -188,6 +189,7 @@ namespace xplorer::app
         juce::SharedResourcePointer<SharedLook> _sharedLook;
         XplorerLookAndFeel* _lookAndFeel;
         juce::Component::SafePointer<juce::DialogWindow> _settingsDialog;
+        juce::ScopedMessageBox _projectQuestion; // goes with the window [RQ-VST-011]
         DisplayPanel _display;
         std::unique_ptr<VfdDisplayHelper> _vfd;
         std::vector<std::unique_ptr<juce::Button>> _shortcutButtons;

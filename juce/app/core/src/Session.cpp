@@ -297,6 +297,77 @@ namespace xplorer::app
             std::move(onFailure));
     }
 
+    // The sound of the project is noted before: automation can change the edited
+    // one meanwhile. [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+    void Session::compareWithSynth()
+    {
+        if (!_controller.hasSynthOutput() || !_controller.hasSynthInput())
+        {
+            return;
+        }
+        const auto project = _controller.patchBytes();
+        const int programNumber = _controller.currentProgramNumber();
+        const auto answer = std::make_shared<std::optional<std::vector<std::uint8_t>>>();
+        run([this, programNumber, answer]
+            { *answer = _controller.readPatchApart(programNumber, [this] { return _isEnding.load(); }); });
+        whenIdle([this, project, programNumber, answer] { endComparison(project, programNumber, *answer); });
+    }
+
+    // [RQ-VST-011]
+    void Session::endComparison(const std::vector<std::uint8_t>& project, int programNumber,
+                                const std::optional<std::vector<std::uint8_t>>& onSynth)
+    {
+        if (!onSynth.has_value())
+        {
+            notify("The synthesizer did not answer: its sound may differ from that of the project.");
+            return;
+        }
+        // Both in the form the editor writes, and without the program number,
+        // which it keeps apart.
+        const auto soundOf = [](const std::vector<std::uint8_t>& bytes)
+        {
+            constexpr int NO_PROGRAM = 0;
+            model::XpanderTone tone;
+            tone.fromByteArray(bytes);
+            tone.setEditingProgramNumber(NO_PROGRAM);
+            return tone.toByteArray();
+        };
+        if (soundOf(project) == soundOf(*onSynth))
+        {
+            return;
+        }
+        _difference = Difference{programNumber, *onSynth};
+        if (_audience->listener != nullptr)
+        {
+            _difference->isAsked = true;
+            _audience->listener->onProjectSoundDiffers(programNumber);
+        }
+    }
+
+    // Nothing is sent: the synth already plays it. [RQ-VST-011]
+    void Session::useSynthSound()
+    {
+        if (const auto difference = std::exchange(_difference, std::nullopt); difference.has_value())
+        {
+            _controller.restorePatch(difference->onSynth, difference->programNumber);
+        }
+    }
+
+    // [RQ-VST-011]
+    void Session::sendProjectSound()
+    {
+        if (const auto difference = std::exchange(_difference, std::nullopt); difference.has_value())
+        {
+            run([this, programNumber = difference->programNumber] { _controller.overwriteProgram(programNumber); });
+        }
+    }
+
+    // [RQ-VST-011]
+    void Session::forgetDifference()
+    {
+        _difference.reset();
+    }
+
     // [RQ-VST-025]
     void Session::finishCommand(Audience& audience)
     {
@@ -334,6 +405,11 @@ namespace xplorer::app
         if (listener != nullptr && !_waitingNotice.empty())
         {
             listener->onNotice(std::exchange(_waitingNotice, {}));
+        }
+        // Found while the host showed no window. [RQ-VST-011]
+        if (listener != nullptr && _difference.has_value() && !std::exchange(_difference->isAsked, true))
+        {
+            listener->onProjectSoundDiffers(_difference->programNumber);
         }
     }
 }

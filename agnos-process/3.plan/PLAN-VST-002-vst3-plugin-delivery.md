@@ -97,15 +97,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-011: Agree with the synthesizer on project opening
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Read the program of the project, compare it, and ask when it differs. Replaces the sending of the sound, which would overwrite a program (trial of 2026-12-30).
 - **Requirement refs**: RQ-VST-011
 - **ADR refs**: ADR-VST-001 (DEC-VST-009, DEC-VST-015)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-011, with a simulated synthesizer, then the first two on the real one.
 - **Dependencies**: TASK-VST-010
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 245/245, 0 skipped, no existing test modified. Simulated synthesizer: same sound, 1 program change, 1 request, no patch, no question; another sound, question once, when the window opens; the three buttons clicked in a real message loop; no answer: told after 2 s; later state: nothing sent. Real Xpander: V12 right, no patch sent.
+- **Assumptions**: The window takes no edit during the reading, at most 2 s.
 
 ### TASK-VST-012: Adapt the plugin window
 - **Tier**: L

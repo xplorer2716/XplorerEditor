@@ -344,6 +344,46 @@ namespace xplorer::app
         juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Xplorer", text);
     }
 
+    // Closing the question, or the window, answers "Later". [RQ-VST-011]
+    void MainComponent::onProjectSoundDiffers(int programNumber)
+    {
+        // What juce::AlertWindow gives for the first and the second button.
+        constexpr int USE_SYNTH_SOUND = 1;
+        constexpr int SEND_PROJECT_SOUND = 2;
+        const auto program = "program " + juce::String(programNumber) + " of the synthesizer";
+        const auto options = juce::MessageBoxOptions()
+                                 .withIconType(juce::MessageBoxIconType::QuestionIcon)
+                                 .withTitle("Project sound")
+                                 .withMessage(program.replaceSection(0, 1, "P")
+                                              + " differs from the sound of this project.\nSending overwrites " + program
+                                              + ".")
+                                 .withButton("Use the synthesizer's")
+                                 .withButton("Send the project's")
+                                 .withButton("Later")
+                                 .withAssociatedComponent(this);
+        _projectQuestion = juce::AlertWindow::showScopedAsync(
+            options,
+            [window = juce::Component::SafePointer<MainComponent>(this)](int answer)
+            {
+                if (window == nullptr)
+                {
+                    return;
+                }
+                if (answer == USE_SYNTH_SOUND)
+                {
+                    window->_session.useSynthSound();
+                }
+                else if (answer == SEND_PROJECT_SOUND)
+                {
+                    window->_session.sendProjectSound();
+                }
+                else
+                {
+                    window->_session.forgetDifference();
+                }
+            });
+    }
+
     // [RQ-GUI-084]
     void MainComponent::onSendingProgress(int done, int total)
     {
