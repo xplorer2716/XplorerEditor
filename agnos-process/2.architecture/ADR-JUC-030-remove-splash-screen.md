@@ -59,39 +59,43 @@ second, so there is no build time to mask — the original justification recorde
 
 ## Decision
 
-- **DEC-JUC-092 — The splash screen is removed, not fixed.** The
-  `juce::SplashScreen`, its offscreen `juce::Image` and its
-  `paintVectorBackground` call are deleted from `XplorerApplication::initialise()`,
-  which is left constructing `MainWindow` alone. The main window becomes the first
-  and only window the user sees.
-  *Rejected: dismiss the splash when the window is ready* (replace the fixed 2 s
-  delay with an explicit dismiss after `MainWindow` construction, or
-  `deleteAfterDelay(..., true)`). It removes the overlap — the reported symptom —
-  and it was the option that preserved the most. Rejected because it leaves a
-  startup image that is a permanently inaccurate copy of the panel: wrong size at
-  every scale preset, wrong colours for every user who has themed a block. It
-  fixes the second the two are on screen *together* and keeps the reason they look
-  wrong.
-  *Rejected: keep the splash and align it* (size it from `windowSizeForScale`,
-  and load the settings service before painting it). Both are possible, and the
-  second means moving settings initialisation ahead of the first paint purely to
-  serve a transient image. It buys a splash that is a perfect copy of a window the
-  user is about to see anyway — the least useful thing a splash can be.
-  *Rejected: replace it with a real logo/wordmark splash.* This would be a
-  legitimate product decision and is not foreclosed by this ADR, but it is new
-  design work with a new asset, not a defect fix, and nothing in the reference or
-  the requirements asks for it.
+### DEC-JUC-092: The splash screen is removed, not fixed
 
-- **DEC-JUC-093 — `paintVectorBackground` keeps its palette parameter.** With the
-  splash gone it has exactly one caller, `MainComponent::paint`, which always
-  passes the live palette — so the parameter could now be dropped and the palette
-  read inside the painter. It is deliberately kept: ADR-JUC-020 (DEC-JUC-036) made
-  the painter a **pure function of (graphics, palette)** so that a palette can be
-  rendered headlessly in a test with no runtime authority present, and
-  `BackgroundRendererTests` depends on exactly that. Removing the parameter would
-  trade a working test seam for the removal of one argument. The doc comment on
-  the header is corrected — it cites "the defaults (splash)" as the second caller,
-  which is what is going away — but the signature is not.
+The
+`juce::SplashScreen`, its offscreen `juce::Image` and its
+`paintVectorBackground` call are deleted from `XplorerApplication::initialise()`,
+which is left constructing `MainWindow` alone. The main window becomes the first
+and only window the user sees.
+*Rejected: dismiss the splash when the window is ready* (replace the fixed 2 s
+delay with an explicit dismiss after `MainWindow` construction, or
+`deleteAfterDelay(..., true)`). It removes the overlap — the reported symptom —
+and it was the option that preserved the most. Rejected because it leaves a
+startup image that is a permanently inaccurate copy of the panel: wrong size at
+every scale preset, wrong colours for every user who has themed a block. It
+fixes the second the two are on screen *together* and keeps the reason they look
+wrong.
+*Rejected: keep the splash and align it* (size it from `windowSizeForScale`,
+and load the settings service before painting it). Both are possible, and the
+second means moving settings initialisation ahead of the first paint purely to
+serve a transient image. It buys a splash that is a perfect copy of a window the
+user is about to see anyway — the least useful thing a splash can be.
+*Rejected: replace it with a real logo/wordmark splash.* This would be a
+legitimate product decision and is not foreclosed by this ADR, but it is new
+design work with a new asset, not a defect fix, and nothing in the reference or
+the requirements asks for it.
+
+### DEC-JUC-093: `paintVectorBackground` keeps its palette parameter
+
+With the
+splash gone it has exactly one caller, `MainComponent::paint`, which always
+passes the live palette — so the parameter could now be dropped and the palette
+read inside the painter. It is deliberately kept: ADR-JUC-020 (DEC-JUC-036) made
+the painter a **pure function of (graphics, palette)** so that a palette can be
+rendered headlessly in a test with no runtime authority present, and
+`BackgroundRendererTests` depends on exactly that. Removing the parameter would
+trade a working test seam for the removal of one argument. The doc comment on
+the header is corrected — it cites "the defaults (splash)" as the second caller,
+which is what is going away — but the signature is not.
 
 ## Consequences
 

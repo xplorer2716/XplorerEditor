@@ -1,4 +1,4 @@
-# RQ-SCL — Window Size & Scale Management
+# FTR-SCL-001: Window Size & Scale Management
 
 Scope: the application's reference (1x) window size, user-driven scaling
 through a **View** menu (preset ratios + full screen), and the device-pixel

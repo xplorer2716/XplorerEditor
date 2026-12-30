@@ -51,46 +51,49 @@ extra clause is expected to stay dormant.
 
 ## Decision
 
-- **DEC-ABT-008 — Relicense the whole project to AGPLv3, not just amend the
-  JUCE-usage wording.** The project was already 100% open-source copyleft
-  software with no commercial offering to protect and no server component
-  whose source it needed to shield — AGPLv3 costs nothing real here, and it is
-  the licence JUCE's own terms require for this framework version used this
-  way. The alternative (stay GPLv3, buy a commercial JUCE licence) is rejected
-  below. (RQ-BLD-006, RQ-NFR-005)
+### DEC-ABT-008: Relicense the whole project to AGPLv3, not just amend the JUCE-usage wording
 
-- **DEC-ABT-009 — Scope of the mechanical change: the canonical licence text,
-  every source header, and every place that names the licence.** Concretely:
-  the root `LICENSE` file (replaced with the canonical AGPLv3 text from
-  gnu.org, not paraphrased), the 39 source files that carry the project's
-  boilerplate header (`GNU General Public License` → `GNU Affero General
-  Public License`, the FSF's own recommended wording — no other line of the
-  header changes), `juce/CMakeLists.txt`'s `SPDX-License-Identifier`, the About
-  dialog's licence notice and link (`Dialogs.cpp`), the SBOM's own entry for
-  the Xplorer package itself (`xplorer.sbom.spdx.json`), and every doc
-  (`README.md`, `CONTRIBUTING.md`) that states the licence in prose. Files that
-  do **not** currently carry the header (a pre-existing RQ-BLD-006 gap — not
-  every source file has one) are **not** newly stamped by this change; adding
-  missing headers is a separate concern from correcting the ones that exist.
+The project was already 100% open-source copyleft
+software with no commercial offering to protect and no server component
+whose source it needed to shield — AGPLv3 costs nothing real here, and it is
+the licence JUCE's own terms require for this framework version used this
+way. The alternative (stay GPLv3, buy a commercial JUCE licence) is rejected
+below. (RQ-BLD-006, RQ-NFR-005)
 
-- **DEC-ABT-010 — Historical requirement/ADR/task text that recorded a past
-  state is corrected with an amendment note, never silently rewritten.**
-  Following this repository's established convention (e.g. RQ-GUI-008's
-  correction, RQ-GUI-042's withdrawal), `RQ-BLD-006`, `RQ-NFR-005` and
-  `ADR-JUC-001` all keep their original wording intact with an `*Amended*` /
-  blockquote note explaining what changed and why, rather than having their
-  history erased. `PLAN.md` task-completion logs describing already-shipped
-  work (e.g. the About box's original GPLv3 notice, TASK-JUC-104) are left
-  entirely untouched — they are accurate records of what was true when written.
+### DEC-ABT-009: Scope of the mechanical change: the canonical licence text, every source header, and every place that names the licence
 
-- **DEC-ABT-011 — Compatibility notes naming "GPLv3" get a one-line correction,
-  not a re-justification.** `RQ-DSN-design-system.md` (Roboto Condensed /
-  Apache-2.0) and `ADR-JUC-023` (the vendored MIT segment table) each state a
-  third-party licence is "compatible with this project's GPLv3." Both
-  conclusions still hold under AGPLv3 — MIT and Apache-2.0 are permissive
-  licences, one-way compatible with the whole GPL family including AGPL — so
-  only the licence name in each sentence is corrected, with a pointer to this
-  ADR; the compatibility analysis itself is not reopened.
+Concretely:
+the root `LICENSE` file (replaced with the canonical AGPLv3 text from
+gnu.org, not paraphrased), the 39 source files that carry the project's
+boilerplate header (`GNU General Public License` → `GNU Affero General
+Public License`, the FSF's own recommended wording — no other line of the
+header changes), `juce/CMakeLists.txt`'s `SPDX-License-Identifier`, the About
+dialog's licence notice and link (`Dialogs.cpp`), the SBOM's own entry for
+the Xplorer package itself (`xplorer.sbom.spdx.json`), and every doc
+(`README.md`, `CONTRIBUTING.md`) that states the licence in prose. Files that
+do **not** currently carry the header (a pre-existing RQ-BLD-006 gap — not
+every source file has one) are **not** newly stamped by this change; adding
+missing headers is a separate concern from correcting the ones that exist.
+
+### DEC-ABT-010: Historical requirement/ADR/task text that recorded a past state is corrected with an amendment note, never silently rewritten
+
+Following this repository's established convention (e.g. RQ-GUI-008's
+correction, RQ-GUI-042's withdrawal), `RQ-BLD-006`, `RQ-NFR-005` and
+`ADR-JUC-001` all keep their original wording intact with an `*Amended*` /
+blockquote note explaining what changed and why, rather than having their
+history erased. `PLAN.md` task-completion logs describing already-shipped
+work (e.g. the About box's original GPLv3 notice, TASK-JUC-104) are left
+entirely untouched — they are accurate records of what was true when written.
+
+### DEC-ABT-011: Compatibility notes naming "GPLv3" get a one-line correction, not a re-justification
+
+`RQ-DSN-design-system.md` (Roboto Condensed /
+Apache-2.0) and `ADR-JUC-023` (the vendored MIT segment table) each state a
+third-party licence is "compatible with this project's GPLv3." Both
+conclusions still hold under AGPLv3 — MIT and Apache-2.0 are permissive
+licences, one-way compatible with the whole GPL family including AGPL — so
+only the licence name in each sentence is corrected, with a pointer to this
+ADR; the compatibility analysis itself is not reopened.
 
 ## Consequences
 

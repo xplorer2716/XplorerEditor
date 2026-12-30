@@ -69,116 +69,122 @@ blocks.
 
 ## Decision
 
-- **DEC-JUC-074 — One stroke role for the whole diagram, split from the
-  control-widget role.** `semantic.strokeLine` served two unrelated consumers
-  that happened to share a value: the diagram, and the combo-box arrow / focus
-  rings / page-family selector outline. A new role `semantic.strokeDiagram`
-  (1.5px) takes every diagram stroke; `strokeLine` keeps its 2.0px value and its
-  widget consumers, so **no control changes appearance**. Block frames, signal
-  lines and neutral sub-panel frames all use the new role at the **same** width.
-  *Rejected:* giving block frames their own width. It is the obvious reading of
-  "make the frame stronger", it was implemented first, and the mockup showed it
-  is wrong — a diagram whose connectors outweigh its boxes reads as wiring with
-  labels rather than as blocks in a signal path. The strength of a block comes
-  from its fill and its hue, not from out-drawing its own wires.
-  *What the design system holds is the ordering*, not the three numbers:
-  `strokeBorder` (1.0) < `strokeDiagram` (1.5) < `strokeLine` (2.0). A block
-  frame stays heavier than a widget frame; that relation is what RQ-GUI-051 asks
-  for and what the regression test asserts.
+### DEC-JUC-074: One stroke role for the whole diagram, split from the control-widget role
 
-- **DEC-JUC-075 — Paint order is layered, not repaired.** `paintVectorBackground`
-  no longer draws in reading order. Every primitive is appended to one of three
-  layers — **lines → boxes → text** — and the layers are replayed in that order
-  at the end of the function. A line can no longer land on a block, by
-  construction, rather than by a compensating pass.
-  *Consequence:* the coloured-border re-stroke pass and its `colouredBorders`
-  vector are **deleted**. Keeping both would leave two mechanisms for one
-  problem, the weaker one silently shadowing the stronger — and in particular
-  making the regression test of TASK-GUI-013 pass for the wrong reason.
-  *Text is a third layer, not part of the box layer*: a block label is emitted
-  before its own block in several places, and with a fill at 0.30 a label painted
-  under it is visibly muddied rather than hidden — the failure would be subtle
-  enough to ship.
-  *Implementation:* the layers hold `std::function<void()>` closures. The
-  alternative — reordering the ~250 geometry statements by hand into three
-  blocks — was rejected: the geometry is the owner-validated part of this file
-  and grouping it by primitive type would scatter each block's paragraph across
-  three places, making the next geometry review harder than the last. Deferring
-  execution keeps the source in reading order and moves only the *painting*.
-  The background is repainted rarely and uncached (ADR-JUC-013 §3), so ~250
-  closure allocations per paint are not a cost worth optimising against
-  readability.
+`semantic.strokeLine` served two unrelated consumers
+that happened to share a value: the diagram, and the combo-box arrow / focus
+rings / page-family selector outline. A new role `semantic.strokeDiagram`
+(1.5px) takes every diagram stroke; `strokeLine` keeps its 2.0px value and its
+widget consumers, so **no control changes appearance**. Block frames, signal
+lines and neutral sub-panel frames all use the new role at the **same** width.
+*Rejected:* giving block frames their own width. It is the obvious reading of
+"make the frame stronger", it was implemented first, and the mockup showed it
+is wrong — a diagram whose connectors outweigh its boxes reads as wiring with
+labels rather than as blocks in a signal path. The strength of a block comes
+from its fill and its hue, not from out-drawing its own wires.
+*What the design system holds is the ordering*, not the three numbers:
+`strokeBorder` (1.0) < `strokeDiagram` (1.5) < `strokeLine` (2.0). A block
+frame stays heavier than a widget frame; that relation is what RQ-GUI-051 asks
+for and what the regression test asserts.
 
-- **DEC-JUC-076 — The SVG mockup generator is layered the same way, by marker
-  rather than by restructuring.** `generate_background_mockup.py` must keep
-  producing what the painter produces (ADR-JUC-013), so it gets the same three
-  layers. Its helpers return *strings that call sites concatenate with `+`*, so
-  the layer marker travels with each element and the split happens at output
-  time. This leaves all ~60 geometry call sites untouched — the same reasoning as
-  DEC-JUC-075, for the same reason: the geometry is the validated artefact.
-  A generation-time assertion fails if any layer comes out empty, which is what
-  a lost marker would look like.
+### DEC-JUC-075: Paint order is layered, not repaired
 
-- **DEC-JUC-077 — `blockFillAlpha` moves to 0.30, and its note keeps its
-  provenance.** The token's `note` records that 0.18 was *measured* from the
-  modernisation mockup and that 0.30 is an *owner decision* taken against the
-  shipped plate, with 0.24 rejected as too subtle. RQ-DSN-094 states the measured
-  value, so the deviation is written where the value lives rather than left as an
-  unexplained number — the design-system deviation rule (CLAUDE.md).
+`paintVectorBackground`
+no longer draws in reading order. Every primitive is appended to one of three
+layers — **lines → boxes → text** — and the layers are replayed in that order
+at the end of the function. A line can no longer land on a block, by
+construction, rather than by a compensating pass.
+*Consequence:* the coloured-border re-stroke pass and its `colouredBorders`
+vector are **deleted**. Keeping both would leave two mechanisms for one
+problem, the weaker one silently shadowing the stronger — and in particular
+making the regression test of TASK-GUI-013 pass for the wrong reason.
+*Text is a third layer, not part of the box layer*: a block label is emitted
+before its own block in several places, and with a fill at 0.30 a label painted
+under it is visibly muddied rather than hidden — the failure would be subtle
+enough to ship.
+*Implementation:* the layers hold `std::function<void()>` closures. The
+alternative — reordering the ~250 geometry statements by hand into three
+blocks — was rejected: the geometry is the owner-validated part of this file
+and grouping it by primitive type would scatter each block's paragraph across
+three places, making the next geometry review harder than the last. Deferring
+execution keeps the source in reading order and moves only the *painting*.
+The background is repainted rarely and uncached (ADR-JUC-013 §3), so ~250
+closure allocations per paint are not a cost worth optimising against
+readability.
 
-- **DEC-JUC-112 — A tick's end is DERIVED from its target, and the knob's ring
-  insets get one owner.** *(added 2026-08-15, RQ-GUI-071)*
+### DEC-JUC-076: The SVG mockup generator is layered the same way, by marker rather than by restructuring
 
-  A tick used to be `stub(cx, y, len)`: a start on the block edge and a **length**
-  — 12, 23 or 24 px, transcribed from the reference bitmap. A length says nothing
-  about the thing at the other end, so nothing kept the two together, and nothing
-  ever had: measured against the control table, the junction was out by −3 px to
-  +3 px depending on the row. It reads as a gap under the two VCA VOLUME knobs and
-  as a line crossing into the ring almost everywhere else, and it survived review
-  because the knob's own value arc paints over the overlap as soon as the knob is
-  turned up (owner report, "tant que la couronne de valeur du slider ne le
-  recouvre pas").
+`generate_background_mockup.py` must keep
+producing what the painter produces (ADR-JUC-013), so it gets the same three
+layers. Its helpers return *strings that call sites concatenate with `+`*, so
+the layer marker travels with each element and the split happens at output
+time. This leaves all ~60 geometry call sites untouched — the same reasoning as
+DEC-JUC-075, for the same reason: the geometry is the validated artefact.
+A generation-time assertion fails if any layer comes out empty, which is what
+a lost marker would look like.
 
-  The primitive now takes the **target's own canvas-frame top edge** instead of a
-  length, and `SectionLayout.hpp` derives the end from it:
-  `tickEndReferenceY = firstPaintedCanvasY + CANVAS_TOP_CROP − strokeDiagram/2`.
-  The half-stroke is not a fudge: the tick is stroked with a **rounded end cap**
-  (DEC-JUC-075's `frameStroke`), so its painted end reaches half a width past the
-  endpoint — subtracting it is exactly what puts the cap **on** the target rather
-  than over it. A knob adds `KNOB_BOUNDS_INSET + KNOB_RING_INSET − strokeKnobRing/2`,
-  a combo box adds zero (it paints from its own bounds, and a Component clips to
-  itself, so the outer half of its outline never reaches the canvas). The zero is
-  written down rather than omitted, so the asymmetry is a decision on the page.
+### DEC-JUC-077: `blockFillAlpha` moves to 0.30, and its note keeps its provenance
 
-  **The knob's two insets move to `SectionLayout.hpp` and `drawRotarySlider` reads
-  them from there.** This is the substance of the decision. Deriving the end is
-  worth little if the ring's position is a literal in the LookAndFeel and the
-  tick's arithmetic is a copy of it in the painter — that is the same coupling as
-  before, one indirection further away, and it would break silently the first time
-  the knob was restyled. *Rejected:* leaving `reduced(2.0F)` / `radius - 1.0F`
-  where they were and mirroring them in the painter's comment.
+The token's `note` records that 0.18 was *measured* from the
+modernisation mockup and that 0.30 is an *owner decision* taken against the
+shipped plate, with 0.24 rejected as too subtle. RQ-DSN-094 states the measured
+value, so the deviation is written where the value lives rather than left as an
+unexplained number — the design-system deviation rule (CLAUDE.md).
 
-  **Rows are stated in the header and pinned by a test, not looked up at paint
-  time.** Same reasoning, and the same precedent, as `SECTION_X_MATRIX`
-  (DEC-JUC-110): the painter must not scan the control table on every repaint, so
-  `BackgroundRendererTests` asserts every stated row against the real table — a
-  control that moves fails the build instead of quietly unpicking its own tick.
-  *Rejected:* a per-paint `controlTable()` lookup. The cost is genuinely
-  negligible next to 180 stroked wood-grain paths, but it would contradict a rule
-  this file already lives by for no gain the test does not already provide.
+### DEC-JUC-112: A tick's end is DERIVED from its target, and the knob's ring insets get one owner
 
-  **Both combo ticks are recentred, captions with them** (owner decision,
-  2026-08-15). `MODE (15)` and `WAVESHAPE` were drawn at 669 and 657, 6.5 px and
-  4 px left of the combos they belong to — the LFO loop even carried 657 in a
-  comment calling it "the WAVESHAPE combo centre", which it is not. The caption
-  moves with the tick: leaving it behind would trade a tick-vs-combo misalignment
-  for a tick-vs-caption one, which is worse, being two elements the eye compares
-  directly.
+*(added 2026-08-15, RQ-GUI-071)*
 
-  **Deliberately NOT decided here:** equalising how far a control hangs below its
-  block (9 to 26 px across the panel). Within each block the knobs already share
-  one `y`; levelling the blocks would move control-table positions and cascade
-  into ADR-CLR-001's rhythm. Owner decision: junctions only.
+A tick used to be `stub(cx, y, len)`: a start on the block edge and a **length**
+— 12, 23 or 24 px, transcribed from the reference bitmap. A length says nothing
+about the thing at the other end, so nothing kept the two together, and nothing
+ever had: measured against the control table, the junction was out by −3 px to
++3 px depending on the row. It reads as a gap under the two VCA VOLUME knobs and
+as a line crossing into the ring almost everywhere else, and it survived review
+because the knob's own value arc paints over the overlap as soon as the knob is
+turned up (owner report, "tant que la couronne de valeur du slider ne le
+recouvre pas").
+
+The primitive now takes the **target's own canvas-frame top edge** instead of a
+length, and `SectionLayout.hpp` derives the end from it:
+`tickEndReferenceY = firstPaintedCanvasY + CANVAS_TOP_CROP − strokeDiagram/2`.
+The half-stroke is not a fudge: the tick is stroked with a **rounded end cap**
+(DEC-JUC-075's `frameStroke`), so its painted end reaches half a width past the
+endpoint — subtracting it is exactly what puts the cap **on** the target rather
+than over it. A knob adds `KNOB_BOUNDS_INSET + KNOB_RING_INSET − strokeKnobRing/2`,
+a combo box adds zero (it paints from its own bounds, and a Component clips to
+itself, so the outer half of its outline never reaches the canvas). The zero is
+written down rather than omitted, so the asymmetry is a decision on the page.
+
+**The knob's two insets move to `SectionLayout.hpp` and `drawRotarySlider` reads
+them from there.** This is the substance of the decision. Deriving the end is
+worth little if the ring's position is a literal in the LookAndFeel and the
+tick's arithmetic is a copy of it in the painter — that is the same coupling as
+before, one indirection further away, and it would break silently the first time
+the knob was restyled. *Rejected:* leaving `reduced(2.0F)` / `radius - 1.0F`
+where they were and mirroring them in the painter's comment.
+
+**Rows are stated in the header and pinned by a test, not looked up at paint
+time.** Same reasoning, and the same precedent, as `SECTION_X_MATRIX`
+(DEC-JUC-110): the painter must not scan the control table on every repaint, so
+`BackgroundRendererTests` asserts every stated row against the real table — a
+control that moves fails the build instead of quietly unpicking its own tick.
+*Rejected:* a per-paint `controlTable()` lookup. The cost is genuinely
+negligible next to 180 stroked wood-grain paths, but it would contradict a rule
+this file already lives by for no gain the test does not already provide.
+
+**Both combo ticks are recentred, captions with them** (owner decision,
+2026-08-15). `MODE (15)` and `WAVESHAPE` were drawn at 669 and 657, 6.5 px and
+4 px left of the combos they belong to — the LFO loop even carried 657 in a
+comment calling it "the WAVESHAPE combo centre", which it is not. The caption
+moves with the tick: leaving it behind would trade a tick-vs-combo misalignment
+for a tick-vs-caption one, which is worse, being two elements the eye compares
+directly.
+
+**Deliberately NOT decided here:** equalising how far a control hangs below its
+block (9 to 26 px across the panel). Within each block the knobs already share
+one `y`; levelling the blocks would move control-table positions and cascade
+into ADR-CLR-001's rhythm. Owner decision: junctions only.
 
 ## Consequences
 

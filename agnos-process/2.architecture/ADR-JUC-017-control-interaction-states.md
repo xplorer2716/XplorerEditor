@@ -77,136 +77,143 @@ without the two states reading as one.
 
 ## Decision
 
-- **DEC-JUC-020 — Stop discarding state JUCE already computes; no new
-  plumbing for Button-family controls.** `drawToggleButton` forwards its real
-  `shouldDrawButtonAsHighlighted`/`isEnabled` (via `button.isEnabled()`, already
-  passed) into `drawTickBox` and `drawRadioBox` instead of hardcoding
-  `false, false`; both then apply the shared `component.hoverBrighten` (already
-  used by the knob) to the accent-derived colours when highlighted, and the new
-  `component.disabledAlpha` (0.5, DEC-JUC-024) to the whole tick/radio box when
-  `!isEnabled`. Covers `BoundCheckBox` and every `BoundRadioGroup` option
-  (FM destination, LAG timing) with one shared code path — no per-control
-  divergence. (RQ-GUI-041, RQ-GUI-043)
+### DEC-JUC-020: Stop discarding state JUCE already computes; no new plumbing for Button-family controls
 
-- **DEC-JUC-021 — New `drawComboBox` override, same state-read pattern.**
-  `XplorerLookAndFeel` gains a `drawComboBox` override (today's combos fall back
-  to `LookAndFeel_V4`'s untokenised default). It reads
-  `box.isMouseOverOrDragging()` / `box.isEnabled()` straight from the
-  `juce::ComboBox&` parameter it already receives (RQ-DSN-062's mandated
-  pattern: read live JUCE state, no cached per-instance duplicate), and applies
-  `hoverBrighten` / `disabledAlpha` to the existing `surfaceRecessed` fill — no
-  other visual change to the combo (arrow, popup, text sizing untouched).
-  (RQ-GUI-041, RQ-GUI-043)
+`drawToggleButton` forwards its real
+`shouldDrawButtonAsHighlighted`/`isEnabled` (via `button.isEnabled()`, already
+passed) into `drawTickBox` and `drawRadioBox` instead of hardcoding
+`false, false`; both then apply the shared `component.hoverBrighten` (already
+used by the knob) to the accent-derived colours when highlighted, and the new
+`component.disabledAlpha` (0.5, DEC-JUC-024) to the whole tick/radio box when
+`!isEnabled`. Covers `BoundCheckBox` and every `BoundRadioGroup` option
+(FM destination, LAG timing) with one shared code path — no per-control
+divergence. (RQ-GUI-041, RQ-GUI-043)
 
-- **DEC-JUC-022 — Focus ring composes as an addition, not a fill swap.**
-  **SUPERSEDED 2026-08-04 by ADR-JUC-029 (DEC-JUC-088): there is no focus ring
-  any more.** This decision was first amended by ADR-JUC-028 (DEC-JUC-083) —
-  which corrected the "around the control's outer bounds" geometry below, since
-  at that geometry the ring *replaced* the border instead of adding to it — and
-  is now withdrawn outright. Kept verbatim as the record of what shipped.
-  ~~Every
-  control routed through the overrides above additionally checks
-  `component.hasKeyboardFocus(true)` and, when true, strokes an outline in the
-  accent colour (`XplorerLookAndFeel::ledColour()`, ADR-JUC-011's single source
-  of truth — **no new colour token**) around the control's outer bounds, at
-  `tokens::semantic::strokeLine` width (2 px, already used for diagram lines —
-  distinct from the thinner 1 px `strokeBorder` used for the tick-box border
-  itself, so the ring reads as a separate element, not a thicker border). Drawn
-  last, on top of the idle/hover/disabled fill, so it composes with any of the
-  three rather than replacing them.~~ (RQ-GUI-042 — withdrawn)
+### DEC-JUC-021: New `drawComboBox` override, same state-read pattern
 
-- **DEC-JUC-023 — Table-row hover is tracked manually; no framework hook
-  exists for it.** `TableListBoxModel` has no per-row hover callback (verified
-  against JUCE's header — only `paintRowBackground(g, row, w, h, isRowSelected)`).
-  `SettingsDialog`'s `AutomationTableModel` gains a `_hoveredRow` member and a
-  small `MouseListener` attached to its `juce::TableListBox`, updated on
-  `mouseMove`/`mouseExit` via `TableListBox::getRowContainingPosition`; only the
-  previously- and newly-hovered rows are repainted (not the whole table).
-  `paintRowBackground` applies `hoverBrighten` to the row background when
-  `rowNumber == _hoveredRow && !isRowSelected` — selection (already implemented)
-  takes visual precedence over hover, per RQ-DSN-062's Selected/Hover ordering.
-  (RQ-GUI-041)
+`XplorerLookAndFeel` gains a `drawComboBox` override (today's combos fall back
+to `LookAndFeel_V4`'s untokenised default). It reads
+`box.isMouseOverOrDragging()` / `box.isEnabled()` straight from the
+`juce::ComboBox&` parameter it already receives (RQ-DSN-062's mandated
+pattern: read live JUCE state, no cached per-instance duplicate), and applies
+`hoverBrighten` / `disabledAlpha` to the existing `surfaceRecessed` fill — no
+other visual change to the combo (arrow, popup, text sizing untouched).
+(RQ-GUI-041, RQ-GUI-043)
 
-- **DEC-JUC-024 — One new token: `disabledAlpha`.** `global.disabledAlpha =
-  0.5` (owner-confirmed) aliased as `component.disabledAlpha`, following the
-  exact existing pattern of `knobTrackAlpha`/`tickBoxBorderAlpha` (component-tier
-  float aliasing a global, ADR-JUC-014). No other new token: hover reuses
-  `component.knobRingHoverBrighten`'s underlying `semantic.hoverBrighten`
-  (RQ-DSN-023 — one shared factor, not knob-specific despite its current name),
-  ~~the focus colour reuses the runtime LED colour (ADR-JUC-011), and the focus
-  stroke width reuses `semantic.strokeLine`~~. (RQ-GUI-041, RQ-GUI-042,
-  RQ-GUI-043; ADR-JUC-014)
-  *The struck clause is moot as of 2026-08-04 (ADR-JUC-029): the focus ring's
-  width later became its own `strokeFocusRing` role (ADR-JUC-028, DEC-JUC-083)
-  and both the ring and that role are now removed. `disabledAlpha` — the actual
-  subject of this decision — is unaffected and stays.*
+### DEC-JUC-022: Focus ring composes as an addition, not a fill swap
 
-- **DEC-JUC-040 — Combo boxes must force their own repaint on hover
-  transitions; unified in one reusable base, not duplicated per consumer.**
-  DEC-JUC-021 made `drawComboBox` read `isMouseOverOrDragging()` live at paint
-  time, following RQ-DSN-062's "read, never cache" rule — correct for *when*
-  a paint happens, but silent on *whether* one happens. Unlike
-  `juce::Slider`/`juce::Button`-derived controls (which repaint themselves on
-  hover changes), a plain `juce::ComboBox` does not; nothing in the override
-  forced one, so the last-painted hover-brightened frame stayed on screen
-  after the pointer left, until an unrelated repaint happened to correct it.
-  Invisible on a single isolated combo (incidental repaints are frequent
-  enough to mask it), it became clearly visible sweeping the mouse fast down
-  the mod-matrix's 20-row source/destination column: several combos appeared
-  stuck highlighted at once (GitHub issue #21). `BoundComboBox`
-  (`BoundControls.hpp`) already carried a two-line
-  `mouseEnter`/`mouseExit` → `repaint()` fix for this, but only for combos
-  bound to a named model parameter through `ParameterBindingRegistry`; the
-  mod-matrix source/destination combos are plain `juce::ComboBox`, because a
-  matrix row is edited as one composite controller operation
-  (source+amount+destination+quantize together, with an old→new destination
-  delta) rather than through a single named parameter, so it was never
-  routed through `BoundComboBox` and never inherited the fix. Rather than
-  duplicating the same two-line override at every raw `juce::ComboBox` site
-  (already two consumers, `BoundComboBox` and `ModMatrixPanel`, with more
-  plausible in the future), the fix is extracted into one reusable
-  `HoverRepaintingComboBox : public juce::ComboBox` base (pure JUCE
-  Component plumbing, no dependency on `ParameterBindingRegistry` or any
-  binding concept) that both now inherit from — a single source of truth for
-  "a combo box in this app repaints on hover transitions," matching the
-  ADR's own single-sourcing intent for every other state in this document.
-  (RQ-GUI-041, issue #21)
+**SUPERSEDED 2026-08-04 by ADR-JUC-029 (DEC-JUC-088): there is no focus ring
+any more.** This decision was first amended by ADR-JUC-028 (DEC-JUC-083) —
+which corrected the "around the control's outer bounds" geometry below, since
+at that geometry the ring *replaced* the border instead of adding to it — and
+is now withdrawn outright. Kept verbatim as the record of what shipped.
+~~Every
+control routed through the overrides above additionally checks
+`component.hasKeyboardFocus(true)` and, when true, strokes an outline in the
+accent colour (`XplorerLookAndFeel::ledColour()`, ADR-JUC-011's single source
+of truth — **no new colour token**) around the control's outer bounds, at
+`tokens::semantic::strokeLine` width (2 px, already used for diagram lines —
+distinct from the thinner 1 px `strokeBorder` used for the tick-box border
+itself, so the ring reads as a separate element, not a thicker border). Drawn
+last, on top of the idle/hover/disabled fill, so it composes with any of the
+three rather than replacing them.~~ (RQ-GUI-042 — withdrawn)
 
-- **DEC-JUC-111 — Popup-list hover is a `setColour` on the ctor, not a new
-  `drawPopupMenuItem` override.** `LookAndFeel_V4::drawPopupMenuItem` already
-  reads `findColour(PopupMenu::highlightedBackgroundColourId)` /
-  `highlightedTextColourId` for a highlighted row — the layout (icon, tick,
-  submenu arrow, text sizing) needs no change, only the two colour IDs were
-  never set, so they resolved to `LookAndFeel_V4`'s own generic defaults.
-  `XplorerLookAndFeel`'s constructor now sets both, next to its existing
-  `PopupMenu::backgroundColourId` line: the highlighted background is the
-  **opaque `ledColour`** — the same undiluted value `drawTickBox`/
-  `drawRadioBox` use for a ticked fill — and the highlighted text is
-  `semantic.textPrimary` (unchanged from the item's idle text colour, so
-  only the background reads as different). Read from the ctor parameter,
-  not `_ledColour` mutated later: `MainComponent::updateLedColour` already
-  rebuilds the whole `XplorerLookAndFeel` on a LED-colour change
-  (DEC-JUC-036), so a constructor-time `setColour` stays live by the same
-  mechanism every other `setColour` call in this constructor already relies
-  on — no new staleness risk, confirmed by a live re-theme test (owner
-  report suspected otherwise; traced to testing a stale binary, not a code
-  defect). (RQ-GUI-068)
-  - *Correction, same day.* The first pass filled with
-    `ledColour.withAlpha(component.popupHighlightAlpha)` (0.35) instead of
-    the opaque colour above, reasoning that a translucent tint over
-    `surfaceRecessed` would guarantee text contrast regardless of the
-    chosen accent. The owner's report on the built app: "ce n'est pas la
-    même couleur, tu as mal codé" — an alpha-blended tint reads as a
-    different, darker colour, not "the same colour" the knob-LED swatch
-    shows, which is what RQ-GUI-068 and the owner's original request both
-    actually asked for. Switched to opaque `ledColour`, matching the
-    tick-box/radio precedent exactly instead of inventing a new treatment;
-    `component.popupHighlightAlpha` is removed from the token set (its one
-    call site is gone). Contrast is not reintroduced as a risk: no other
-    accent-opaque-fill element in this app carries overlaid text either, so
-    this is the first case, not a regression of a previously-solved one,
-    and `textPrimary` (white) read cleanly in the rendered app at the
-    default and at a re-themed accent alike.
+### DEC-JUC-023: Table-row hover is tracked manually; no framework hook exists for it
+
+`TableListBoxModel` has no per-row hover callback (verified
+against JUCE's header — only `paintRowBackground(g, row, w, h, isRowSelected)`).
+`SettingsDialog`'s `AutomationTableModel` gains a `_hoveredRow` member and a
+small `MouseListener` attached to its `juce::TableListBox`, updated on
+`mouseMove`/`mouseExit` via `TableListBox::getRowContainingPosition`; only the
+previously- and newly-hovered rows are repainted (not the whole table).
+`paintRowBackground` applies `hoverBrighten` to the row background when
+`rowNumber == _hoveredRow && !isRowSelected` — selection (already implemented)
+takes visual precedence over hover, per RQ-DSN-062's Selected/Hover ordering.
+(RQ-GUI-041)
+
+### DEC-JUC-024: One new token: `disabledAlpha`
+
+`global.disabledAlpha =
+0.5` (owner-confirmed) aliased as `component.disabledAlpha`, following the
+exact existing pattern of `knobTrackAlpha`/`tickBoxBorderAlpha` (component-tier
+float aliasing a global, ADR-JUC-014). No other new token: hover reuses
+`component.knobRingHoverBrighten`'s underlying `semantic.hoverBrighten`
+(RQ-DSN-023 — one shared factor, not knob-specific despite its current name),
+~~the focus colour reuses the runtime LED colour (ADR-JUC-011), and the focus
+stroke width reuses `semantic.strokeLine`~~. (RQ-GUI-041, RQ-GUI-042,
+RQ-GUI-043; ADR-JUC-014)
+*The struck clause is moot as of 2026-08-04 (ADR-JUC-029): the focus ring's
+width later became its own `strokeFocusRing` role (ADR-JUC-028, DEC-JUC-083)
+and both the ring and that role are now removed. `disabledAlpha` — the actual
+subject of this decision — is unaffected and stays.*
+
+### DEC-JUC-040: Combo boxes must force their own repaint on hover transitions; unified in one reusable base, not duplicated per consumer
+
+DEC-JUC-021 made `drawComboBox` read `isMouseOverOrDragging()` live at paint
+time, following RQ-DSN-062's "read, never cache" rule — correct for *when*
+a paint happens, but silent on *whether* one happens. Unlike
+`juce::Slider`/`juce::Button`-derived controls (which repaint themselves on
+hover changes), a plain `juce::ComboBox` does not; nothing in the override
+forced one, so the last-painted hover-brightened frame stayed on screen
+after the pointer left, until an unrelated repaint happened to correct it.
+Invisible on a single isolated combo (incidental repaints are frequent
+enough to mask it), it became clearly visible sweeping the mouse fast down
+the mod-matrix's 20-row source/destination column: several combos appeared
+stuck highlighted at once (GitHub issue #21). `BoundComboBox`
+(`BoundControls.hpp`) already carried a two-line
+`mouseEnter`/`mouseExit` → `repaint()` fix for this, but only for combos
+bound to a named model parameter through `ParameterBindingRegistry`; the
+mod-matrix source/destination combos are plain `juce::ComboBox`, because a
+matrix row is edited as one composite controller operation
+(source+amount+destination+quantize together, with an old→new destination
+delta) rather than through a single named parameter, so it was never
+routed through `BoundComboBox` and never inherited the fix. Rather than
+duplicating the same two-line override at every raw `juce::ComboBox` site
+(already two consumers, `BoundComboBox` and `ModMatrixPanel`, with more
+plausible in the future), the fix is extracted into one reusable
+`HoverRepaintingComboBox : public juce::ComboBox` base (pure JUCE
+Component plumbing, no dependency on `ParameterBindingRegistry` or any
+binding concept) that both now inherit from — a single source of truth for
+"a combo box in this app repaints on hover transitions," matching the
+ADR's own single-sourcing intent for every other state in this document.
+(RQ-GUI-041, issue #21)
+
+### DEC-JUC-111: Popup-list hover is a `setColour` on the ctor, not a new `drawPopupMenuItem` override
+
+`LookAndFeel_V4::drawPopupMenuItem` already
+reads `findColour(PopupMenu::highlightedBackgroundColourId)` /
+`highlightedTextColourId` for a highlighted row — the layout (icon, tick,
+submenu arrow, text sizing) needs no change, only the two colour IDs were
+never set, so they resolved to `LookAndFeel_V4`'s own generic defaults.
+`XplorerLookAndFeel`'s constructor now sets both, next to its existing
+`PopupMenu::backgroundColourId` line: the highlighted background is the
+**opaque `ledColour`** — the same undiluted value `drawTickBox`/
+`drawRadioBox` use for a ticked fill — and the highlighted text is
+`semantic.textPrimary` (unchanged from the item's idle text colour, so
+only the background reads as different). Read from the ctor parameter,
+not `_ledColour` mutated later: `MainComponent::updateLedColour` already
+rebuilds the whole `XplorerLookAndFeel` on a LED-colour change
+(DEC-JUC-036), so a constructor-time `setColour` stays live by the same
+mechanism every other `setColour` call in this constructor already relies
+on — no new staleness risk, confirmed by a live re-theme test (owner
+report suspected otherwise; traced to testing a stale binary, not a code
+defect). (RQ-GUI-068)
+- *Correction, same day.* The first pass filled with
+  `ledColour.withAlpha(component.popupHighlightAlpha)` (0.35) instead of
+  the opaque colour above, reasoning that a translucent tint over
+  `surfaceRecessed` would guarantee text contrast regardless of the
+  chosen accent. The owner's report on the built app: "ce n'est pas la
+  même couleur, tu as mal codé" — an alpha-blended tint reads as a
+  different, darker colour, not "the same colour" the knob-LED swatch
+  shows, which is what RQ-GUI-068 and the owner's original request both
+  actually asked for. Switched to opaque `ledColour`, matching the
+  tick-box/radio precedent exactly instead of inventing a new treatment;
+  `component.popupHighlightAlpha` is removed from the token set (its one
+  call site is gone). Contrast is not reintroduced as a risk: no other
+  accent-opaque-fill element in this app carries overlaid text either, so
+  this is the first case, not a regression of a previously-solved one,
+  and `textPrimary` (white) read cleanly in the rendered app at the
+  default and at a re-themed accent alike.
 
 ## Consequences
 

@@ -52,76 +52,84 @@ The forces, then:
 
 ## Decision
 
-- **DEC-ABT-001 — The dependency list is a build artifact read at run time,
-  never source code.** The application SHALL obtain every dependency name,
-  version, licence and URL by parsing an SBOM file at the moment the window is
-  opened. No dependency metadata is compiled into the binary. *Consequence made
-  explicit:* the shipped SBOM is the single source of truth, and a wrong or
-  stale SBOM produces a wrong disclosure — correctness is delegated to whatever
-  generates it, which is precisely the point, since the intended generator
-  (GitHub) derives it from the manifests rather than from a human's memory.
-  (RQ-GUI-057, RQ-BLD-014)
+### DEC-ABT-001: The dependency list is a build artifact read at run time, never source code
 
-- **DEC-ABT-002 — Format: SPDX 2.3 JSON; file name `xplorer.sbom.spdx.json`;
-  location: sibling of the executable.** SPDX because it is what GitHub's export
-  emits natively, so a later CI step can drop that output in place **verbatim**
-  with no application change — the reader is written against the SPDX schema,
-  never against this repository's particular file. The sibling-of-executable
-  convention is the one already established for the default patch
-  `oberheim.syx` (ADR-JUC-032 DEC-JUC-100), resolved from
-  `juce::File::currentExecutableFile`, so a relocated install keeps working.
-  CycloneDX was the alternative and is rejected below. (RQ-BLD-014)
+The application SHALL obtain every dependency name,
+version, licence and URL by parsing an SBOM file at the moment the window is
+opened. No dependency metadata is compiled into the binary. *Consequence made
+explicit:* the shipped SBOM is the single source of truth, and a wrong or
+stale SBOM produces a wrong disclosure — correctness is delegated to whatever
+generates it, which is precisely the point, since the intended generator
+(GitHub) derives it from the manifests rather than from a human's memory.
+(RQ-GUI-057, RQ-BLD-014)
 
-- **DEC-ABT-003 — Field mapping, with SPDX no-value sentinels resolved, not
-  displayed.** Per package: name ← `name`; version ← `versionInfo`; licence ←
-  `licenseConcluded`, falling back to `licenseDeclared`; website ← `homepage`,
-  falling back to `downloadLocation`. SPDX encodes "unknown" as the string
-  literals `NOASSERTION` and `NONE`; these SHALL be treated as *absent* at the
-  parse boundary — triggering the fallback, then a neutral placeholder — and
-  SHALL never reach the screen as text. *Why a decision and not an
-  implementation detail:* every one of these fields is optional in the schema
-  and GitHub populates them inconsistently, so a reader that trusts them
-  produces a window reading "NOASSERTION" three times per row. (RQ-GUI-057)
+### DEC-ABT-002: Format: SPDX 2.3 JSON; file name `xplorer.sbom.spdx.json`; location: sibling of the executable
 
-- **DEC-ABT-004 — The document's own subject is excluded.** Packages listed in
-  the document's `documentDescribes` (equivalently, the target of the SPDX
-  `DESCRIBES` relationship) are what the SBOM is *about* — Xplorer itself — not
-  what it depends on, and SHALL be filtered out. GitHub's export always includes
-  such a root package, so without this the window's first entry would be the
-  product listing itself as its own dependency. (RQ-GUI-057)
+SPDX because it is what GitHub's export
+emits natively, so a later CI step can drop that output in place **verbatim**
+with no application change — the reader is written against the SPDX schema,
+never against this repository's particular file. The sibling-of-executable
+convention is the one already established for the default patch
+`oberheim.syx` (ADR-JUC-032 DEC-JUC-100), resolved from
+`juce::File::currentExecutableFile`, so a relocated install keeps working.
+CycloneDX was the alternative and is rejected below. (RQ-BLD-014)
 
-- **DEC-ABT-005 — Failure is a displayed outcome, not an assertion or an empty
-  window.** The reader returns a discriminated result — loaded, file-not-found,
-  unreadable, invalid-JSON, not-SPDX/empty — and the window renders the
-  corresponding explanation. No `jassert`, no silent empty list, no built-in
-  fallback inventory. *Rationale:* a fallback list would reintroduce exactly the
-  hard-coded inventory DEC-ABT-001 exists to abolish, and would do it in the one
-  situation where it is guaranteed to disagree with reality. (RQ-GUI-057)
+### DEC-ABT-003: Field mapping, with SPDX no-value sentinels resolved, not displayed
 
-- **DEC-ABT-006 — The parser is a separate, headlessly-testable unit; the window
-  only renders its output.** SBOM parsing lives in its own translation unit
-  (`SbomReader`) whose public surface is pure data in / pure data out, with no
-  `juce::Component` involvement, and is compiled into both the application and
-  the JUCE-linked test executable (`xpl_tests_app_juce`) — the pattern already
-  used for `Dialogs.cpp`, `BackgroundRenderer.cpp` and `BoundControls.cpp`. It
-  uses `juce::JSON` (already present via `juce_core`) rather than a new
-  third-party JSON library: adding a dependency to a feature whose purpose is
-  disclosing dependencies is a cost with no benefit here, and `juce::JSON`
-  parses the whole SPDX document adequately. *Consequence:* the parser sits in
-  the app layer rather than the JUCE-free `xpl_app_core`, so its tests run only
-  in app-enabled builds (Windows/macOS CI), not in the Linux headless job —
-  accepted, and identical to the existing real-metrics and painter tests.
-  (RQ-GUI-057, ADR-JUC-002)
+Per package: name ← `name`; version ← `versionInfo`; licence ←
+`licenseConcluded`, falling back to `licenseDeclared`; website ← `homepage`,
+falling back to `downloadLocation`. SPDX encodes "unknown" as the string
+literals `NOASSERTION` and `NONE`; these SHALL be treated as *absent* at the
+parse boundary — triggering the fallback, then a neutral placeholder — and
+SHALL never reach the screen as text. *Why a decision and not an
+implementation detail:* every one of these fields is optional in the schema
+and GitHub populates them inconsistently, so a reader that trusts them
+produces a window reading "NOASSERTION" three times per row. (RQ-GUI-057)
 
-- **DEC-ABT-007 — The repository ships a hand-maintained SBOM until CI
-  generates one.** `juce/app/sbom/xplorer.sbom.spdx.json` is version-controlled,
-  accurate for the three components above, and copied beside the executable by a
-  `POST_BUILD` step (same mechanism as `oberheim.syx`). It is explicitly
-  **interim**: RQ-BLD-014's acceptance requires that GitHub's generated SBOM can
-  replace it verbatim, which is the migration path. Test SBOMs are **not**
-  version-controlled — the tests write their own fixtures to temporary files, so
-  there is no generated artifact to ignore and no fixture that can drift from
-  the cases it claims to cover. (RQ-BLD-014)
+### DEC-ABT-004: The document's own subject is excluded
+
+Packages listed in
+the document's `documentDescribes` (equivalently, the target of the SPDX
+`DESCRIBES` relationship) are what the SBOM is *about* — Xplorer itself — not
+what it depends on, and SHALL be filtered out. GitHub's export always includes
+such a root package, so without this the window's first entry would be the
+product listing itself as its own dependency. (RQ-GUI-057)
+
+### DEC-ABT-005: Failure is a displayed outcome, not an assertion or an empty window
+
+The reader returns a discriminated result — loaded, file-not-found,
+unreadable, invalid-JSON, not-SPDX/empty — and the window renders the
+corresponding explanation. No `jassert`, no silent empty list, no built-in
+fallback inventory. *Rationale:* a fallback list would reintroduce exactly the
+hard-coded inventory DEC-ABT-001 exists to abolish, and would do it in the one
+situation where it is guaranteed to disagree with reality. (RQ-GUI-057)
+
+### DEC-ABT-006: The parser is a separate, headlessly-testable unit; the window only renders its output
+
+SBOM parsing lives in its own translation unit
+(`SbomReader`) whose public surface is pure data in / pure data out, with no
+`juce::Component` involvement, and is compiled into both the application and
+the JUCE-linked test executable (`xpl_tests_app_juce`) — the pattern already
+used for `Dialogs.cpp`, `BackgroundRenderer.cpp` and `BoundControls.cpp`. It
+uses `juce::JSON` (already present via `juce_core`) rather than a new
+third-party JSON library: adding a dependency to a feature whose purpose is
+disclosing dependencies is a cost with no benefit here, and `juce::JSON`
+parses the whole SPDX document adequately. *Consequence:* the parser sits in
+the app layer rather than the JUCE-free `xpl_app_core`, so its tests run only
+in app-enabled builds (Windows/macOS CI), not in the Linux headless job —
+accepted, and identical to the existing real-metrics and painter tests.
+(RQ-GUI-057, ADR-JUC-002)
+
+### DEC-ABT-007: The repository ships a hand-maintained SBOM until CI generates one
+
+`juce/app/sbom/xplorer.sbom.spdx.json` is version-controlled,
+accurate for the three components above, and copied beside the executable by a
+`POST_BUILD` step (same mechanism as `oberheim.syx`). It is explicitly
+**interim**: RQ-BLD-014's acceptance requires that GitHub's generated SBOM can
+replace it verbatim, which is the migration path. Test SBOMs are **not**
+version-controlled — the tests write their own fixtures to temporary files, so
+there is no generated artifact to ignore and no fixture that can drift from
+the cases it claims to cover. (RQ-BLD-014)
 
 ## Consequences
 

@@ -1,4 +1,4 @@
-# RQ-QLT — Code Quality: Named Constants and Single-Source Identity
+# FTR-QLT-001: Code Quality: Named Constants and Single-Source Identity
 
 Scope: the elimination of duplicated and unnamed literals in the application
 layer, starting with the main menu bar identity (`MainComponent.cpp`), where the

@@ -1,4 +1,4 @@
-# RQ-GOV — Community Health & Contribution Standards
+# FTR-GOV-001: Community Health & Contribution Standards
 
 Scope: the repository's public-facing governance surface — Code of Conduct,
 contribution workflow, issue intake, and pull-request intake — so that

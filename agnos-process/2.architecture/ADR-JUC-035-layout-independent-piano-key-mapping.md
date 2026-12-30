@@ -64,85 +64,96 @@ What the code imposes:
 
 ## Decision
 
-- **DEC-JUC-114 — Invert the question: positions are ours, characters are the
-  OS's.** The application owns a fixed table of **seventeen physical key
-  positions** — the same shape JUCE's own default already draws (ten white
-  keys on the home row, seven black keys on the row above, skipping the
-  Mi–Fa/Si–Do slots) — and asks the OS, at window open, which character each
-  position currently produces. Those resolved characters are then handed to
-  JUCE's existing character-based `setKeyPressForNote()`. **Each position is
-  named after JUCE's own reference letter for it** (`a w s e d f t g y h u j k
-  o l p ;`) rather than after an invented row/column index: the name is only
-  ever used to look up that platform's layout-independent scancode/keycode for
-  "the key physically labelled that way on a US keyboard", never matched as a
-  character. This makes the QWERTY acceptance case (DEC-JUC-118) trivially
-  true — the position names and JUCE's default are the same seventeen
-  letters — instead of something to re-derive. The piano shape becomes a
-  constant expressed in physical geometry; the characters become a runtime
-  result. Enumerating layouts (AZERTY, QWERTZ, Dvorak, …) is explicitly
-  rejected: it is unbounded, and this approach covers layouts nobody listed.
-  (RQ-GUI-074)
+### DEC-JUC-114: Invert the question: positions are ours, characters are the OS's
 
-- **DEC-JUC-115 — No JUCE patch, and no scancode in JUCE's API.** Because we
-  compute the characters ourselves, JUCE needs no physical-key concept and the
-  vendored tree stays untouched — which keeps the pinned-JUCE upgrade path clean
-  (ADR-JUC-001). The mapping is installed with `clearKeyMappings()` followed by
-  fifteen `setKeyPressForNote()` calls. (RQ-GUI-074)
+The application owns a fixed table of **seventeen physical key
+positions** — the same shape JUCE's own default already draws (ten white
+keys on the home row, seven black keys on the row above, skipping the
+Mi–Fa/Si–Do slots) — and asks the OS, at window open, which character each
+position currently produces. Those resolved characters are then handed to
+JUCE's existing character-based `setKeyPressForNote()`. **Each position is
+named after JUCE's own reference letter for it** (`a w s e d f t g y h u j k
+o l p ;`) rather than after an invented row/column index: the name is only
+ever used to look up that platform's layout-independent scancode/keycode for
+"the key physically labelled that way on a US keyboard", never matched as a
+character. This makes the QWERTY acceptance case (DEC-JUC-118) trivially
+true — the position names and JUCE's default are the same seventeen
+letters — instead of something to re-derive. The piano shape becomes a
+constant expressed in physical geometry; the characters become a runtime
+result. Enumerating layouts (AZERTY, QWERTZ, Dvorak, …) is explicitly
+rejected: it is unbounded, and this approach covers layouts nobody listed.
+(RQ-GUI-074)
 
-- **DEC-JUC-116 — One per-platform seam, mirroring `MidiBackend`.** The query
-  *"which character does physical position P produce?"* is the whole of the
-  platform-dependent surface. It sits behind one narrow interface with three
-  implementations — Windows (`MapVirtualKey`, the pair JUCE already calls),
-  Linux/X11 (`XkbKeycodeToKeysym`, already loaded by JUCE), macOS
-  (`TISGetInputSourceProperty` + `UCKeyTranslate`, **the only one written from
-  scratch**, since JUCE's macOS backend does not do this translation). This is
-  the same shape ADR-JUC-004 gave the MIDI backend, for the same reason: it
-  makes the layout-independent half unit-testable against a fake, with no
-  display and no real keyboard. (RQ-GUI-074, ADR-JUC-004)
+### DEC-JUC-115: No JUCE patch, and no scancode in JUCE's API
 
-- **DEC-JUC-117 — Resolve once, at window open; a mid-session layout switch is
-  out of scope.** *(Owner decision, 2026-08-17: "le type qui change son clavier
-  avec le piano ouvert franchement il cherche les ennuis.")* No layout-change
-  listener, no re-query on focus. Reopening the window re-resolves. This is
-  recorded as a deliberate limitation, not an oversight: tracking it would mean
-  a platform-specific notification on all three OSes for a case with no real
-  user. (RQ-GUI-074)
+Because we
+compute the characters ourselves, JUCE needs no physical-key concept and the
+vendored tree stays untouched — which keeps the pinned-JUCE upgrade path clean
+(ADR-JUC-001). The mapping is installed with `clearKeyMappings()` followed by
+fifteen `setKeyPressForNote()` calls. (RQ-GUI-074)
 
-- **DEC-JUC-118 — Degrade to fewer bindings, never to wrong ones.** A position
-  resolving to no usable printable character leaves that note **unmapped**; a
-  platform where the query is unavailable falls back to **JUCE's built-in
-  default**, i.e. exactly today's behaviour. The failure modes are ordered so
-  the window is never worse than it is now, and never silently plays a note the
-  user did not aim for. (RQ-GUI-074)
+### DEC-JUC-116: One per-platform seam, mirroring `MidiBackend`
 
-- **DEC-JUC-119 — Labels: extend JUCE's two painters, do not reimplement them.**
-  White keys go through `getWhiteNoteText()`, the hook JUCE already provides and
-  already renders. Black keys override `drawBlackNote()` and **call the base
-  implementation first**, then draw the character on top — so JUCE keeps
-  ownership of the key's appearance (fill, pressed state, hover overlay,
-  bevel) and this ADR owns only the glyph. Copying JUCE's ~30-line body to
-  insert one `drawText` is rejected: it would silently freeze this key's look at
-  the pinned JUCE version. (RQ-GUI-075)
+The query
+*"which character does physical position P produce?"* is the whole of the
+platform-dependent surface. It sits behind one narrow interface with three
+implementations — Windows (`MapVirtualKey`, the pair JUCE already calls),
+Linux/X11 (`XkbKeycodeToKeysym`, already loaded by JUCE), macOS
+(`TISGetInputSourceProperty` + `UCKeyTranslate`, **the only one written from
+scratch**, since JUCE's macOS backend does not do this translation). This is
+the same shape ADR-JUC-004 gave the MIDI backend, for the same reason: it
+makes the layout-independent half unit-testable against a fake, with no
+display and no real keyboard. (RQ-GUI-074, ADR-JUC-004)
 
-- **DEC-JUC-120 — On the two Cs inside the mapped span, stack rather than
-  choose.** Those keys carry both an octave marker and a binding: the marker
-  stays where JUCE draws it (bottom of the key) and the binding character is
-  drawn above it. *(Owner decision, 2026-08-17.)* Letting the binding replace
-  the marker was rejected — it would make two Cs read differently from every
-  other C on the keyboard, which costs more orientation than it buys. This means
-  `getWhiteNoteText()` alone is insufficient for those two keys (it yields one
-  string in one place), so white keys with a binding are drawn by overriding
-  `drawWhiteNote()` on the same call-the-base-first principle as DEC-JUC-119.
-  (RQ-GUI-075)
+### DEC-JUC-117: Resolve once, at window open; a mid-session layout switch is out of scope
 
-- **DEC-JUC-121 — Black-key labels are conditional on a stated minimum size.**
-  Below it, black-key labels are dropped and only white keys are labelled.
-  *(Owner decision, 2026-08-17: "on peut se limiter aux touches blanches,
-  l'utilisateur devrait comprendre.")* The threshold is a number in the code
-  compared against the rendered key width — not a judgement made by eye at
-  review time — so the behaviour is the same on every machine and every window
-  size. A partial mapping the user can read is preferred to a complete one they
-  cannot. (RQ-GUI-075, RQ-DSN-102)
+*(Owner decision, 2026-08-17: "le type qui change son clavier
+avec le piano ouvert franchement il cherche les ennuis.")* No layout-change
+listener, no re-query on focus. Reopening the window re-resolves. This is
+recorded as a deliberate limitation, not an oversight: tracking it would mean
+a platform-specific notification on all three OSes for a case with no real
+user. (RQ-GUI-074)
+
+### DEC-JUC-118: Degrade to fewer bindings, never to wrong ones
+
+A position
+resolving to no usable printable character leaves that note **unmapped**; a
+platform where the query is unavailable falls back to **JUCE's built-in
+default**, i.e. exactly today's behaviour. The failure modes are ordered so
+the window is never worse than it is now, and never silently plays a note the
+user did not aim for. (RQ-GUI-074)
+
+### DEC-JUC-119: Labels: extend JUCE's two painters, do not reimplement them
+
+White keys go through `getWhiteNoteText()`, the hook JUCE already provides and
+already renders. Black keys override `drawBlackNote()` and **call the base
+implementation first**, then draw the character on top — so JUCE keeps
+ownership of the key's appearance (fill, pressed state, hover overlay,
+bevel) and this ADR owns only the glyph. Copying JUCE's ~30-line body to
+insert one `drawText` is rejected: it would silently freeze this key's look at
+the pinned JUCE version. (RQ-GUI-075)
+
+### DEC-JUC-120: On the two Cs inside the mapped span, stack rather than choose
+
+Those keys carry both an octave marker and a binding: the marker
+stays where JUCE draws it (bottom of the key) and the binding character is
+drawn above it. *(Owner decision, 2026-08-17.)* Letting the binding replace
+the marker was rejected — it would make two Cs read differently from every
+other C on the keyboard, which costs more orientation than it buys. This means
+`getWhiteNoteText()` alone is insufficient for those two keys (it yields one
+string in one place), so white keys with a binding are drawn by overriding
+`drawWhiteNote()` on the same call-the-base-first principle as DEC-JUC-119.
+(RQ-GUI-075)
+
+### DEC-JUC-121: Black-key labels are conditional on a stated minimum size
+
+Below it, black-key labels are dropped and only white keys are labelled.
+*(Owner decision, 2026-08-17: "on peut se limiter aux touches blanches,
+l'utilisateur devrait comprendre.")* The threshold is a number in the code
+compared against the rendered key width — not a judgement made by eye at
+review time — so the behaviour is the same on every machine and every window
+size. A partial mapping the user can read is preferred to a complete one they
+cannot. (RQ-GUI-075, RQ-DSN-102)
 
 ## Consequences
 

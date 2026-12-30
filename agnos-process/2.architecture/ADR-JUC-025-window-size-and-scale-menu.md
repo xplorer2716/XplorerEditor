@@ -93,143 +93,150 @@ freed the ratios to be chosen for ergonomics alone.
 
 ## Decision
 
-- **DEC-JUC-063 — One function computes "window size for scale *N*"; nothing
-  else invents a size.** A single function `windowSizeForScale(float scale)`
-  returns
+### DEC-JUC-063: One function computes "window size for scale *N*"; nothing else invents a size
 
-  ```
-  width  = round(scale × WINDOW_WIDTH_AT_1X)                      // 1440 at 1x
-  height = round(width × LOGICAL_CANVAS_HEIGHT / LOGICAL_CANVAS_WIDTH)
-         + MENU_BAR_HEIGHT
-  ```
+A single function `windowSizeForScale(float scale)`
+returns
 
-  Width is a plain multiple of the stated 1x width; height is whatever keeps
-  the canvas aspect ratio, expressed as the ratio of the two canvas constants
-  rather than as a decimal — so no magic number appears and a future canvas
-  relayout stays correct by construction.
-  It lives in `xplorer/app/ControlTable.hpp`, next to the canvas constants it
-  reads, in the **headless** `xpl_app_core` library and therefore
-  unit-testable with no JUCE window (`session.unit_tests = true`). No new
-  header: the constants it needs already live there, and a separate file for
-  one function would be an abstraction for a one-off. `MENU_BAR_HEIGHT` moves
-  there too, from the two places in `MainComponent.cpp` that currently
-  hard-code `24`.
-  Both the startup default and every View-menu preset call this one function.
-  No caller re-derives the arithmetic, and no caller reads back
-  `getWidth()/getHeight()` to decide what size it *already* is before setting
-  it — removing the implicit round-trip identified in Context.
+```
+width  = round(scale × WINDOW_WIDTH_AT_1X)                      // 1440 at 1x
+height = round(width × LOGICAL_CANVAS_HEIGHT / LOGICAL_CANVAS_WIDTH)
+       + MENU_BAR_HEIGHT
+```
 
-- **DEC-JUC-064 — Sizing is applied to `MainWindow`, not to
-  `ScaledCanvasComponent`.** `setContentOwned` is called with
-  `resizeToFitContent = false`, so the window sizes the content rather than
-  the content sizing the window, and `ScaledCanvasComponent`'s constructor
-  drops its own `setSize` — today it sets `1260 × (786 + 24)` there, which is
-  a second place stating what the launch size is. `MainWindow` calls
-  `centreWithSize(windowSizeForScale(...))` at construction and on every View
-  menu selection; `ScaledCanvasComponent::resized()` keeps computing the
-  render scale from its own bounds exactly as it does today (RQ-GUI-005) —
-  unchanged, because it must still cope with an arbitrary mouse-dragged size,
-  not only the five presets.
-  *Re-centring on every scale change is deliberate:* 1x → 2x roughly
-  quadruples the footprint, and keeping the top-left corner fixed would push
-  most of the window off-screen for a window already near a screen edge.
-  Centring is also what a "zoom to N%" command conventionally does.
+Width is a plain multiple of the stated 1x width; height is whatever keeps
+the canvas aspect ratio, expressed as the ratio of the two canvas constants
+rather than as a decimal — so no magic number appears and a future canvas
+relayout stays correct by construction.
+It lives in `xplorer/app/ControlTable.hpp`, next to the canvas constants it
+reads, in the **headless** `xpl_app_core` library and therefore
+unit-testable with no JUCE window (`session.unit_tests = true`). No new
+header: the constants it needs already live there, and a separate file for
+one function would be an abstraction for a one-off. `MENU_BAR_HEIGHT` moves
+there too, from the two places in `MainComponent.cpp` that currently
+hard-code `24`.
+Both the startup default and every View-menu preset call this one function.
+No caller re-derives the arithmetic, and no caller reads back
+`getWidth()/getHeight()` to decide what size it *already* is before setting
+it — removing the implicit round-trip identified in Context.
 
-- **DEC-JUC-065 — `View` is a fifth entry on the existing
-  `juce::MenuBarModel`, not a new mechanism.** Added to
-  `MainComponent::getMenuBarNames()` between `"Patch"` and `"Tools"`
-  (`{"File", "Patch", "Tools", "Help"}` → `{"File", "Patch", "View", "Tools",
-  "Help"}` — owner-specified position, 2026-08-02), with its `PopupMenu`
-  built in `getMenuForIndex()` and its five scale items plus Full Screen
-  handled in `menuItemSelected()` — the same three functions that already
-  own File/Patch/Tools/Help (RQ-GUI-008). Because `menuItemSelected()`
-  dispatches by item ID rather than by menu index, inserting `View` in the
-  middle of the bar does not renumber or otherwise disturb the existing
-  Patch/Tools/Help handlers. No native OS menu, no second widget system, no
-  new dependency.
+### DEC-JUC-064: Sizing is applied to `MainWindow`, not to `ScaledCanvasComponent`
 
-- **DEC-JUC-066 — The checked preset is read from the window's *actual*
-  width, not from a separately stored "requested scale".** A `PopupMenu`
-  item is ticked when the window's current content width equals
-  `windowSizeForScale(preset).width` — an **integer** comparison against the
-  same function that set the size, never a memory of which item was last
-  clicked. Defining 1x as a width (DEC-JUC-068) is what makes this exact: had
-  the presets been float scale factors, the check would have needed a
-  tolerance, and picking a tolerance means deciding how wrong a window may be
-  and still claim to be at a preset. There is no such question here.
-  A window resized by mouse-drag shows no checkmark, and so does one that
-  went full screen because a preset did not fit (DEC-JUC-073, below) — in
-  both cases because the window really is not at that preset's size
-  (RQ-SCL-002 acceptance).
+`setContentOwned` is called with
+`resizeToFitContent = false`, so the window sizes the content rather than
+the content sizing the window, and `ScaledCanvasComponent`'s constructor
+drops its own `setSize` — today it sets `1260 × (786 + 24)` there, which is
+a second place stating what the launch size is. `MainWindow` calls
+`centreWithSize(windowSizeForScale(...))` at construction and on every View
+menu selection; `ScaledCanvasComponent::resized()` keeps computing the
+render scale from its own bounds exactly as it does today (RQ-GUI-005) —
+unchanged, because it must still cope with an arbitrary mouse-dragged size,
+not only the five presets.
+*Re-centring on every scale change is deliberate:* 1x → 2x roughly
+quadruples the footprint, and keeping the top-left corner fixed would push
+most of the window off-screen for a window already near a screen edge.
+Centring is also what a "zoom to N%" command conventionally does.
 
-- **DEC-JUC-073 — A preset that does not fit the display switches to full
-  screen instead of resizing.** `applyWindowScale` reads
-  `Desktop::getInstance().getDisplays().getDisplayForRect(window.getScreenBounds())->userArea`
-  and, if the preset's content size exceeds it in either axis, calls
-  `setFullScreen(true)` and returns rather than calling `centreWithSize` with
-  an oversized rectangle. *Why this needs a decision at all:* an owner
-  reading the first draft of this ADR pointed out that nothing prevented a
-  preset from producing a window larger than the screen — `centreWithSize`
-  places a window of the size it is given; JUCE does not clamp it to the
-  display, so the window would extend off-screen rather than being "clamped"
-  as an earlier draft of this ADR assumed. **Full screen is the closest
-  available equivalent to what the preset asked for** — as large as the
-  display allows — so it is the natural fallback rather than an error state.
-  When the window is later returned to a preset that *does* fit, full screen
-  is explicitly cleared first (`setFullScreen(false)`) before the resize, so
-  a stale full-screen flag never fights the new bounds.
-  *No change to DEC-JUC-066:* the checkmark still reads the window's actual
-  state, so a preset applied via this fallback simply results in **Full
-  Screen** being ticked and no scale entry — an honest description of what
-  actually happened, with no special-casing needed in the menu-building code.
+### DEC-JUC-065: `View` is a fifth entry on the existing `juce::MenuBarModel`, not a new mechanism
 
-- **DEC-JUC-067 — Full Screen reuses
-  `juce::ResizableWindow::setFullScreen(bool)`.** `DocumentWindow` inherits
-  it; JUCE already saves the pre-fullscreen bounds internally and restores
-  them on `setFullScreen(false)`. No bespoke "remember the previous
-  geometry" state is introduced — a second, hand-rolled copy of that logic is
-  exactly the kind of duplicated source of truth DEC-JUC-063/066 are written
-  to avoid elsewhere in this same ADR.
+Added to
+`MainComponent::getMenuBarNames()` between `"Patch"` and `"Tools"`
+(`{"File", "Patch", "Tools", "Help"}` → `{"File", "Patch", "View", "Tools",
+"Help"}` — owner-specified position, 2026-08-02), with its `PopupMenu`
+built in `getMenuForIndex()` and its five scale items plus Full Screen
+handled in `menuItemSelected()` — the same three functions that already
+own File/Patch/Tools/Help (RQ-GUI-008). Because `menuItemSelected()`
+dispatches by item ID rather than by menu index, inserting `View` in the
+middle of the bar does not renumber or otherwise disturb the existing
+Patch/Tools/Help handlers. No native OS menu, no second widget system, no
+new dependency.
 
-- **DEC-JUC-068 — `1x` *is* a window content width of `1440`, and the presets
-  are `1, 1.25, 1.5, 1.75, 2`.** `WINDOW_WIDTH_AT_1X = 1440` is the unit every
-  preset multiplies, and the launch size is simply `windowSizeForScale(1.0F)`
-  = `1440×922`. Width is the authority because width is what the owner
-  measured and what the eye compares across two editors side by side; height
-  follows so the canvas aspect ratio is preserved and nothing is letterboxed.
+### DEC-JUC-066: The checked preset is read from the window's *actual* width, not from a separately stored "requested scale"
 
-  | Preset | Content size | Canvas render scale |
-  |---|---|---|
-  | 1x | 1440 × 922 | ≈1.143 |
-  | 1.25x | 1800 × 1147 | ≈1.429 |
-  | 1.5x | 2160 × 1371 | ≈1.714 |
-  | 1.75x | 2520 × 1596 | **exactly 2.000** |
-  | 2x | 2880 × 1821 | ≈2.286 |
+A `PopupMenu`
+item is ticked when the window's current content width equals
+`windowSizeForScale(preset).width` — an **integer** comparison against the
+same function that set the size, never a memory of which item was last
+clicked. Defining 1x as a width (DEC-JUC-068) is what makes this exact: had
+the presets been float scale factors, the check would have needed a
+tolerance, and picking a tolerance means deciding how wrong a window may be
+and still claim to be at a preset. There is no such question here.
+A window resized by mouse-drag shows no checkmark, and so does one that
+went full screen because a preset did not fit (DEC-JUC-073, below) — in
+both cases because the window really is not at that preset's size
+(RQ-SCL-002 acceptance).
 
-  *Two properties worth naming, because both are easy to misread later:*
-  - **The launch size is exactly `1x`**, so the View menu shows `1x` ticked at
-    startup and returning to the default is a menu click, not a size the user
-    has to remember.
-  - **`1.75x` is the only preset on an exact canvas scale**, and by
-    coincidence rather than design (2520 = 2 × 1260). It is *not* evidence
-    that the ratios were chosen for pixel alignment, and no future change
-    should preserve it at the cost of the ergonomics that did drive the
-    choice. Alignment is ADR-JUC-026's job at every scale.
+### DEC-JUC-073: A preset that does not fit the display switches to full screen instead of resizing
 
-  **1440 is a fixed *logical* width, whereas the reference's was DPI-derived**
-  (see Context). On Windows, JUCE logical pixels are themselves subject to the
-  OS/desktop scale factor, so on a display scaled differently from the owner's
-  the result will not track what the .NET build did there. Accepted limit, not
-  an oversight: the reference had no display-independent default to reproduce.
-  TASK-SCL-005 measures the result on the owner's actual display; if it needs
-  tuning, it is a one-line change precisely because DEC-JUC-063 put it in one
-  place.
+`applyWindowScale` reads
+`Desktop::getInstance().getDisplays().getDisplayForRect(window.getScreenBounds())->userArea`
+and, if the preset's content size exceeds it in either axis, calls
+`setFullScreen(true)` and returns rather than calling `centreWithSize` with
+an oversized rectangle. *Why this needs a decision at all:* an owner
+reading the first draft of this ADR pointed out that nothing prevented a
+preset from producing a window larger than the screen — `centreWithSize`
+places a window of the size it is given; JUCE does not clamp it to the
+display, so the window would extend off-screen rather than being "clamped"
+as an earlier draft of this ADR assumed. **Full screen is the closest
+available equivalent to what the preset asked for** — as large as the
+display allows — so it is the natural fallback rather than an error state.
+When the window is later returned to a preset that *does* fit, full screen
+is explicitly cleared first (`setFullScreen(false)`) before the resize, so
+a stale full-screen flag never fights the new bounds.
+*No change to DEC-JUC-066:* the checkmark still reads the window's actual
+state, so a preset applied via this fallback simply results in **Full
+Screen** being ticked and no scale entry — an honest description of what
+actually happened, with no special-casing needed in the menu-building code.
 
-  *Not pursued:* the reference's `813` design-time height. The JUCE port
-  renders its menu bar *inside* the content area where WinForms placed it
-  outside, and matching `813` would mean shrinking the logical canvas —
-  rippling into every extracted control coordinate (ADR-JUC-006) for a value
-  that, as established above, was never what the user actually saw anyway.
+### DEC-JUC-067: Full Screen reuses `juce::ResizableWindow::setFullScreen(bool)`
+
+`DocumentWindow` inherits
+it; JUCE already saves the pre-fullscreen bounds internally and restores
+them on `setFullScreen(false)`. No bespoke "remember the previous
+geometry" state is introduced — a second, hand-rolled copy of that logic is
+exactly the kind of duplicated source of truth DEC-JUC-063/066 are written
+to avoid elsewhere in this same ADR.
+
+### DEC-JUC-068: `1x` *is* a window content width of `1440`, and the presets are `1, 1.25, 1.5, 1.75, 2`
+
+`WINDOW_WIDTH_AT_1X = 1440` is the unit every
+preset multiplies, and the launch size is simply `windowSizeForScale(1.0F)`
+= `1440×922`. Width is the authority because width is what the owner
+measured and what the eye compares across two editors side by side; height
+follows so the canvas aspect ratio is preserved and nothing is letterboxed.
+
+| Preset | Content size | Canvas render scale |
+|---|---|---|
+| 1x | 1440 × 922 | ≈1.143 |
+| 1.25x | 1800 × 1147 | ≈1.429 |
+| 1.5x | 2160 × 1371 | ≈1.714 |
+| 1.75x | 2520 × 1596 | **exactly 2.000** |
+| 2x | 2880 × 1821 | ≈2.286 |
+
+*Two properties worth naming, because both are easy to misread later:*
+- **The launch size is exactly `1x`**, so the View menu shows `1x` ticked at
+  startup and returning to the default is a menu click, not a size the user
+  has to remember.
+- **`1.75x` is the only preset on an exact canvas scale**, and by
+  coincidence rather than design (2520 = 2 × 1260). It is *not* evidence
+  that the ratios were chosen for pixel alignment, and no future change
+  should preserve it at the cost of the ergonomics that did drive the
+  choice. Alignment is ADR-JUC-026's job at every scale.
+
+**1440 is a fixed *logical* width, whereas the reference's was DPI-derived**
+(see Context). On Windows, JUCE logical pixels are themselves subject to the
+OS/desktop scale factor, so on a display scaled differently from the owner's
+the result will not track what the .NET build did there. Accepted limit, not
+an oversight: the reference had no display-independent default to reproduce.
+TASK-SCL-005 measures the result on the owner's actual display; if it needs
+tuning, it is a one-line change precisely because DEC-JUC-063 put it in one
+place.
+
+*Not pursued:* the reference's `813` design-time height. The JUCE port
+renders its menu bar *inside* the content area where WinForms placed it
+outside, and matching `813` would mean shrinking the logical canvas —
+rippling into every extracted control coordinate (ADR-JUC-006) for a value
+that, as established above, was never what the user actually saw anyway.
 
 ## Consequences
 

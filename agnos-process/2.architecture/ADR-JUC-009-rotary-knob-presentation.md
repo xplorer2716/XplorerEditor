@@ -87,59 +87,59 @@ Owner review of the M2/M3 build flagged the rotary knobs (`BoundKnob` +
   only the pointer removal and hover brighten apply to the current default.~~
   **Closed 2026-08-06 by DEC-JUC-106** — see Decision below.
 
-- **DEC-JUC-124 — Remove the Linear/Circular knob-movement switch too; the
-  `RotaryHorizontalVerticalDrag` mouse mode is the sole, unconditional
-  behaviour.** *(2026-08-21, owner decision, session BUG.)* The sibling of
-  DEC-JUC-106, found the same way and closed the same way. Every consumer of
-  `knobMovementIsLinear` was read before touching anything: `UiSettingsPage`'s
-  "Knob movement" radio pair (`Linear`/`Circular`) read and wrote it,
-  `XmlSettingsService` persisted it, `AllUsersSettingsDefaults` set it to
-  `true`, and `SettingsServiceTests` asserted that default — but no knob ever
-  read it. `BoundKnob`'s constructor calls
-  `setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag)` unconditionally,
-  so the pair had **zero observable effect** since the port.
+### DEC-JUC-124: Remove the Linear/Circular knob-movement switch too; the `RotaryHorizontalVerticalDrag` mouse mode is the sole, unconditional behaviour
 
-  Wiring it was possible and cheap — JUCE implements both behaviours natively,
-  `Slider::Rotary` being the angular mode the reference computed by hand with
-  `Math.Atan` and `Slider::RotaryVerticalDrag` its vertical-delta `Linear`
-  mode. It was rejected: the owner confirms `RotaryHorizontalVerticalDrag`
-  meets the need, and a setting nobody asked for is not worth the live-apply
-  machinery it would need (the knobs are built once, so a wired setting would
-  otherwise only take effect after a restart, unlike the colours beside it,
-  which preview live).
+*(2026-08-21, owner decision, session BUG.)* The sibling of
+DEC-JUC-106, found the same way and closed the same way. Every consumer of
+`knobMovementIsLinear` was read before touching anything: `UiSettingsPage`'s
+"Knob movement" radio pair (`Linear`/`Circular`) read and wrote it,
+`XmlSettingsService` persisted it, `AllUsersSettingsDefaults` set it to
+`true`, and `SettingsServiceTests` asserted that default — but no knob ever
+read it. `BoundKnob`'s constructor calls
+`setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag)` unconditionally,
+so the pair had **zero observable effect** since the port.
 
-  Removed: the `bool knobMovementIsLinear` field
-  (`AllUsersSettings::UiConfiguration`), its XML read/write
-  (`XmlSettingsService`, element `KnobMovementIsLinear`), its default
-  (`AllUsersSettingsDefaults`), the radio pair and its layout row
-  (`UiSettingsPage`), the now-empty "Knob behaviour" `GroupComponent`, and the
-  `setupRadioPair`/`layoutRadioRow` helpers that had no other caller left.
-  With DEC-JUC-106 this empties `UiConfiguration` of everything but colour.
-  **Kept as-is:** the `.NET`-file-import fixture's `<KnobMovementIsLinear>`
-  element, for the same reason DEC-JUC-106 kept `<KnobStyleIsStandard>` — it
-  demonstrates that a real legacy file still imports cleanly once the element
-  is no longer read (RQ-SET-006).
+Wiring it was possible and cheap — JUCE implements both behaviours natively,
+`Slider::Rotary` being the angular mode the reference computed by hand with
+`Math.Atan` and `Slider::RotaryVerticalDrag` its vertical-delta `Linear`
+mode. It was rejected: the owner confirms `RotaryHorizontalVerticalDrag`
+meets the need, and a setting nobody asked for is not worth the live-apply
+machinery it would need (the knobs are built once, so a wired setting would
+otherwise only take effect after a restart, unlike the colours beside it,
+which preview live).
 
-  **Not a divergence to re-litigate:** `RotaryHorizontalVerticalDrag` accepts
-  horizontal drag as well as vertical, where the reference's `Linear` used the
-  vertical delta alone. That is the behaviour the JUCE port has shipped from
-  the start, and it is now the specified one.
+Removed: the `bool knobMovementIsLinear` field
+(`AllUsersSettings::UiConfiguration`), its XML read/write
+(`XmlSettingsService`, element `KnobMovementIsLinear`), its default
+(`AllUsersSettingsDefaults`), the radio pair and its layout row
+(`UiSettingsPage`), the now-empty "Knob behaviour" `GroupComponent`, and the
+`setupRadioPair`/`layoutRadioRow` helpers that had no other caller left.
+With DEC-JUC-106 this empties `UiConfiguration` of everything but colour.
+**Kept as-is:** the `.NET`-file-import fixture's `<KnobMovementIsLinear>`
+element, for the same reason DEC-JUC-106 kept `<KnobStyleIsStandard>` — it
+demonstrates that a real legacy file still imports cleanly once the element
+is no longer read (RQ-SET-006).
 
-- **DEC-JUC-106 — Remove the Standard/vintage (Standard/Flat) knob-style
-  switch entirely; the ring-only rendering of decision 1 above is the sole,
-  unconditional style.** Re-reading every consumer of `knobStyleIsStandard`
-  before touching anything: `UiSettingsPage`'s "Knob style" radio pair
-  (`Standard`/`Flat`) read and wrote the field, `XmlSettingsService`
-  persisted it, and `SettingsServiceTests` round-tripped it — but no
-  `XplorerLookAndFeel` painter, nor any other rendering code, ever read the
-  field. It has been a user-facing choice with **zero observable effect**
-  since this ADR's decision 1 made the ring-only style unconditional in
-  2026-07. Removed: the `bool knobStyleIsStandard` field
-  (`AllUsersSettings::UiConfiguration`), its XML read/write
-  (`XmlSettingsService`), the radio pair and its layout row
-  (`UiSettingsPage`), and the corresponding round-trip assertions
-  (`SettingsServiceTests`). **Kept as-is:** the `.NET`-file-import test
-  fixture's `<KnobStyleIsStandard>` element (RQ-SET-006) — a real legacy file
-  contains it, and the point of that test is that such a file still imports
-  cleanly when the element is simply no longer read, which is exactly what
-  now happens.
+**Not a divergence to re-litigate:** `RotaryHorizontalVerticalDrag` accepts
+horizontal drag as well as vertical, where the reference's `Linear` used the
+vertical delta alone. That is the behaviour the JUCE port has shipped from
+the start, and it is now the specified one.
+
+### DEC-JUC-106: Remove the Standard/vintage (Standard/Flat) knob-style switch entirely; the ring-only rendering of decision 1 above is the sole, unconditional style
+
+Re-reading every consumer of `knobStyleIsStandard`
+before touching anything: `UiSettingsPage`'s "Knob style" radio pair
+(`Standard`/`Flat`) read and wrote the field, `XmlSettingsService`
+persisted it, and `SettingsServiceTests` round-tripped it — but no
+`XplorerLookAndFeel` painter, nor any other rendering code, ever read the
+field. It has been a user-facing choice with **zero observable effect**
+since this ADR's decision 1 made the ring-only style unconditional in
+2026-07. Removed: the `bool knobStyleIsStandard` field
+(`AllUsersSettings::UiConfiguration`), its XML read/write
+(`XmlSettingsService`), the radio pair and its layout row
+(`UiSettingsPage`), and the corresponding round-trip assertions
+(`SettingsServiceTests`). **Kept as-is:** the `.NET`-file-import test
+fixture's `<KnobStyleIsStandard>` element (RQ-SET-006) — a real legacy file
+contains it, and the point of that test is that such a file still imports
+cleanly when the element is simply no longer read, which is exactly what
+now happens.

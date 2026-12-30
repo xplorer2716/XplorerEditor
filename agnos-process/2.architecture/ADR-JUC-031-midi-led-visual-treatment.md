@@ -60,68 +60,71 @@ Three consequences, all load-bearing:
 
 ## Decision
 
-- **DEC-JUC-095 — A dedicated lamp treatment; the control vocabulary is
-  deliberately not borrowed.** RQ-GUI-056 offered a check-box/radio-inspired
-  treatment as an alternative and it is rejected. A check box or radio says *"you
-  may set this"*; an LED reports machine state the user cannot set. Giving the two
-  the same visual language would make a read-only strip look editable — a
-  legibility regression wearing consistency's clothes, and one that would be
-  reported as a bug the first time somebody clicked an LED. Consistency is bought
-  instead from the shared machinery: tokens for every value, and the same
-  recessed-rim idiom the VFD bezel already established (ADR-JUC-024), which is a
-  *surface* idiom rather than a *control* idiom.
+### DEC-JUC-095: A dedicated lamp treatment; the control vocabulary is deliberately not borrowed
 
-  Three layers, painted in order:
-  1. **Glow** — radial gradient in the LED's ON hue, drawn first, only when lit.
-  2. **Lamp body** — filled circle, ON hue or OFF fill.
-  3. **Rim** — 1 px circle in `indicator.offBorder`, always drawn, so an unlit lamp
-     still reads as a lamp rather than as absence.
+RQ-GUI-056 offered a check-box/radio-inspired
+treatment as an alternative and it is rejected. A check box or radio says *"you
+may set this"*; an LED reports machine state the user cannot set. Giving the two
+the same visual language would make a read-only strip look editable — a
+legibility regression wearing consistency's clothes, and one that would be
+reported as a bug the first time somebody clicked an LED. Consistency is bought
+instead from the shared machinery: tokens for every value, and the same
+recessed-rim idiom the VFD bezel already established (ADR-JUC-024), which is a
+*surface* idiom rather than a *control* idiom.
 
-  Round, not square: the square fill is the single strongest reason the strip
-  currently reads as a data cell rather than as an indicator.
+Three layers, painted in order:
+1. **Glow** — radial gradient in the LED's ON hue, drawn first, only when lit.
+2. **Lamp body** — filled circle, ON hue or OFF fill.
+3. **Rim** — 1 px circle in `indicator.offBorder`, always drawn, so an unlit lamp
+   still reads as a lamp rather than as absence.
 
-- **DEC-JUC-096 — The diameter is a token, and 7 px is explicitly a first
-  iteration.** `component.indicatorSize = 7`, not a `static constexpr int
-  LED_SIZE = 5` in the header as today. The owner set 7 px "en première version",
-  expecting to retune it after seeing it on screen; a value that is *known* to be
-  provisional belongs in the design system's source of truth, where changing it is
-  one YAML edit and a regeneration, not a code change.
+Round, not square: the square fill is the single strongest reason the strip
+currently reads as a data cell rather than as an indicator.
 
-  7 px is bounded by three independent limits, and it is worth recording that they
-  do not conflict by accident:
+### DEC-JUC-096: The diameter is a token, and 7 px is explicitly a first iteration
 
-  | Limit | Value | Source |
-  |---|---|---|
-  | Owner's allowance | ≤ 10 px | "jusqu'à 2× la taille de l'existant" |
-  | Must stay smaller than a check box | < 14 px | `min(14, height)` in `drawToggleButton` |
-  | Must fit the 32×8 panel with 3 LEDs | ≤ 8 px | control table |
+`component.indicatorSize = 7`, not a `static constexpr int
+LED_SIZE = 5` in the header as today. The owner set 7 px "en première version",
+expecting to retune it after seeing it on screen; a value that is *known* to be
+provisional belongs in the design system's source of truth, where changing it is
+one YAML edit and a regeneration, not a code change.
 
-  7 px satisfies all three with margin on each (1.4× the reference, half the
-  check-box indicator, 1 px of horizontal spacing to spare). The binding
-  constraint is the panel, not the owner's ceiling — which is why the ceiling
-  alone was not a safe brief.
+7 px is bounded by three independent limits, and it is worth recording that they
+do not conflict by accident:
 
-- **DEC-JUC-097 — The painting bounds are inflated; the LED centres and the
-  control table are not.** The glow needs room the 8 px-high panel does not have.
-  Rather than edit `_ledPanelControl`'s extracted bounds, `LedPanelComponent` is
-  given bounds inflated by the glow radius on each side, and its painter derives
-  the LED positions from the **original spec rectangle** carried as a member — so
-  every lamp centre lands exactly where the reference geometry puts it, and the
-  inflation is invisible except to the glow.
+| Limit | Value | Source |
+|---|---|---|
+| Owner's allowance | ≤ 10 px | "jusqu'à 2× la taille de l'existant" |
+| Must stay smaller than a check box | < 14 px | `min(14, height)` in `drawToggleButton` |
+| Must fit the 32×8 panel with 3 LEDs | ≤ 8 px | control table |
 
-  *Why not enlarge the panel in the control table:* it is extracted reference
-  geometry (RQ-DSN §2 puts it outside the token system), and it is part of the
-  computed display-group assembly of DEC-JUC-059. Changing it to make room for a
-  decoration would be a deviation to record and an alignment to re-verify, in
-  exchange for nothing the inflation does not give.
-  *Why not `setPaintingIsUnclipped(true)`:* it lets the glow paint outside the
-  bounds, but JUCE's repaint regions still follow the bounds, so a partial repaint
-  would leave glow fragments on screen. It trades a correct fix for a smaller
-  diff and an intermittent artefact.
-  *Consequence:* the component's bounds no longer equal its control-table spec.
-  This is the one place in the app where that is true, so the painter states it
-  explicitly rather than letting a later reader assume `getLocalBounds()` is the
-  panel.
+7 px satisfies all three with margin on each (1.4× the reference, half the
+check-box indicator, 1 px of horizontal spacing to spare). The binding
+constraint is the panel, not the owner's ceiling — which is why the ceiling
+alone was not a safe brief.
+
+### DEC-JUC-097: The painting bounds are inflated; the LED centres and the control table are not
+
+The glow needs room the 8 px-high panel does not have.
+Rather than edit `_ledPanelControl`'s extracted bounds, `LedPanelComponent` is
+given bounds inflated by the glow radius on each side, and its painter derives
+the LED positions from the **original spec rectangle** carried as a member — so
+every lamp centre lands exactly where the reference geometry puts it, and the
+inflation is invisible except to the glow.
+
+*Why not enlarge the panel in the control table:* it is extracted reference
+geometry (RQ-DSN §2 puts it outside the token system), and it is part of the
+computed display-group assembly of DEC-JUC-059. Changing it to make room for a
+decoration would be a deviation to record and an alignment to re-verify, in
+exchange for nothing the inflation does not give.
+*Why not `setPaintingIsUnclipped(true)`:* it lets the glow paint outside the
+bounds, but JUCE's repaint regions still follow the bounds, so a partial repaint
+would leave glow fragments on screen. It trades a correct fix for a smaller
+diff and an intermittent artefact.
+*Consequence:* the component's bounds no longer equal its control-table spec.
+This is the one place in the app where that is true, so the painter states it
+explicitly rather than letting a later reader assume `getLocalBounds()` is the
+panel.
 
 ## Consequences
 

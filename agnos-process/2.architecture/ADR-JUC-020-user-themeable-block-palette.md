@@ -1,7 +1,7 @@
 # ADR-JUC-020: User-Themeable Block Palette — Runtime Resolution, Persistence and Settings UI
 
 ## Status
-Accepted — implemented and merged to `main` (PR #23): TASK-GUI-005 (palette v2
+Accepted — implemented and merged to `main` (PR #23): TASK-GUI-073 (palette v2
 as the default tokens), TASK-GUI-006 (`BlockPalette` + LookAndFeel accessor +
 painter parameter + selector `BlockId`), TASK-GUI-007 (optional per-block
 persistence), TASK-GUI-008 (settings COLOURS group with live preview and
@@ -59,80 +59,86 @@ separate **KNOB BEHAVIOUR** group.
 
 ## Decision
 
-- **DEC-JUC-034 — `BlockPalette`: a value type with eight named fields, not a
-  keyed container.** A small header declares
-  `struct BlockPalette { juce::Colour vco, lag, track, vcf, env, lfo, ramp, matrix; }`
-  plus `defaultBlockPalette()` returning the design-system tokens. The painter
-  keeps naming its colours (`palette.env`), so `BackgroundRenderer` stays the
-  line-by-line transcription of the validated mockup that ADR-JUC-013 and
-  DEC-JUC-025 require — a map lookup in the painter is still refused.
-  (RQ-DSN-095, ADR-JUC-013)
+### DEC-JUC-034: `BlockPalette`: a value type with eight named fields, not a keyed container
 
-- **DEC-JUC-035 — Iteration for settings/UI goes through a separate descriptor
-  table, not through the painter's naming.** Persistence and the settings page
-  need to walk the eight blocks generically; a static table of
-  `{ BlockId, display name, member pointer }` provides that **without** forcing
-  the painter to index anything. This is where the `BlockId` enum that
-  DEC-JUC-025 rejected for the painter legitimately belongs: it serves the
-  generic consumers (XML keys, UI rows) while the painter keeps explicit names.
-  (RQ-SET-007, RQ-GUI-046)
+A small header declares
+`struct BlockPalette { juce::Colour vco, lag, track, vcf, env, lfo, ramp, matrix; }`
+plus `defaultBlockPalette()` returning the design-system tokens. The painter
+keeps naming its colours (`palette.env`), so `BackgroundRenderer` stays the
+line-by-line transcription of the validated mockup that ADR-JUC-013 and
+DEC-JUC-025 require — a map lookup in the painter is still refused.
+(RQ-DSN-095, ADR-JUC-013)
 
-- **DEC-JUC-036 — `XplorerLookAndFeel` owns the live palette; the painter takes
-  it as a parameter.** The LookAndFeel gains `blockPalette()` / `setBlockPalette()`
-  next to `ledColour()`, keeping **one** runtime colour authority for the whole
-  app (ADR-JUC-011's rule, extended rather than duplicated). Because
-  `paintVectorBackground` has no `LookAndFeel` in scope, its signature becomes
-  `paintVectorBackground(juce::Graphics&, const BlockPalette&)` and
-  `MainComponent::paint` passes the live palette. The painter therefore stays a
-  **pure function of (graphics, palette)** — trivially testable, no global, no
-  hidden state. (RQ-DSN-095)
+### DEC-JUC-035: Iteration for settings/UI goes through a separate descriptor table, not through the painter's naming
 
-- **DEC-JUC-037 — Selector buttons resolve at paint time; the cached colour of
-  ADR-JUC-019 is removed.** `PageSelectorButton` stores its `BlockId` instead of
-  a `juce::Colour` and reads
-  `dynamic_cast<XplorerLookAndFeel*>(&getLookAndFeel())->blockPalette()` inside
-  `paintButton`. This **supersedes DEC-JUC-030's injection-at-construction**:
-  that design predates the themeable requirement and would hold a stale colour
-  after a settings change, which RQ-DSN-095 forbids outright. (RQ-DSN-095,
-  RQ-GUI-045)
+Persistence and the settings page
+need to walk the eight blocks generically; a static table of
+`{ BlockId, display name, member pointer }` provides that **without** forcing
+the painter to index anything. This is where the `BlockId` enum that
+DEC-JUC-025 rejected for the painter legitimately belongs: it serves the
+generic consumers (XML keys, UI rows) while the painter keeps explicit names.
+(RQ-SET-007, RQ-GUI-046)
 
-- **DEC-JUC-038 — Live preview by mutating the palette, not by rebuilding the
-  LookAndFeel.** `setBlockPalette()` + `sendLookAndFeelChange()` repaints the
-  tree in place. The LED colour keeps its existing rebuild path (untouched, out
-  of scope): rebuilding the whole LookAndFeel on every mouse-move of a colour
-  picker — eight pickers, continuous dragging — would be gratuitous churn for a
-  purely visual preview. The dialog snapshots the palette on open and restores
-  it on **cancel**, exactly mirroring `_originalLedColour`. (RQ-GUI-046)
+### DEC-JUC-036: `XplorerLookAndFeel` owns the live palette; the painter takes it as a parameter
 
-- **DEC-JUC-039 — Overrides persist as eight optional entries; reset erases
-  them.** `UiConfiguration` gains
-  `std::array<std::optional<int>, BlockCount> blockColours` (ARGB, same
-  encoding as `knobLedBorderColor`). `XmlSettingsService` writes **only** the
-  entries that are set and treats a missing element as "unset", so files from
-  earlier versions and imported .NET files (RQ-SET-006) load unchanged.
-  Reset-to-defaults clears the optionals — it must **not** materialise today's
-  defaults as literals, otherwise a future palette revision would never reach
-  users who had pressed Reset once. (RQ-SET-007)
+The LookAndFeel gains `blockPalette()` / `setBlockPalette()`
+next to `ledColour()`, keeping **one** runtime colour authority for the whole
+app (ADR-JUC-011's rule, extended rather than duplicated). Because
+`paintVectorBackground` has no `LookAndFeel` in scope, its signature becomes
+`paintVectorBackground(juce::Graphics&, const BlockPalette&)` and
+`MainComponent::paint` passes the live palette. The painter therefore stays a
+**pure function of (graphics, palette)** — trivially testable, no global, no
+hidden state. (RQ-DSN-095)
 
-- **DEC-JUC-113 — Amendment, 2026-08-17, session GUI (TASK-GUI-031): the LED
-  path stops being "left alone" and gets the same in-place mutation as the
-  palette.** `XplorerLookAndFeel` gains `setLedColour(juce::Colour)` next to
-  `setBlockPalette()`; it mutates `_ledColour` and re-applies the one JUCE
-  colour-ID baked from it at construction (`PopupMenu::highlightedBackgroundColourId`,
-  RQ-GUI-068/ADR-JUC-017 DEC-JUC-111) so that promise holds under live preview
-  too, with no cached copy anywhere. `MainComponent::updateLedColour` is
-  simplified from a full LookAndFeel rebuild to `setLedColour` +
-  `sendLookAndFeelChange()`, dropping the block-palette save/restore dance
-  DEC-JUC-036 needed only because a rebuild used to discard it. `SettingsDialog`
-  wires the knob-LED `ColourSelector` and "Reset to defaults" to preview live
-  through this callback, and reverts it on any non-accept close — the exact
-  `_originalLedColour` snapshot/restore shape DEC-JUC-038 already used for the
-  palette, now applied to the LED colour it was modelled on.
-  DEC-JUC-038's objection to rebuilding "on every mouse-move of a colour
-  picker" is **not** overridden here — it still holds for a rebuild. What
-  changes is that the LED colour no longer needs one: the same in-place
-  technique that made block-colour live preview cheap now removes the reason
-  the LED path was scoped out. (RQ-GUI-073, ADR-JUC-011)
+### DEC-JUC-037: Selector buttons resolve at paint time; the cached colour of ADR-JUC-019 is removed
+
+`PageSelectorButton` stores its `BlockId` instead of
+a `juce::Colour` and reads
+`dynamic_cast<XplorerLookAndFeel*>(&getLookAndFeel())->blockPalette()` inside
+`paintButton`. This **supersedes DEC-JUC-030's injection-at-construction**:
+that design predates the themeable requirement and would hold a stale colour
+after a settings change, which RQ-DSN-095 forbids outright. (RQ-DSN-095,
+RQ-GUI-045)
+
+### DEC-JUC-038: Live preview by mutating the palette, not by rebuilding the LookAndFeel
+
+`setBlockPalette()` + `sendLookAndFeelChange()` repaints the
+tree in place. The LED colour keeps its existing rebuild path (untouched, out
+of scope): rebuilding the whole LookAndFeel on every mouse-move of a colour
+picker — eight pickers, continuous dragging — would be gratuitous churn for a
+purely visual preview. The dialog snapshots the palette on open and restores
+it on **cancel**, exactly mirroring `_originalLedColour`. (RQ-GUI-046)
+
+### DEC-JUC-039: Overrides persist as eight optional entries; reset erases them
+
+`UiConfiguration` gains
+`std::array<std::optional<int>, BlockCount> blockColours` (ARGB, same
+encoding as `knobLedBorderColor`). `XmlSettingsService` writes **only** the
+entries that are set and treats a missing element as "unset", so files from
+earlier versions and imported .NET files (RQ-SET-006) load unchanged.
+Reset-to-defaults clears the optionals — it must **not** materialise today's
+defaults as literals, otherwise a future palette revision would never reach
+users who had pressed Reset once. (RQ-SET-007)
+
+### DEC-JUC-113: Amendment, 2026-08-17, session GUI (TASK-GUI-031): the LED path stops being "left alone" and gets the same in-place mutation as the palette
+
+`XplorerLookAndFeel` gains `setLedColour(juce::Colour)` next to
+`setBlockPalette()`; it mutates `_ledColour` and re-applies the one JUCE
+colour-ID baked from it at construction (`PopupMenu::highlightedBackgroundColourId`,
+RQ-GUI-068/ADR-JUC-017 DEC-JUC-111) so that promise holds under live preview
+too, with no cached copy anywhere. `MainComponent::updateLedColour` is
+simplified from a full LookAndFeel rebuild to `setLedColour` +
+`sendLookAndFeelChange()`, dropping the block-palette save/restore dance
+DEC-JUC-036 needed only because a rebuild used to discard it. `SettingsDialog`
+wires the knob-LED `ColourSelector` and "Reset to defaults" to preview live
+through this callback, and reverts it on any non-accept close — the exact
+`_originalLedColour` snapshot/restore shape DEC-JUC-038 already used for the
+palette, now applied to the LED colour it was modelled on.
+DEC-JUC-038's objection to rebuilding "on every mouse-move of a colour
+picker" is **not** overridden here — it still holds for a rebuild. What
+changes is that the LED colour no longer needs one: the same in-place
+technique that made block-colour live preview cheap now removes the reason
+the LED path was scoped out. (RQ-GUI-073, ADR-JUC-011)
 
 ## Consequences
 

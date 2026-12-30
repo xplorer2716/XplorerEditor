@@ -56,7 +56,10 @@ TRIANGLE tap (x=204) feeding the left bus into the FM VCA input. Captions
 re-centred on their knob stubs.
 
 ## Decision
-**DEC-JUC-013**: render the background vectorially in JUCE from a declarative
+
+### DEC-JUC-013: Vector background from a declarative specification
+
+render the background vectorially in JUCE from a declarative
 specification; drop the JPEG once validated.
 
 1. **Declarative `BackgroundSpec`** in `xpl_app_core` (headless-testable):

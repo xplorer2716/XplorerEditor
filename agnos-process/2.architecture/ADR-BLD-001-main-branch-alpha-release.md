@@ -1,7 +1,7 @@
 # ADR-BLD-001: Alpha Pre-Release on Every `main` CI Build
 
 ## Status
-Accepted — implemented and merged to `main` (TASK-BLD-002). Verified
+Accepted — implemented and merged to `main` (TASK-BLD-022). Verified
 end-to-end in production: every `main` merge since has published its alpha
 pre-release automatically (`alpha-72-2c82dfc`, `alpha-78-4dcb400`,
 `alpha-81-07b4e38`), each with `Xplorer.exe` attached, `prerelease: true`,
@@ -34,53 +34,60 @@ scripting needed for the parts they cover:
 
 ## Decision
 
-- **DEC-BLD-001 — Scope: `main` push only, Windows job only, additive step.**
-  The alpha-release step SHALL run only when `github.ref == 'refs/heads/main'`
-  on the existing Windows Release job (`windows-app-release.yml`, renamed from
-  `juce-windows.yml`'s `windows-app` job per RQ-BLD-010), after the existing
-  build/test/locate steps succeed — not on PRs, not on other branches, not as
-  a new workflow. The Linux CI (`linux-headless-release.yml`, tests-only, no packaged binary)
-  is out of scope (owner decision: Windows only, RQ-BLD-009). (RQ-BLD-009)
+### DEC-BLD-001: Scope: `main` push only, Windows job only, additive step
 
-- **DEC-BLD-002 — Tag scheme: `alpha-<run_number>-<short-sha>`.** Monotonic
-  (`run_number`) for human ordering + `short-sha` for exact traceability to a
-  commit; the `alpha-` prefix keeps it lexically and visually distinct from
-  production tags (`vX.Y.Z`) so the two streams can never collide or be
-  confused on the Releases page. (RQ-BLD-009)
-  > **Amended 2026-07-29 by ADR-BLD-002 DEC-BLD-010:** the `run_number`
-  > component is replaced by the commit count
-  > (`alpha-<commit-count>-<short-sha>`). Both intents above are preserved —
-  > monotonic ordering and exact traceability — but `github.run_number` is
-  > scoped to one workflow, and the alpha release is now published by four of
-  > them for the same commit. Tags created under the original scheme
-  > (`alpha-72-2c82dfc` … `alpha-81-07b4e38`) remain valid and are still
-  > matched by the `alpha-*` lookup that computes the release notes.
+The alpha-release step SHALL run only when `github.ref == 'refs/heads/main'`
+on the existing Windows Release job (`windows-app-release.yml`, renamed from
+`juce-windows.yml`'s `windows-app` job per RQ-BLD-010), after the existing
+build/test/locate steps succeed — not on PRs, not on other branches, not as
+a new workflow. The Linux CI (`linux-headless-release.yml`, tests-only, no packaged binary)
+is out of scope (owner decision: Windows only, RQ-BLD-009). (RQ-BLD-009)
 
-- **DEC-BLD-003 — Release notes = commit log since the previous alpha tag.** A
-  step runs `git describe --tags --match 'alpha-*' --abbrev=0` (previous
-  build) then `git log <that>..HEAD --pretty='- %s (%h)'` for the body; first
-  ever alpha release (no prior tag) falls back to the last 20 commits so the
-  step never fails on an empty range. This is genuinely "concise" (commit
-  subjects only, no diffs) and requires no external tool. (RQ-BLD-009)
+### DEC-BLD-002: Tag scheme: `alpha-<run_number>-<short-sha>`
 
-- **DEC-BLD-004 — `softprops/action-gh-release` with `prerelease: true`,
-  `make_latest: false`.**
-  > **Amended 2026-07-29 by ADR-BLD-002 DEC-BLD-010:** the action is replaced
-  > by `gh release create --prerelease --latest=false` / `gh release upload
-  > --clobber` inside a shared composite action. The two properties this
-  > decision exists for are unchanged (`prerelease` and never-"Latest"); what
-  > changed is that four workflows now publish to one release, which needs a
-  > create-if-absent-then-upload sequence that tolerates losing the creation
-  > race — expressible directly with `gh`, not with a single action step. `make_latest: false` is the mechanism that keeps a
-  production release as GitHub's "Latest" badge even after a newer alpha is
-  published — without it every alpha would silently become "Latest" and
-  eclipse the real release, defeating the "never mistaken for production"
-  requirement. (RQ-BLD-009)
+Monotonic
+(`run_number`) for human ordering + `short-sha` for exact traceability to a
+commit; the `alpha-` prefix keeps it lexically and visually distinct from
+production tags (`vX.Y.Z`) so the two streams can never collide or be
+confused on the Releases page. (RQ-BLD-009)
+> **Amended 2026-07-29 by ADR-BLD-002 DEC-BLD-010:** the `run_number`
+> component is replaced by the commit count
+> (`alpha-<commit-count>-<short-sha>`). Both intents above are preserved —
+> monotonic ordering and exact traceability — but `github.run_number` is
+> scoped to one workflow, and the alpha release is now published by four of
+> them for the same commit. Tags created under the original scheme
+> (`alpha-72-2c82dfc` … `alpha-81-07b4e38`) remain valid and are still
+> matched by the `alpha-*` lookup that computes the release notes.
 
-- **DEC-BLD-005 — No retention/cleanup policy in this change.** Alpha releases
-  accumulate indefinitely; the owner prunes manually if the Releases page gets
-  noisy. Simpler, reversible, and not requested — revisit as a follow-up ADR
-  if it becomes a real problem. (scope guard, no RQ — explicitly deferred)
+### DEC-BLD-003: Release notes = commit log since the previous alpha tag
+
+A
+step runs `git describe --tags --match 'alpha-*' --abbrev=0` (previous
+build) then `git log <that>..HEAD --pretty='- %s (%h)'` for the body; first
+ever alpha release (no prior tag) falls back to the last 20 commits so the
+step never fails on an empty range. This is genuinely "concise" (commit
+subjects only, no diffs) and requires no external tool. (RQ-BLD-009)
+
+### DEC-BLD-004: `softprops/action-gh-release` with `prerelease: true`, `make_latest: false`
+
+> **Amended 2026-07-29 by ADR-BLD-002 DEC-BLD-010:** the action is replaced
+> by `gh release create --prerelease --latest=false` / `gh release upload
+> --clobber` inside a shared composite action. The two properties this
+> decision exists for are unchanged (`prerelease` and never-"Latest"); what
+> changed is that four workflows now publish to one release, which needs a
+> create-if-absent-then-upload sequence that tolerates losing the creation
+> race — expressible directly with `gh`, not with a single action step. `make_latest: false` is the mechanism that keeps a
+production release as GitHub's "Latest" badge even after a newer alpha is
+published — without it every alpha would silently become "Latest" and
+eclipse the real release, defeating the "never mistaken for production"
+requirement. (RQ-BLD-009)
+
+### DEC-BLD-005: No retention/cleanup policy in this change
+
+Alpha releases
+accumulate indefinitely; the owner prunes manually if the Releases page gets
+noisy. Simpler, reversible, and not requested — revisit as a follow-up ADR
+if it becomes a real problem. (scope guard, no RQ — explicitly deferred)
 
 ## Consequences
 

@@ -71,67 +71,72 @@ adds a rectangle to anything.
 
 ## Decision
 
-- **DEC-JUC-088 — The focus indicator is removed at every site, and nothing takes
-  its place.** The four `hasKeyboardFocus(true)` render branches —
-  `XplorerLookAndFeel::drawTickBox`, `drawRadioBox`, `drawComboBox` and
-  `PageFamilyBlock::PageSelectorButton::paintButton` — are deleted. A focused
-  control renders exactly as an idle one. The residual accessibility gap
-  described in Context (a user tabbing without acting) is accepted, explicitly and
-  with its cost named, on the owner's decision; the VFD's last-action readout
-  (RQ-GUI-020) covers the acting user, not the merely-navigating one.
-  *Rejected: fold focus into the hover treatment* (reuse `motion.hoverBrighten`
-  on `hasKeyboardFocus`). It was the first proposal and it adds no geometry, which
-  is the whole defect — but the owner's objection is not only geometric ("en plus
-  de l'aspect graphique"), and it would make a focused control indistinguishable
-  from a hovered one, i.e. two different states rendering identically. A design
-  system that has just spent RQ-DSN-030 requiring each state to declare itself
-  should not answer a state by disguising it as another.
-  *Rejected: an underline or side marker instead of a ring* — a different shape in
-  a different place, so no occlusion. Rejected because it still adds a visual
-  element to controls the owner is asking to quieten; it trades one competing mark
-  for a smaller competing mark, which is a fourth round of the same adjustment.
-  *Rejected: remove the ring only where it collides* (matrix combos, selector
-  buttons) and keep it on plain check boxes and radios. This is the option that
-  preserves the most; it is rejected because RQ-DSN-033's single reason for
-  existing was that the focus rule be **one shared rule**, and a rule that applies
-  to two control types out of four is not one. It would also leave the design
-  system asserting a focus treatment that most focusable controls do not have.
+### DEC-JUC-088: The focus indicator is removed at every site, and nothing takes its place
 
-- **DEC-JUC-089 — `semantic.strokeFocusRing` is deleted from the token source of
-  truth, not left as an unused role.** The token is removed from
-  `juce/tools/design-tokens.yaml` and `DesignTokens.hpp` is regenerated
-  (`generate_design_tokens.py`, ADR-JUC-015 — never hand-edited, RQ-DSN-063). It
-  was created by DEC-JUC-083 for this indicator alone and has no other consumer.
-  *Why not keep it:* a design system's tokens are a statement of what the product
-  looks like. A surviving `strokeFocusRing` would say a focus treatment exists,
-  which is precisely what RQ-GUI-054 denies, and it is the kind of orphan that a
-  later change re-adopts by accident because it is already there. `global.stroke15`
-  stays — `strokeDiagram` still aliases it, and DEC-JUC-083 was explicit that the
-  two roles coincide by value only and must not be aliased to each other.
+The four `hasKeyboardFocus(true)` render branches —
+`XplorerLookAndFeel::drawTickBox`, `drawRadioBox`, `drawComboBox` and
+`PageFamilyBlock::PageSelectorButton::paintButton` — are deleted. A focused
+control renders exactly as an idle one. The residual accessibility gap
+described in Context (a user tabbing without acting) is accepted, explicitly and
+with its cost named, on the owner's decision; the VFD's last-action readout
+(RQ-GUI-020) covers the acting user, not the merely-navigating one.
+*Rejected: fold focus into the hover treatment* (reuse `motion.hoverBrighten`
+on `hasKeyboardFocus`). It was the first proposal and it adds no geometry, which
+is the whole defect — but the owner's objection is not only geometric ("en plus
+de l'aspect graphique"), and it would make a focused control indistinguishable
+from a hovered one, i.e. two different states rendering identically. A design
+system that has just spent RQ-DSN-030 requiring each state to declare itself
+should not answer a state by disguising it as another.
+*Rejected: an underline or side marker instead of a ring* — a different shape in
+a different place, so no occlusion. Rejected because it still adds a visual
+element to controls the owner is asking to quieten; it trades one competing mark
+for a smaller competing mark, which is a fourth round of the same adjustment.
+*Rejected: remove the ring only where it collides* (matrix combos, selector
+buttons) and keep it on plain check boxes and radios. This is the option that
+preserves the most; it is rejected because RQ-DSN-033's single reason for
+existing was that the focus rule be **one shared rule**, and a rule that applies
+to two control types out of four is not one. It would also leave the design
+system asserting a focus treatment that most focusable controls do not have.
 
-- **DEC-JUC-090 — `focusRingInside()` goes; DEC-JUC-084's frame rule stays.** The
-  `FocusRingGeometry` struct and `focusRingInside()` helper in
-  `XplorerLookAndFeel.hpp` exist solely to nest a ring inside a border and are
-  deleted with their four call sites. What must **not** be reverted is the other
-  half of DEC-JUC-084: `drawComboBox` insets its frame rectangle by
-  `frameWidth * 0.5F` rather than a constant `0.5F`. That is a general property of
-  centred strokes, and it is what keeps RQ-GUI-052's 1.5 px highlight frame from
-  being clipped against the component bounds and losing its corner arc. It was
-  *discovered* while fixing the focus ring; it is not *about* the focus ring, and
-  a removal that reverted it would silently reintroduce a matrix rendering bug.
-  This distinction is the reason DEC-JUC-084 is superseded in part rather than in
-  full.
+### DEC-JUC-089: `semantic.strokeFocusRing` is deleted from the token source of truth, not left as an unused role
 
-- **DEC-JUC-091 — Focus*ability* is untouched; this is a rendering change only.**
-  No `setWantsKeyboardFocus` call is altered — in particular
-  `PageSelectorButton`'s, which exists so Ctrl+C / Ctrl+V reach `keyPressed` for
-  the page copy/paste gesture (RQ-GUI-027) and whose removal would break a working
-  feature. Tab traversal keeps working mechanically on every JUCE control. This is
-  the distinction that separates the present decision from the proposal
-  ADR-JUC-028 (DEC-JUC-083) rejected: that one would have made the 40 matrix
-  combos non-focusable, removing keyboard **access** to all matrix editing to fix
-  an appearance. This one removes an **appearance** and leaves access intact, so
-  the earlier rejection does not apply to it.
+The token is removed from
+`juce/tools/design-tokens.yaml` and `DesignTokens.hpp` is regenerated
+(`generate_design_tokens.py`, ADR-JUC-015 — never hand-edited, RQ-DSN-063). It
+was created by DEC-JUC-083 for this indicator alone and has no other consumer.
+*Why not keep it:* a design system's tokens are a statement of what the product
+looks like. A surviving `strokeFocusRing` would say a focus treatment exists,
+which is precisely what RQ-GUI-054 denies, and it is the kind of orphan that a
+later change re-adopts by accident because it is already there. `global.stroke15`
+stays — `strokeDiagram` still aliases it, and DEC-JUC-083 was explicit that the
+two roles coincide by value only and must not be aliased to each other.
+
+### DEC-JUC-090: `focusRingInside()` goes; DEC-JUC-084's frame rule stays
+
+The
+`FocusRingGeometry` struct and `focusRingInside()` helper in
+`XplorerLookAndFeel.hpp` exist solely to nest a ring inside a border and are
+deleted with their four call sites. What must **not** be reverted is the other
+half of DEC-JUC-084: `drawComboBox` insets its frame rectangle by
+`frameWidth * 0.5F` rather than a constant `0.5F`. That is a general property of
+centred strokes, and it is what keeps RQ-GUI-052's 1.5 px highlight frame from
+being clipped against the component bounds and losing its corner arc. It was
+*discovered* while fixing the focus ring; it is not *about* the focus ring, and
+a removal that reverted it would silently reintroduce a matrix rendering bug.
+This distinction is the reason DEC-JUC-084 is superseded in part rather than in
+full.
+
+### DEC-JUC-091: Focus*ability* is untouched; this is a rendering change only
+
+No `setWantsKeyboardFocus` call is altered — in particular
+`PageSelectorButton`'s, which exists so Ctrl+C / Ctrl+V reach `keyPressed` for
+the page copy/paste gesture (RQ-GUI-027) and whose removal would break a working
+feature. Tab traversal keeps working mechanically on every JUCE control. This is
+the distinction that separates the present decision from the proposal
+ADR-JUC-028 (DEC-JUC-083) rejected: that one would have made the 40 matrix
+combos non-focusable, removing keyboard **access** to all matrix editing to fix
+an appearance. This one removes an **appearance** and leaves access intact, so
+the earlier rejection does not apply to it.
 
 ## Consequences
 

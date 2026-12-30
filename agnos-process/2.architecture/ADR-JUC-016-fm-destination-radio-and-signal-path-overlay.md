@@ -85,120 +85,132 @@ whole control class can be declared and dropped with nothing failing.
 
 ## Decision
 
-- **DEC-JUC-016 — Real two-radio selector.** Replace the combo-box substitution for
-  `FM_DESTINATION` with an actual **exclusive two-button radio group** (`VCO1` /
-  `VCF`), reusing the exclusive-toggle pattern already in the app for the
-  page-family selectors (`PageSelectorButton` + `setClickingTogglesState(true)` +
-  `setRadioGroupId(...)`), bound to the `FM_DESTINATION` parameter (0 = VCO1,
-  1 = VCF, per `EnumFMDestinationTypes`). VFD feedback on change is unchanged
-  ([RQ-GUI-020]). ([RQ-GUI-038])
+### DEC-JUC-016: Real two-radio selector
 
-- **DEC-JUC-017 — Overlay, not a background edit (owner: try overlay first).** Render
-  the active-path emphasis as a **separate lightweight overlay `Component`** painted
-  on top of the static vector background — **not** by parameterising
-  `BackgroundRenderer` nor the mockup pipeline. This leaves
-  `generate_background_mockup.py`, `background-mockup.svg` and the validated static
-  geometry **untouched**; the overlay is purely additive. If the overlay renders
-  poorly, a follow-up ADR may move the emphasis into the pipeline route instead.
-  ([RQ-GUI-039])
+Replace the combo-box substitution for
+`FM_DESTINATION` with an actual **exclusive two-button radio group** (`VCO1` /
+`VCF`), reusing the exclusive-toggle pattern already in the app for the
+page-family selectors (`PageSelectorButton` + `setClickingTogglesState(true)` +
+`setRadioGroupId(...)`), bound to the `FM_DESTINATION` parameter (0 = VCO1,
+1 = VCF, per `EnumFMDestinationTypes`). VFD feedback on change is unchanged
+([RQ-GUI-020]). ([RQ-GUI-038])
 
-- **DEC-JUC-018 — Accent = LED colour SoT; neutral stays the static line.** The active
-  branch is stroked in the runtime knob-LED colour — the single source of truth of
-  [ADR-JUC-011], i.e. the same accent the modulation-matrix highlight uses
-  ([RQ-GUI-018]). The inactive branch is simply **not drawn** by the overlay, so it
-  keeps the static plate's `semantic::diagramFrame`. Stroke width and corner
-  rounding come from the diagram line tokens ([RQ-GUI-037], [RQ-DSN-061]). No colour
-  or stroke literal lives in the overlay. ([RQ-GUI-039], [ADR-JUC-014], [ADR-JUC-011])
+### DEC-JUC-017: Overlay, not a background edit (owner: try overlay first)
 
-- **DEC-JUC-019 — Live update, shared geometry, no cached colour.** The overlay observes
-  `FM_DESTINATION` through the existing parameter-change notification path and
-  repaints on every change — panel edits and incoming automation/synth changes alike
-  ([RQ-GUI-006]); its branch colour follows the LED-colour setting live via the
-  existing skin-rebuild path, with no cached colour copy ([ADR-JUC-011]). The
-  overlay's branch coordinates are the **same constants** `BackgroundRenderer`
-  already uses for those two branches — single-sourced (shared header / exposed
-  constants), not re-measured, so the highlighted path can never drift from the
-  drawn path (honours the no-duplicated-literal rule).
+Render
+the active-path emphasis as a **separate lightweight overlay `Component`** painted
+on top of the static vector background — **not** by parameterising
+`BackgroundRenderer` nor the mockup pipeline. This leaves
+`generate_background_mockup.py`, `background-mockup.svg` and the validated static
+geometry **untouched**; the overlay is purely additive. If the overlay renders
+poorly, a follow-up ADR may move the emphasis into the pipeline route instead.
+([RQ-GUI-039])
 
-- **DEC-JUC-085 — The radio widget crosses to the page-family path; no second
-  widget.** `PageFamilyBlock::makeControl` gains a `ControlKind::RadioButtonPanel`
-  case building the **same** `BoundRadioGroup` as the fixed-block path, bound to
-  the concrete instance tag (`ENV_3_TRIG_SINGLE_MULTI`) resolved by the existing
-  `resolveControlTag`. Because the group is a `BoundControl` like every other
-  entry of `_controls`, instance switching, unbind/rebind and the
-  `setDisplayedValue` refresh work with **no** page-family code beyond that case:
-  the block does not learn that radios exist. Option labels/values are keyed on
-  the shared `_X_` tag, exactly as `ComboBoxValuedControl` already keys
-  `comboLabelsForControl`. ([RQ-GUI-053], [RQ-GUI-010], [RQ-GUI-011])
+### DEC-JUC-018: Accent = LED colour SoT; neutral stays the static line
 
-- **DEC-JUC-086 — Orientation is derived from the extracted bounds, not
-  declared.** `BoundRadioGroup::resized()` lays its options out **horizontally
-  when the panel is too short to stack them** — `height < optionCount ×
-  semantic.controlRowHeight` — and vertically otherwise. The reference geometry
-  already encodes the designer's intent (129×24 cannot hold two 17 px rows;
-  82×42 can), so re-declaring it as a metadata field would duplicate a fact the
-  control table already carries and let the two copies drift. ~~Buttons keep the
-  `controlRowHeight` height they have today in both orientations, so radios stay
-  on the row of their sibling check boxes ([RQ-GUI-040], TASK-JUC-108)~~
-  *(the height clause is **corrected by DEC-JUC-094**, 2026-08-04: keeping
-  `controlRowHeight` in the horizontal case is what pushed the radios 3 px above
-  their sibling check boxes. The orientation rule itself — the subject of this
-  decision — is unchanged.)*; the
-  horizontal case splits the width evenly, which reproduces the reference's two
-  near-equal halves without introducing a gap literal. No new token.
-  ([RQ-GUI-053], [ADR-JUC-014])
+The active
+branch is stroked in the runtime knob-LED colour — the single source of truth of
+[ADR-JUC-011], i.e. the same accent the modulation-matrix highlight uses
+([RQ-GUI-018]). The inactive branch is simply **not drawn** by the overlay, so it
+keeps the static plate's `semantic::diagramFrame`. Stroke width and corner
+rounding come from the diagram line tokens ([RQ-GUI-037], [RQ-DSN-061]). No colour
+or stroke literal lives in the overlay. ([RQ-GUI-039], [ADR-JUC-014], [ADR-JUC-011])
 
-- **DEC-JUC-094 — A side-by-side option fills its panel; only a stacked one is a
-  design-system row.** *(Added 2026-08-04, owner-reported: the ENV X and RAMP X
-  radios sit slightly above the check boxes on their row.)* In the **horizontal**
-  branch the option button takes the **full height of the panel**; the
-  `controlRowHeight` height stays in the **vertical** branch alone.
+### DEC-JUC-019: Live update, shared geometry, no cached colour
 
-  *Why it was wrong.* Two sources of geometry coexist here by design: the design
-  system owns shared metrics, and the control table owns extracted reference
-  positions — which RQ-DSN §2 puts explicitly out of the token system
-  ("control-table coordinates mechanically extracted from the .NET reference, out
-  of scope"). `resized()` used `semantic.controlRowHeight` three times, and only
-  two of them ask a design-system question:
+The overlay observes
+`FM_DESTINATION` through the existing parameter-change notification path and
+repaints on every change — panel edits and incoming automation/synth changes alike
+([RQ-GUI-006]); its branch colour follows the LED-colour setting live via the
+existing skin-rebuild path, with no cached colour copy ([ADR-JUC-011]). The
+overlay's branch coordinates are the **same constants** `BackgroundRenderer`
+already uses for those two branches — single-sourced (shared header / exposed
+constants), not re-measured, so the highlighted path can never drift from the
+drawn path (honours the no-duplicated-literal rule).
 
-  | Use | Verdict |
-  |---|---|
-  | `height < optionCount × controlRowHeight` — the orientation test | Correct: it asks whether there is room for N standard rows |
-  | Vertical branch: each option is one `controlRowHeight` | Correct: the panel spans several rows, each option must land on one |
-  | Horizontal branch: the option is one `controlRowHeight` | **Wrong**: the panel *is* the row |
+### DEC-JUC-085: The radio widget crosses to the page-family path; no second widget
 
-  In the horizontal case the panel is a single row whose height is *extracted*
-  reference geometry (129×24, 126×22), and the reference drew it deliberately
-  taller than the 17 px row, straddling it — ENV X: panel at y=313 h=24 against
-  check boxes at y=316 h=17, so 3 px above and 4 px below. Imposing
-  `controlRowHeight` pinned the button to the panel's top edge and **discarded the
-  centring the reference had encoded in the panel's own bounds**. Measured on the
-  drawn glyph (`drawToggleButton` centres a 14 px indicator in whatever bounds it
-  is given): check boxes centre at y=324.5 (ENV) / 730.5 (RAMP), radios at 321.5 /
-  727.5 — exactly 3 px high in both, which is what the owner saw.
+`PageFamilyBlock::makeControl` gains a `ControlKind::RadioButtonPanel`
+case building the **same** `BoundRadioGroup` as the fixed-block path, bound to
+the concrete instance tag (`ENV_3_TRIG_SINGLE_MULTI`) resolved by the existing
+`resolveControlTag`. Because the group is a `BoundControl` like every other
+entry of `_controls`, instance switching, unbind/rebind and the
+`setDisplayedValue` refresh work with **no** page-family code beyond that case:
+the block does not learn that radios exist. Option labels/values are keyed on
+the shared `_X_` tag, exactly as `ComboBoxValuedControl` already keys
+`comboLabelsForControl`. ([RQ-GUI-053], [RQ-GUI-010], [RQ-GUI-011])
 
-  *Why full height rather than a centring calculation.* Full panel height restores
-  the reference's own centring through the glyph-centring already in
-  `drawToggleButton`: the radios then centre at 325 / 730 against 324.5 / 730.5 —
-  0.5 px, and **no new arithmetic**. The obvious alternative, centring a
-  `controlRowHeight`-tall button in the panel (`y = (height − rowHeight) / 2`),
-  cannot be exact: both gaps are odd (24−17 = 7, 22−17 = 5), so integer division
-  is off by 1 px on one panel whichever way it rounds — and it would keep mixing a
-  token into extracted geometry, which is the actual defect. After this decision
-  the horizontal branch consumes extracted geometry only.
-  ([RQ-GUI-053], [RQ-GUI-040], [RQ-DSN-052], [ADR-JUC-014])
+### DEC-JUC-086: Orientation is derived from the extracted bounds, not declared
 
-- **DEC-JUC-087 — The metadata gap is closed by an invariant, not by vigilance.**
-  The two missing entries are added to `radioPanels()`, and a headless test
-  asserts that **every** `RadioButtonPanel` spec in the control table resolves to
-  a non-empty option set. Cause 2 was invisible precisely because nothing related
-  the table to the metadata; the invariant is what makes the class of bug
-  non-recurring, and it lives in `xpl_tests_app` (JUCE-free, [ADR-JUC-006]).
-  The silent `default:` of both factories is deliberately **left as is** — the
-  table also holds `Label`, `FakePanel` and `BackgroundImageButton` kinds that
-  legitimately produce no bound widget on these paths, so failing loudly there
-  would be wrong; the invariant targets the one kind that is always a real
-  control. ([RQ-GUI-053], [RQ-TST-001])
+`BoundRadioGroup::resized()` lays its options out **horizontally
+when the panel is too short to stack them** — `height < optionCount ×
+semantic.controlRowHeight` — and vertically otherwise. The reference geometry
+already encodes the designer's intent (129×24 cannot hold two 17 px rows;
+82×42 can), so re-declaring it as a metadata field would duplicate a fact the
+control table already carries and let the two copies drift. ~~Buttons keep the
+`controlRowHeight` height they have today in both orientations, so radios stay
+on the row of their sibling check boxes ([RQ-GUI-040], TASK-JUC-108)~~
+*(the height clause is **corrected by DEC-JUC-094**, 2026-08-04: keeping
+`controlRowHeight` in the horizontal case is what pushed the radios 3 px above
+their sibling check boxes. The orientation rule itself — the subject of this
+decision — is unchanged.)*; the
+horizontal case splits the width evenly, which reproduces the reference's two
+near-equal halves without introducing a gap literal. No new token.
+([RQ-GUI-053], [ADR-JUC-014])
+
+### DEC-JUC-094: A side-by-side option fills its panel; only a stacked one is a design-system row
+
+*(Added 2026-08-04, owner-reported: the ENV X and RAMP X
+radios sit slightly above the check boxes on their row.)* In the **horizontal**
+branch the option button takes the **full height of the panel**; the
+`controlRowHeight` height stays in the **vertical** branch alone.
+
+*Why it was wrong.* Two sources of geometry coexist here by design: the design
+system owns shared metrics, and the control table owns extracted reference
+positions — which RQ-DSN §2 puts explicitly out of the token system
+("control-table coordinates mechanically extracted from the .NET reference, out
+of scope"). `resized()` used `semantic.controlRowHeight` three times, and only
+two of them ask a design-system question:
+
+| Use | Verdict |
+|---|---|
+| `height < optionCount × controlRowHeight` — the orientation test | Correct: it asks whether there is room for N standard rows |
+| Vertical branch: each option is one `controlRowHeight` | Correct: the panel spans several rows, each option must land on one |
+| Horizontal branch: the option is one `controlRowHeight` | **Wrong**: the panel *is* the row |
+
+In the horizontal case the panel is a single row whose height is *extracted*
+reference geometry (129×24, 126×22), and the reference drew it deliberately
+taller than the 17 px row, straddling it — ENV X: panel at y=313 h=24 against
+check boxes at y=316 h=17, so 3 px above and 4 px below. Imposing
+`controlRowHeight` pinned the button to the panel's top edge and **discarded the
+centring the reference had encoded in the panel's own bounds**. Measured on the
+drawn glyph (`drawToggleButton` centres a 14 px indicator in whatever bounds it
+is given): check boxes centre at y=324.5 (ENV) / 730.5 (RAMP), radios at 321.5 /
+727.5 — exactly 3 px high in both, which is what the owner saw.
+
+*Why full height rather than a centring calculation.* Full panel height restores
+the reference's own centring through the glyph-centring already in
+`drawToggleButton`: the radios then centre at 325 / 730 against 324.5 / 730.5 —
+0.5 px, and **no new arithmetic**. The obvious alternative, centring a
+`controlRowHeight`-tall button in the panel (`y = (height − rowHeight) / 2`),
+cannot be exact: both gaps are odd (24−17 = 7, 22−17 = 5), so integer division
+is off by 1 px on one panel whichever way it rounds — and it would keep mixing a
+token into extracted geometry, which is the actual defect. After this decision
+the horizontal branch consumes extracted geometry only.
+([RQ-GUI-053], [RQ-GUI-040], [RQ-DSN-052], [ADR-JUC-014])
+
+### DEC-JUC-087: The metadata gap is closed by an invariant, not by vigilance
+
+The two missing entries are added to `radioPanels()`, and a headless test
+asserts that **every** `RadioButtonPanel` spec in the control table resolves to
+a non-empty option set. Cause 2 was invisible precisely because nothing related
+the table to the metadata; the invariant is what makes the class of bug
+non-recurring, and it lives in `xpl_tests_app` (JUCE-free, [ADR-JUC-006]).
+The silent `default:` of both factories is deliberately **left as is** — the
+table also holds `Label`, `FakePanel` and `BackgroundImageButton` kinds that
+legitimately produce no bound widget on these paths, so failing loudly there
+would be wrong; the invariant targets the one kind that is always a real
+control. ([RQ-GUI-053], [RQ-TST-001])
 
 ## Consequences
 

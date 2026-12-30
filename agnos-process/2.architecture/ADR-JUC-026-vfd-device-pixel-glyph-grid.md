@@ -87,96 +87,100 @@ halo alike. There is no second quantity to keep in step.
 
 ## Decision
 
-- **DEC-JUC-069 — Each cell axis is floored to a whole number of device
-  pixels, independently.** In `renderBlock`,
-  `cellWidth = max(1, floor(CELL_WIDTH × scale))` and
-  `cellHeight = max(1, floor(CELL_HEIGHT × scale))`. Cell origins are then
-  integer multiples of integers, so every glyph is rasterised against the same
-  pixel grid and every occurrence of a character is pixel-identical to every
-  other — which is the whole requirement.
+### DEC-JUC-069: Each cell axis is floored to a whole number of device pixels, independently
 
-  *Why the two axes may be rounded independently, despite appearances.*
-  `paintGlyph` receives only the cell **width**: the segment paths are stored
-  in width-normalised units with `y` running `0..4/3`, so the glyph's drawn
-  shape is **always exactly 3:4, whatever the cell height is**. The height is
-  a *row pitch* — line leading — not a drawing dimension. Rounding it
-  separately therefore changes the gap between lines by under a pixel and
-  distorts nothing. An earlier draft of this ADR asserted the opposite and
-  constrained the width to multiples of 3 so the height would come out `4/3`
-  of it; that constraint was solving a problem the renderer does not have.
+In `renderBlock`,
+`cellWidth = max(1, floor(CELL_WIDTH × scale))` and
+`cellHeight = max(1, floor(CELL_HEIGHT × scale))`. Cell origins are then
+integer multiples of integers, so every glyph is rasterised against the same
+pixel grid and every occurrence of a character is pixel-identical to every
+other — which is the whole requirement.
 
-  *Why floor and not round.* This is the part that matters, and the earlier
-  draft got it wrong. The glass is 267×82 logical for a 22×5 grid of 12×16
-  cells — about **three logical pixels of horizontal slack in total**.
-  Rounding to nearest can round *up*: at the 1x canvas scale (1440/1260 ≈
-  1.143) the quarter-step rule of the first draft gave a 15 px cell and a
-  330 px block inside a 305 px glass — the outermost glyphs would have been
-  drawn under the bezel band. Flooring can only ever make the block smaller
-  than nominal, by less than one device pixel per cell, so it fits by
-  construction. The cost is a block up to ~5% narrower than nominal at the
-  smallest scale in use, absorbed as black margin inside the glass and
-  invisible against text whose "correct" size the user has no reference for.
+*Why the two axes may be rounded independently, despite appearances.*
+`paintGlyph` receives only the cell **width**: the segment paths are stored
+in width-normalised units with `y` running `0..4/3`, so the glyph's drawn
+shape is **always exactly 3:4, whatever the cell height is**. The height is
+a *row pitch* — line leading — not a drawing dimension. Rounding it
+separately therefore changes the gap between lines by under a pixel and
+distorts nothing. An earlier draft of this ADR asserted the opposite and
+constrained the width to multiples of 3 so the height would come out `4/3`
+of it; that constraint was solving a problem the renderer does not have.
 
-  *No new token and no change to the vendored segment table:* this is a
-  rasterisation-time snap, not a change to glyph design (RQ-DSN-097 untouched).
+*Why floor and not round.* This is the part that matters, and the earlier
+draft got it wrong. The glass is 267×82 logical for a 22×5 grid of 12×16
+cells — about **three logical pixels of horizontal slack in total**.
+Rounding to nearest can round *up*: at the 1x canvas scale (1440/1260 ≈
+1.143) the quarter-step rule of the first draft gave a 15 px cell and a
+330 px block inside a 305 px glass — the outermost glyphs would have been
+drawn under the bezel band. Flooring can only ever make the block smaller
+than nominal, by less than one device pixel per cell, so it fits by
+construction. The cost is a block up to ~5% narrower than nominal at the
+smallest scale in use, absorbed as black margin inside the glass and
+invisible against text whose "correct" size the user has no reference for.
 
-- **DEC-JUC-070 — The block is blitted 1:1, at a whole-pixel device origin.**
-  `DisplayPanel::paint` sizes the destination rectangle from the returned
-  image's own pixel dimensions rather than from `columns × GLYPH_WIDTH`
-  logical units, and converts back to logical by dividing by the render
-  scale, so the destination device rectangle matches the image exactly and no
-  resampling filter runs. The centring offset is computed in **device** space
-  and rounded there before being converted back, so the block's top-left lands
-  on a whole device pixel instead of wherever the logical arithmetic happened
-  to fall. This closes both secondary contributors named in Context.
-  *No signature change:* `renderBlock` keeps taking the true device scale and
-  does the snapping itself; the caller reads the result from
-  `Image::getWidth()/getHeight()`. Pushing the snap up into `DisplayPanel`
-  would split one decision across two components and re-introduce the
-  duplicated-geometry problem DEC-JUC-058 was written to avoid.
+*No new token and no change to the vendored segment table:* this is a
+rasterisation-time snap, not a change to glyph design (RQ-DSN-097 untouched).
 
-- **DEC-JUC-071 — Fitting inside the glass wins over matching the nominal
-  block size.** Flooring means the block is slightly smaller than
-  `columns × 12 × scale`: at scale 1.8015 the cell goes 21.62 → 21, so a 22×5
-  block measures 462×140 device px instead of ≈475.6×144.1 — about 7 device px
-  of extra black on each side, inside a glass 481 px wide. Centred, on black,
-  against glyphs that gain uniformity: a good trade. The alternatives both
-  lose: stretching the block back to fill the glass restores the fractional
-  destination rectangle and undoes DEC-JUC-070, while rounding up to get
-  closer to nominal overflows the glass (DEC-JUC-069).
-  *The existing test that asserted the old contract was amended, not deleted.*
-  `"A fractional render scale produces a correctly sized block"` required the
-  block to stay within half a pixel of nominal — precisely the absence of this
-  snap. It now asserts the new, one-sided contract: never larger than nominal,
-  and within one device pixel per cell of it. That is a genuine contract
-  change, and the amended test is stricter in the direction that now matters
-  (overflow), not looser.
+### DEC-JUC-070: The block is blitted 1:1, at a whole-pixel device origin
 
-- **DEC-JUC-072 — The whole-block placement residual is left in place, and
-  the owner has accepted it on sight.** `DisplayPanel` is
-  `setBufferedToImage(true)`, and its cached image is composited into the
-  canvas at the component's own device position — `_vfdDisplay.x ×
-  canvasScale` plus the canvas's centring offset, generally fractional. So a
-  uniform sub-pixel translation of the *entire* block remains after
-  everything above: **the same class of defect as the one DEC-JUC-070 fixes,
-  one level up.** That should be said plainly rather than filed as an
-  acceptable limitation, because it is not a different kind of problem — it
-  is an integer image drawn to a fractional device rectangle, which is
-  exactly what an image resampler blurs.
-  *Why it is nevertheless not fixed here.* The display's device origin is
-  `951 × scale + centring`. Making it integral means either constraining the
-  scale — i.e. forbidding window sizes, which defeats RQ-GUI-005 — or taking
-  the display out of the canvas transform and positioning it in window
-  coordinates, at which point it has to scale itself and stops being a plain
-  child of the canvas. Dropping `setBufferedToImage` does **not** help: the
-  image still lands at the same fractional position, and the whole vector
-  background would be repainted on every knob movement.
-  *Status:* the owner built the change and inspected the display at several
-  window sizes (2026-08-03) and judged the result acceptable. So the residual
-  is an **owner-accepted** deviation with a known cause and a known price,
-  not an unexamined one. If it later proves objectionable, the fix is the
-  canvas-level device-grid snap listed under Alternatives — its own decision,
-  affecting every component on the panel.
+`DisplayPanel::paint` sizes the destination rectangle from the returned
+image's own pixel dimensions rather than from `columns × GLYPH_WIDTH`
+logical units, and converts back to logical by dividing by the render
+scale, so the destination device rectangle matches the image exactly and no
+resampling filter runs. The centring offset is computed in **device** space
+and rounded there before being converted back, so the block's top-left lands
+on a whole device pixel instead of wherever the logical arithmetic happened
+to fall. This closes both secondary contributors named in Context.
+*No signature change:* `renderBlock` keeps taking the true device scale and
+does the snapping itself; the caller reads the result from
+`Image::getWidth()/getHeight()`. Pushing the snap up into `DisplayPanel`
+would split one decision across two components and re-introduce the
+duplicated-geometry problem DEC-JUC-058 was written to avoid.
+
+### DEC-JUC-071: Fitting inside the glass wins over matching the nominal block size
+
+Flooring means the block is slightly smaller than
+`columns × 12 × scale`: at scale 1.8015 the cell goes 21.62 → 21, so a 22×5
+block measures 462×140 device px instead of ≈475.6×144.1 — about 7 device px
+of extra black on each side, inside a glass 481 px wide. Centred, on black,
+against glyphs that gain uniformity: a good trade. The alternatives both
+lose: stretching the block back to fill the glass restores the fractional
+destination rectangle and undoes DEC-JUC-070, while rounding up to get
+closer to nominal overflows the glass (DEC-JUC-069).
+*The existing test that asserted the old contract was amended, not deleted.*
+`"A fractional render scale produces a correctly sized block"` required the
+block to stay within half a pixel of nominal — precisely the absence of this
+snap. It now asserts the new, one-sided contract: never larger than nominal,
+and within one device pixel per cell of it. That is a genuine contract
+change, and the amended test is stricter in the direction that now matters
+(overflow), not looser.
+
+### DEC-JUC-072: The whole-block placement residual is left in place, and the owner has accepted it on sight
+
+`DisplayPanel` is
+`setBufferedToImage(true)`, and its cached image is composited into the
+canvas at the component's own device position — `_vfdDisplay.x ×
+canvasScale` plus the canvas's centring offset, generally fractional. So a
+uniform sub-pixel translation of the *entire* block remains after
+everything above: **the same class of defect as the one DEC-JUC-070 fixes,
+one level up.** That should be said plainly rather than filed as an
+acceptable limitation, because it is not a different kind of problem — it
+is an integer image drawn to a fractional device rectangle, which is
+exactly what an image resampler blurs.
+*Why it is nevertheless not fixed here.* The display's device origin is
+`951 × scale + centring`. Making it integral means either constraining the
+scale — i.e. forbidding window sizes, which defeats RQ-GUI-005 — or taking
+the display out of the canvas transform and positioning it in window
+coordinates, at which point it has to scale itself and stops being a plain
+child of the canvas. Dropping `setBufferedToImage` does **not** help: the
+image still lands at the same fractional position, and the whole vector
+background would be repainted on every knob movement.
+*Status:* the owner built the change and inspected the display at several
+window sizes (2026-08-03) and judged the result acceptable. So the residual
+is an **owner-accepted** deviation with a known cause and a known price,
+not an unexamined one. If it later proves objectionable, the fix is the
+canvas-level device-grid snap listed under Alternatives — its own decision,
+affecting every component on the panel.
 
 ## Consequences
 

@@ -42,7 +42,9 @@ stops one short of `VIEW_FULL_SCREEN_ID`.
 
 ## Decision
 
-**DEC-QLT-001** — Menu identity moves to a new UI-framework-free header,
+### DEC-QLT-001: Menu identity in a UI-framework-free header
+
+Menu identity moves to a new UI-framework-free header,
 `app/core/include/xplorer/app/MenuIds.hpp`, in the existing `xpl_app_core`
 library: the `MenuItem` id enumeration, the `TopLevelMenu` order enumeration,
 the View id constants, and accessors returning those sets for verification.
@@ -50,24 +52,32 @@ the View id constants, and accessors returning those sets for verification.
 and tested in the headless `xpl_tests_app` target, which builds with
 `XPL_BUILD_APP=OFF`.
 
-**DEC-QLT-002** — The enumerators carry the reference's own id *values*
+### DEC-QLT-002: Reference id values unchanged
+
+The enumerators carry the reference's own id *values*
 unchanged. This is a declaration change, not a renumbering: every id keeps the
 integer it has today, so the reference parity recorded in ADR-JUC-032 is
 untouched and the change is provably behaviour-preserving.
 
-**DEC-QLT-003** — The keyboard-shortcut table **stays** in `MainComponent.cpp`,
+### DEC-QLT-003: Shortcut table stays in `MainComponent.cpp`
+
+The keyboard-shortcut table **stays** in `MainComponent.cpp`,
 keyed by `MenuItem` rather than by raw ints. Its modifier and key-code fields
 are `juce::` types and cannot cross into the UI-framework-free layer. Splitting
 identity (portable, testable) from key binding (JUCE-bound) is what keeps
 DEC-QLT-001 possible at all; the binding table gains type safety without
 migrating.
 
-**DEC-QLT-004** — `TopLevelMenu`'s enumerator values *are* the `MenuBarModel`
+### DEC-QLT-004: Menu order stated once, by the enumerator values
+
+`TopLevelMenu`'s enumerator values *are* the `MenuBarModel`
 indices, and `getMenuBarNames()` is built by iterating the same declaration
 `getMenuForIndex()` switches on. Order is then stated once, and a name list of
 the wrong length is a test failure rather than a silent rewiring.
 
-**DEC-QLT-005** — Menu item **labels** stay at their construction sites. The
+### DEC-QLT-005: Menu labels stay at their construction sites
+
+Menu item **labels** stay at their construction sites. The
 menus carry separators, submenus and icons that a flat id→label table cannot
 express without restructuring `getMenuForIndex()` — which would be a functional
 rewrite, outside this change's remit. Labels are single-occurrence literals

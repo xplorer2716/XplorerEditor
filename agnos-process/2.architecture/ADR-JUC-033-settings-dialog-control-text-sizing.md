@@ -63,38 +63,37 @@ of scope by the requirement's own wording, confirmed by reading `Dialogs.cpp`.
 
 ## Decision
 
-- **DEC-JUC-105 — A context branch inside the one `LookAndFeel`, not a second
-  `LookAndFeel`; `textTitle` (15px) for every settings-dialog `Label`, combo
-  box and checkbox/radio caption.**
-  - `getComboBoxFont(ComboBox& box)` and `drawToggleButton`'s caption sizing
-    both call `box`/`button.findParentComponentOfClass<juce::DialogWindow>()`.
-    Non-null (every settings/About/Dependencies surface, all opened via
-    `juce::DialogWindow::LaunchOptions`) selects `textTitle`; null (the main
-    window, a plain top-level component, never a `DialogWindow`) keeps the
-    exact pre-existing behaviour. This is **still exactly one fixed size per
-    surface, chosen by context, never by the control's own content** — so
-    RQ-GUI-047/DEC-JUC-046's rule against per-box content-based sizing is
-    extended, not violated: two surfaces, two constants, zero measurement.
-  - `MidiSettingsPage`/`UiSettingsPage`/`RandomizerSettingsPage`: every
-    row-caption `Label` (device/channel/synth-type/delay labels, the
-    automation-table caption, the knob-LED/movement/style labels, the eight
-    block-colour labels, the randomizer's frequency/detune/envelope/VCO2/
-    matrix labels) now calls `.setFont(dialogControlFont())`, a single helper
-    aliasing `textTitle` — closing the "implicit default" gap at the same
-    time as the size mismatch, per the design-system rule that no visual
-    value may be un-owned.
-  - `textTitle` was picked over introducing a new semantic name because it
-    already exists, already equals 15px (JUCE's own prior `Label` default —
-    so the labels are visually unchanged), and had zero dialog consumers to
-    collide with.
-  - `textSubtitle`, `textDisplay` and `textCaption` are **not renamed and not
-    reassigned** — every one of their pre-existing consumers (listed in
-    Context) is untouched.
-  - Hint lines (`_unityHint`, `_blockHint`) keep `textCaption` — a
-    deliberately smaller, secondary style, not "the other labels."
-  - `TextButton`s (`Reset to defaults`, `Choose...`, `Randomize all`, OK/
-    Cancel, `Export as HTML`, …) are untouched — the requirement's Statement
-    names combo boxes, check boxes and radio buttons only.
+### DEC-JUC-105: A context branch inside the one `LookAndFeel`, not a second `LookAndFeel`; `textTitle` (15px) for every settings-dialog `Label`, combo box and checkbox/radio caption
+
+- `getComboBoxFont(ComboBox& box)` and `drawToggleButton`'s caption sizing
+  both call `box`/`button.findParentComponentOfClass<juce::DialogWindow>()`.
+  Non-null (every settings/About/Dependencies surface, all opened via
+  `juce::DialogWindow::LaunchOptions`) selects `textTitle`; null (the main
+  window, a plain top-level component, never a `DialogWindow`) keeps the
+  exact pre-existing behaviour. This is **still exactly one fixed size per
+  surface, chosen by context, never by the control's own content** — so
+  RQ-GUI-047/DEC-JUC-046's rule against per-box content-based sizing is
+  extended, not violated: two surfaces, two constants, zero measurement.
+- `MidiSettingsPage`/`UiSettingsPage`/`RandomizerSettingsPage`: every
+  row-caption `Label` (device/channel/synth-type/delay labels, the
+  automation-table caption, the knob-LED/movement/style labels, the eight
+  block-colour labels, the randomizer's frequency/detune/envelope/VCO2/
+  matrix labels) now calls `.setFont(dialogControlFont())`, a single helper
+  aliasing `textTitle` — closing the "implicit default" gap at the same
+  time as the size mismatch, per the design-system rule that no visual
+  value may be un-owned.
+- `textTitle` was picked over introducing a new semantic name because it
+  already exists, already equals 15px (JUCE's own prior `Label` default —
+  so the labels are visually unchanged), and had zero dialog consumers to
+  collide with.
+- `textSubtitle`, `textDisplay` and `textCaption` are **not renamed and not
+  reassigned** — every one of their pre-existing consumers (listed in
+  Context) is untouched.
+- Hint lines (`_unityHint`, `_blockHint`) keep `textCaption` — a
+  deliberately smaller, secondary style, not "the other labels."
+- `TextButton`s (`Reset to defaults`, `Choose...`, `Randomize all`, OK/
+  Cancel, `Export as HTML`, …) are untouched — the requirement's Statement
+  names combo boxes, check boxes and radio buttons only.
 
 ## Consequences
 - Every settings-dialog combo box, check box and radio button now reads at

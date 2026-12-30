@@ -45,41 +45,41 @@ not a redesign.
 
 ## Decision
 
-- **DEC-BLD-029 — A dedicated composite action wrapping the reference's exact
-  mechanism, invoked only for the macOS/Debug/canary combination, generated
-  rather than hand-copied into one workflow file.**
-  `.github/actions/screenshot-macos-app/` takes `build-app`'s own
-  `artefact-dir` output (`<...>/Xplorer.app/Contents/MacOS`), derives the
-  `.app` bundle path two levels up, and runs the reference's own sequence:
-  `open` the bundle, sleep 5s, `screencapture -x`, `pkill -x Xplorer` to quit
-  (always, even on failure). `juce/tools/generate_workflows.py` appends the
-  call to this action — and the `upload-artifact` step for its output — to
-  the generated workflow body only `if os_name == "macos" and config ==
-  "debug" and stage == "canary"`, the same conditional-augmentation style the
-  generator already uses for permissions (`if stage != "canary"`). Extracted
-  into a composite action rather than inlined, unlike the reference's single
-  plain job: this repository's workflows are themselves generated
-  (RQ-BLD-023), so a step that will only ever apply to one cell of the matrix
-  still has to exist exactly once in the generator, not copy-pasted into a
-  hand-maintained `.yml`. (RQ-BLD-032)
+### DEC-BLD-029: A dedicated composite action wrapping the reference's exact mechanism, invoked only for the macOS/Debug/canary combination, generated rather than hand-copied into one workflow file
 
-- **DEC-BLD-030 — A crash before capture fails the job; the screenshot ships
-  as its own artifact, separate from the app.** Between `open` and
-  `screencapture`, the action runs `pgrep -x Xplorer` and fails the step if
-  it finds no matching process, so "the app crashed on startup" is a **red**
-  job, not a green one with a blank or desktop screenshot silently attached —
-  the exact gap the reference's own workflow comment names and leaves open
-  ("this doesn't by itself prove the window is visible on screen — a
-  blank/black capture is still a plausible-sized PNG"). `pgrep`, not a
-  tracked PID, is what makes this possible at all: `open` detaches the launch
-  through `launchd`, so no shell in this job ever holds the app's real PID to
-  check. The screenshot is uploaded under its own artifact name
-  (`Xplorer-<version>-macos-arm64-debug-screenshot`, this project's own
-  commit-derived version per RQ-BLD-015/ADR-BLD-003, not the reference's
-  `github.sha`), after the existing app artifact upload — so a crash still
-  leaves the binary itself downloadable for the owner to debug locally,
-  exactly the debuggability the existing canary upload step already
-  provides. (RQ-BLD-032)
+`.github/actions/screenshot-macos-app/` takes `build-app`'s own
+`artefact-dir` output (`<...>/Xplorer.app/Contents/MacOS`), derives the
+`.app` bundle path two levels up, and runs the reference's own sequence:
+`open` the bundle, sleep 5s, `screencapture -x`, `pkill -x Xplorer` to quit
+(always, even on failure). `juce/tools/generate_workflows.py` appends the
+call to this action — and the `upload-artifact` step for its output — to
+the generated workflow body only `if os_name == "macos" and config ==
+"debug" and stage == "canary"`, the same conditional-augmentation style the
+generator already uses for permissions (`if stage != "canary"`). Extracted
+into a composite action rather than inlined, unlike the reference's single
+plain job: this repository's workflows are themselves generated
+(RQ-BLD-023), so a step that will only ever apply to one cell of the matrix
+still has to exist exactly once in the generator, not copy-pasted into a
+hand-maintained `.yml`. (RQ-BLD-032)
+
+### DEC-BLD-030: A crash before capture fails the job; the screenshot ships as its own artifact, separate from the app
+
+Between `open` and
+`screencapture`, the action runs `pgrep -x Xplorer` and fails the step if
+it finds no matching process, so "the app crashed on startup" is a **red**
+job, not a green one with a blank or desktop screenshot silently attached —
+the exact gap the reference's own workflow comment names and leaves open
+("this doesn't by itself prove the window is visible on screen — a
+blank/black capture is still a plausible-sized PNG"). `pgrep`, not a
+tracked PID, is what makes this possible at all: `open` detaches the launch
+through `launchd`, so no shell in this job ever holds the app's real PID to
+check. The screenshot is uploaded under its own artifact name
+(`Xplorer-<version>-macos-arm64-debug-screenshot`, this project's own
+commit-derived version per RQ-BLD-015/ADR-BLD-003, not the reference's
+`github.sha`), after the existing app artifact upload — so a crash still
+leaves the binary itself downloadable for the owner to debug locally,
+exactly the debuggability the existing canary upload step already
+provides. (RQ-BLD-032)
 
 - **Easier:** a macOS build that compiles but never opens a window now fails
   CI at the earliest, most frequent signal (every feature-branch push)

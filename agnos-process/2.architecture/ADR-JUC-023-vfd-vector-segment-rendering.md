@@ -52,93 +52,100 @@ optimum and a vector port buys no visible improvement.
 
 ## Decision
 
-- **DEC-JUC-051 — Glyph topology comes from a vendored 16-segment ASCII table,
-  not from hand-authored artwork.** The port adopts the character map of
-  `dmadison/LED-Segment-ASCII` (MIT, © 2017 David Madison), covering ASCII
-  32–126 as one 16-bit mask per character, bit 0 = segment A through bit 15 =
-  segment U. MIT is compatible with this project's AGPLv3 *(was GPLv3 — RQ-BLD-006, ADR-ABT-002)*; the upstream notice
-  SHALL be preserved in the generated header and the dependency declared as a
-  third party. The bit→geometry mapping SHALL be verified by test, not assumed:
-  decoding `0`, `1`, `8`, `A`, `E`, `H`, `M`, `W`, `X`, `+`, `-` and `T` pins it
-  unambiguously (outer ring `A`–`H` clockwise from top-left, then `K`,`M`,`N`,
-  `P`,`R`,`S`,`T`,`U` inside).
-  *Why not author 95 glyphs by hand:* it is the same data, it would have to be
-  verified anyway, and hand artwork cannot be regression-tested against a
-  published reference.
+### DEC-JUC-051: Glyph topology comes from a vendored 16-segment ASCII table, not from hand-authored artwork
 
-- **DEC-JUC-052 — An off-model primitive layer, driven by a small override
-  table.** A pure 16-segment renderer is not sufficient for this display: `:`
-  is two dots and `_` is a sub-baseline bar in the reference, and `:` appears
-  in *every* parameter-edit line (`NAME:VALUE`) and in every `MIDI CC:` line.
-  A short per-character override table SHALL map such characters to explicit
-  primitives instead of a segment mask. The table SHALL be data, listed in one
-  place, so the divergence from the vendored table is auditable rather than
-  scattered through the renderer.
-  The table has **three** entries, two of which also resolve the only two
-  collisions in the vendored data (RQ-GUI-049 requires all 95 glyphs to render
-  distinctly):
-  | Character | Primitive | Reason |
-  |---|---|---|
-  | `:` | two separated dots | reference fidelity; also splits `0x2200` from `\|`, which keeps the centre verticals and is correctly a bar |
-  | `_` | bar below the glyph body | reference fidelity (the vendored mask uses the bottom horizontals instead) |
-  | `x` | half-height crossing | splits `0x5500` from `X` |
-  The lowercase `x` case is *not* a data defect to report upstream: a 16-segment
-  cell draws lowercase in its lower half, and a crossing needs one `\` and one
-  `/` stroke whose only available diagonal pairs (`K`,`N`) start at the **top**
-  corners. No lower-half crossing exists, so upstream's `x = X` is the correct
-  answer for a pure 16-segment device and the distinction has to come from
-  outside the model. Editing the vendored table instead would break its
-  diffability against upstream for no gain.
+The port adopts the character map of
+`dmadison/LED-Segment-ASCII` (MIT, © 2017 David Madison), covering ASCII
+32–126 as one 16-bit mask per character, bit 0 = segment A through bit 15 =
+segment U. MIT is compatible with this project's AGPLv3 *(was GPLv3 — RQ-BLD-006, ADR-ABT-002)*; the upstream notice
+SHALL be preserved in the generated header and the dependency declared as a
+third party. The bit→geometry mapping SHALL be verified by test, not assumed:
+decoding `0`, `1`, `8`, `A`, `E`, `H`, `M`, `W`, `X`, `+`, `-` and `T` pins it
+unambiguously (outer ring `A`–`H` clockwise from top-left, then `K`,`M`,`N`,
+`P`,`R`,`S`,`T`,`U` inside).
+*Why not author 95 glyphs by hand:* it is the same data, it would have to be
+verified anyway, and hand artwork cannot be regression-tested against a
+published reference.
 
-- **DEC-JUC-053 — Paths built once in cell-normalised units; rendering happens
-  at the physical pixel scale.** The 16 segment outlines and the off-model
-  primitives SHALL be built once as `juce::Path` in a unit cell and reused, with
-  the cell→device transform applied at paint time. `paint()` SHALL read
-  `Graphics::getInternalContext().getPhysicalPixelScaleFactor()`, which JUCE
-  computes as `sqrt(|det|)` of the accumulated transform and therefore already
-  folds in both the `ScaledCanvasComponent` scale and the OS DPI scale.
-  *Consequence to respect:* the glow radii are cell fractions (RQ-DSN-097) and
-  SHALL be multiplied by that factor. A halo whose radius is fixed in device
-  pixels would shrink visually as the window grows — this is the one place where
-  "resolution independent" needs explicit code rather than falling out for free.
+### DEC-JUC-052: An off-model primitive layer, driven by a small override table
 
-- **DEC-JUC-054 — The photometry is a scalar radiance field, tone-mapped once.**
-  Measurement of the reference asset shows the red channel stays at 0 through
-  the entire halo and only rises at the saturated core (up to `#5CFFDB`), which
-  is the signature of accumulating intensity past 1.0 and washing out toward
-  white — not of a second colour. The renderer SHALL therefore accumulate a
-  scalar field (lit core, plus glow, over an always-drawn unlit bed) and convert
-  to colour once at the end, preserving the phosphor hue below 1.0 and lifting
-  toward white above it.
-  The glow is a **single** Gaussian. This decision was initially written the
-  other way — two components, on the grounds that the falloff measured on an
-  isolated glyph (≈0.25 of core at 1 px but still ≈0.16 at 2 px) is too
-  wide-tailed for one Gaussian, which predicts ≈0.005 there. Fitting over the
-  whole drawn set refuted it: the two radii converge (2.10 px and 2.59 px on a
-  12×16 cell), which is what an over-parameterised model looks like, and the
-  second component buys 0.53 RMSE — 2 % — for twice the blur cost at paint
-  time, with no difference visible in a side-by-side render. One isolated glyph
-  was not a sound basis for a runtime cost paid on every repaint.
-  The **unlit bed level is measured, not fitted**: left as a free parameter it
-  trades against the glow and parks itself at its bound, visibly
-  over-brightening the unlit segments. It is read from the baseline's own blank
-  cell instead.
+A pure 16-segment renderer is not sufficient for this display: `:`
+is two dots and `_` is a sub-baseline bar in the reference, and `:` appears
+in *every* parameter-edit line (`NAME:VALUE`) and in every `MIDI CC:` line.
+A short per-character override table SHALL map such characters to explicit
+primitives instead of a segment mask. The table SHALL be data, listed in one
+place, so the divergence from the vendored table is auditable rather than
+scattered through the renderer.
+The table has **three** entries, two of which also resolve the only two
+collisions in the vendored data (RQ-GUI-049 requires all 95 glyphs to render
+distinctly):
+| Character | Primitive | Reason |
+|---|---|---|
+| `:` | two separated dots | reference fidelity; also splits `0x2200` from `\|`, which keeps the centre verticals and is correctly a bar |
+| `_` | bar below the glyph body | reference fidelity (the vendored mask uses the bottom horizontals instead) |
+| `x` | half-height crossing | splits `0x5500` from `X` |
+The lowercase `x` case is *not* a data defect to report upstream: a 16-segment
+cell draws lowercase in its lower half, and a crossing needs one `\` and one
+`/` stroke whose only available diagonal pairs (`K`,`N`) start at the **top**
+corners. No lower-half crossing exists, so upstream's `x = X` is the correct
+answer for a pure 16-segment device and the distinction has to come from
+outside the model. Editing the vendored table instead would break its
+diffability against upstream for no gain.
 
-- **DEC-JUC-055 — Grid, centering and caching are carried over from
-  ADR-JUC-007 unchanged.** `cols = floor(w/12)`, `lines = floor(h/16)` computed
-  from the panel's **logical** bounds, glyph block centered, black background;
-  `setLines` keeps its identical-text early-out and `setBufferedToImage(true)`
-  is kept. The latter is not a resolution trap, contrary to what one might
-  expect: `StandardCachedComponentImage::paint` allocates its cache at
-  `bounds * getPhysicalPixelScaleFactor()` and paints into it with that scale
-  applied, so the cache follows the device resolution. Only the *artwork* inside
-  each cell changes.
+### DEC-JUC-053: Paths built once in cell-normalised units; rendering happens at the physical pixel scale
 
-- **DEC-JUC-056 — Every visual value is a design token (RQ-DSN-097).** Segment
-  geometry, shear, stroke, gaps, glow radii and amplitudes, unlit level and
-  phosphor hue live in `design-tokens.yaml` and reach the code through the
-  generated `DesignTokens.hpp`. Values obtained by fitting against the inherited
-  sheet carry a `note` recording that provenance.
+The 16 segment outlines and the off-model
+primitives SHALL be built once as `juce::Path` in a unit cell and reused, with
+the cell→device transform applied at paint time. `paint()` SHALL read
+`Graphics::getInternalContext().getPhysicalPixelScaleFactor()`, which JUCE
+computes as `sqrt(|det|)` of the accumulated transform and therefore already
+folds in both the `ScaledCanvasComponent` scale and the OS DPI scale.
+*Consequence to respect:* the glow radii are cell fractions (RQ-DSN-097) and
+SHALL be multiplied by that factor. A halo whose radius is fixed in device
+pixels would shrink visually as the window grows — this is the one place where
+"resolution independent" needs explicit code rather than falling out for free.
+
+### DEC-JUC-054: The photometry is a scalar radiance field, tone-mapped once
+
+Measurement of the reference asset shows the red channel stays at 0 through
+the entire halo and only rises at the saturated core (up to `#5CFFDB`), which
+is the signature of accumulating intensity past 1.0 and washing out toward
+white — not of a second colour. The renderer SHALL therefore accumulate a
+scalar field (lit core, plus glow, over an always-drawn unlit bed) and convert
+to colour once at the end, preserving the phosphor hue below 1.0 and lifting
+toward white above it.
+The glow is a **single** Gaussian. This decision was initially written the
+other way — two components, on the grounds that the falloff measured on an
+isolated glyph (≈0.25 of core at 1 px but still ≈0.16 at 2 px) is too
+wide-tailed for one Gaussian, which predicts ≈0.005 there. Fitting over the
+whole drawn set refuted it: the two radii converge (2.10 px and 2.59 px on a
+12×16 cell), which is what an over-parameterised model looks like, and the
+second component buys 0.53 RMSE — 2 % — for twice the blur cost at paint
+time, with no difference visible in a side-by-side render. One isolated glyph
+was not a sound basis for a runtime cost paid on every repaint.
+The **unlit bed level is measured, not fitted**: left as a free parameter it
+trades against the glow and parks itself at its bound, visibly
+over-brightening the unlit segments. It is read from the baseline's own blank
+cell instead.
+
+### DEC-JUC-055: Grid, centering and caching are carried over from ADR-JUC-007 unchanged
+
+`cols = floor(w/12)`, `lines = floor(h/16)` computed
+from the panel's **logical** bounds, glyph block centered, black background;
+`setLines` keeps its identical-text early-out and `setBufferedToImage(true)`
+is kept. The latter is not a resolution trap, contrary to what one might
+expect: `StandardCachedComponentImage::paint` allocates its cache at
+`bounds * getPhysicalPixelScaleFactor()` and paints into it with that scale
+applied, so the cache follows the device resolution. Only the *artwork* inside
+each cell changes.
+
+### DEC-JUC-056: Every visual value is a design token (RQ-DSN-097)
+
+Segment
+geometry, shear, stroke, gaps, glow radii and amplitudes, unlit level and
+phosphor hue live in `design-tokens.yaml` and reach the code through the
+generated `DesignTokens.hpp`. Values obtained by fitting against the inherited
+sheet carry a `note` recording that provenance.
 
 ## Consequences
 

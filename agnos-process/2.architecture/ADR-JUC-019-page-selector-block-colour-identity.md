@@ -1,7 +1,7 @@
 # ADR-JUC-019: Block Colour Identity on the Page-Family Selector Buttons
 
 ## Status
-Accepted — implemented and merged to `main` (TASK-GUI-004, PR #23).
+Accepted — implemented and merged to `main` (TASK-GUI-072, PR #23).
 **DEC-JUC-030 partially superseded by ADR-JUC-020 (DEC-JUC-037):** the
 block colour is no longer injected into the button at construction — once the
 palette became user-themeable (RQ-DSN-095) a cached copy would go stale, so the
@@ -53,52 +53,57 @@ Constraints found by reading the code:
 
 ## Decision
 
-- **DEC-JUC-029 — The button paints itself; no global `drawButtonBackground`
-  override.** `PageSelectorButton` overrides `juce::Button::paintButton` to draw
-  its own background/border, then delegates the caption to
-  `getLookAndFeel().drawButtonText(...)` so text rendering stays shared. A
-  `LookAndFeel` override would restyle **every** `TextButton` in the
-  application — a far wider blast radius than the requirement asks for, and it
-  would need a way to tell block-owned buttons from ordinary ones. Self-painting
-  keeps the change strictly inside the class the requirement is about.
-  (RQ-GUI-045, scope guard RQ-DSN-093)
+### DEC-JUC-029: The button paints itself; no global `drawButtonBackground` override
 
-- **DEC-JUC-030 — Family → block hue resolved once in `PageFamilyBlock`,
-  injected into the button.** The constructor maps
-  `descriptor.controlTagPrefix` to the matching `tokens::semantic::block*` and
-  passes the resulting `juce::Colour` to each `PageSelectorButton`, which stores
-  it. *Note on consistency with ADR-JUC-018 DEC-JUC-025*, which rejected an
-  id→colour map: that rule exists so `BackgroundRenderer` stays a line-by-line
-  transcription of the owner-validated SVG mockup. These buttons are live
-  components with no mockup counterpart, so the rationale does not transfer; a
-  single four-entry mapping at the one place that already owns the family
-  identity is the simplest correct option here. (RQ-GUI-045)
+`PageSelectorButton` overrides `juce::Button::paintButton` to draw
+its own background/border, then delegates the caption to
+`getLookAndFeel().drawButtonText(...)` so text rendering stays shared. A
+`LookAndFeel` override would restyle **every** `TextButton` in the
+application — a far wider blast radius than the requirement asks for, and it
+would need a way to tell block-owned buttons from ordinary ones. Self-painting
+keeps the change strictly inside the class the requirement is about.
+(RQ-GUI-045, scope guard RQ-DSN-093)
 
-- **DEC-JUC-031 — Active fill reuses `blockFillAlpha`, border uses the pure
-  hue.** The active-instance background is `blockColour.withAlpha(
-  tokens::component::blockFillAlpha)` — byte-for-byte the same expression the
-  painter uses for the block's own fill (DEC-JUC-026), so the button visually
-  reads as a piece of its block; the border is the unmodified block hue at
-  `strokeBorder` width. **No new token.** (RQ-GUI-045, RQ-DSN-094)
+### DEC-JUC-030: Family → block hue resolved once in `PageFamilyBlock`, injected into the button
 
-- **DEC-JUC-032 — Taking over the paint means re-implementing hover and focus,
-  not dropping them.** Because `paintButton` bypasses `LookAndFeel_V4`, the
-  stock hover/focus/pressed feedback disappears unless reproduced. The override
-  SHALL therefore apply the shared `hoverBrighten` factor when
-  `shouldDrawButtonAsHighlighted` (RQ-GUI-041, RQ-DSN-023) ~~and draw the accent
-  focus ring when `hasKeyboardFocus(true)` (RQ-GUI-042)~~ — the same rules the
-  check boxes, radios and combo boxes already follow (ADR-JUC-017). This is a
-  no-regression obligation, not new scope. (RQ-GUI-041, ~~RQ-GUI-042~~)
-  *Focus half struck 2026-08-04 (ADR-JUC-029, DEC-JUC-088): there is no focus
-  ring on any control to mirror. The obligation itself is unchanged — this button
-  paints itself, so it must reproduce the shared feedback that does exist.*
+The constructor maps
+`descriptor.controlTagPrefix` to the matching `tokens::semantic::block*` and
+passes the resulting `juce::Colour` to each `PageSelectorButton`, which stores
+it. *Note on consistency with ADR-JUC-018 DEC-JUC-025*, which rejected an
+id→colour map: that rule exists so `BackgroundRenderer` stays a line-by-line
+transcription of the owner-validated SVG mockup. These buttons are live
+components with no mockup counterpart, so the rationale does not transfer; a
+single four-entry mapping at the one place that already owns the family
+identity is the simplest correct option here. (RQ-GUI-045)
 
-- **DEC-JUC-033 — Verification by pixel sampling against the block's own fill.**
-  The active selector's background is sampled under Xvfb and compared with the
-  fill sampled inside the corresponding painted block: the two must agree,
-  proving the button really carries the block's colour rather than a look-alike.
-  Inactive buttons are sampled to confirm a neutral background with a
-  block-coloured border. (RQ-GUI-045, method per ADR-JUC-018 DEC-JUC-028)
+### DEC-JUC-031: Active fill reuses `blockFillAlpha`, border uses the pure hue
+
+The active-instance background is `blockColour.withAlpha(
+tokens::component::blockFillAlpha)` — byte-for-byte the same expression the
+painter uses for the block's own fill (DEC-JUC-026), so the button visually
+reads as a piece of its block; the border is the unmodified block hue at
+`strokeBorder` width. **No new token.** (RQ-GUI-045, RQ-DSN-094)
+
+### DEC-JUC-032: Taking over the paint means re-implementing hover and focus, not dropping them
+
+Because `paintButton` bypasses `LookAndFeel_V4`, the
+stock hover/focus/pressed feedback disappears unless reproduced. The override
+SHALL therefore apply the shared `hoverBrighten` factor when
+`shouldDrawButtonAsHighlighted` (RQ-GUI-041, RQ-DSN-023) ~~and draw the accent
+focus ring when `hasKeyboardFocus(true)` (RQ-GUI-042)~~ — the same rules the
+check boxes, radios and combo boxes already follow (ADR-JUC-017). This is a
+no-regression obligation, not new scope. (RQ-GUI-041, ~~RQ-GUI-042~~)
+*Focus half struck 2026-08-04 (ADR-JUC-029, DEC-JUC-088): there is no focus
+ring on any control to mirror. The obligation itself is unchanged — this button
+paints itself, so it must reproduce the shared feedback that does exist.*
+
+### DEC-JUC-033: Verification by pixel sampling against the block's own fill
+
+The active selector's background is sampled under Xvfb and compared with the
+fill sampled inside the corresponding painted block: the two must agree,
+proving the button really carries the block's colour rather than a look-alike.
+Inactive buttons are sampled to confirm a neutral background with a
+block-coloured border. (RQ-GUI-045, method per ADR-JUC-018 DEC-JUC-028)
 
 ## Consequences
 

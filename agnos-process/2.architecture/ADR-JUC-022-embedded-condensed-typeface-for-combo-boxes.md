@@ -53,56 +53,62 @@ What measurement then established, in this order:
 
 ## Decision
 
-- **DEC-JUC-046 — The combo-box text size is a design token, not a computed
-  value.** `design-tokens.yaml` gains a combo-box text size (12), and
-  `getComboBoxFont` returns it for every combo box. The whole aggregation
-  machinery of ADR-JUC-021 (DEC-JUC-041/042/045: injected measurer, minimum
-  across the inventory, memoised result) is removed: with a fixed token there is
-  nothing to compute, nothing to cache and nothing to invalidate. The
-  `juce::ComboBox&` parameter stays unused *and documented as such* — the size
-  is a property of the design system, not of the asking box. (RQ-GUI-047,
-  RQ-DSN-011)
+### DEC-JUC-046: The combo-box text size is a design token, not a computed value
 
-- **DEC-JUC-047 — Reclaim the stock overhead, in both methods that define it.**
-  The arrow zone and label border become design tokens (20 and 2, replacing
-  JUCE's 30 and 5). `drawComboBox` (already overridden for the interaction
-  states, ADR-JUC-017 DEC-JUC-021) reads them for its arrow geometry, and a new
-  `positionComboBoxText` override reads the same tokens for the label bounds and
-  border, so the two cannot drift apart. This is what makes the fixed size fit
-  the reference geometry; it is a correction of a default sized for much taller
-  controls, not a workaround. (RQ-GUI-047, ADR-JUC-014)
+`design-tokens.yaml` gains a combo-box text size (12), and
+`getComboBoxFont` returns it for every combo box. The whole aggregation
+machinery of ADR-JUC-021 (DEC-JUC-041/042/045: injected measurer, minimum
+across the inventory, memoised result) is removed: with a fixed token there is
+nothing to compute, nothing to cache and nothing to invalidate. The
+`juce::ComboBox&` parameter stays unused *and documented as such* — the size
+is a property of the design system, not of the asking box. (RQ-GUI-047,
+RQ-DSN-011)
 
-- **DEC-JUC-048 — Embed Roboto Condensed and use it for combo boxes only.** The
-  font ships as a binary asset next to the existing image assets
-  (`juce_add_binary_data`), with its Apache 2.0 licence text beside it, and is
-  loaded once into a `juce::Typeface::Ptr`. Embedding is what turns "fits on the
-  developer's machine" into "fits everywhere": the advance widths become a
-  property of the build, not of the host. Scope is combo boxes only (owner
-  decision) — every other control keeps the host font, because no other control
-  makes a dimensional promise, and restyling the whole application would be a
-  far larger visual change than the problem requires. (RQ-DSN-096)
+### DEC-JUC-047: Reclaim the stock overhead, in both methods that define it
 
-- **DEC-JUC-049 — The typeface is attached explicitly to each `juce::Font`;
-  registering it as the LookAndFeel default is forbidden.** `getComboBoxFont`
-  builds `juce::Font{juce::FontOptions{typeface}.withHeight(size)}`. The
-  forbidden path is not a style preference: it was observed to corrupt glyph
-  mapping on the pinned JUCE version with two independent, valid font files.
-  The prohibition is recorded in code at the call site so it is not
-  "simplified" back later. (RQ-DSN-096)
+The arrow zone and label border become design tokens (20 and 2, replacing
+JUCE's 30 and 5). `drawComboBox` (already overridden for the interaction
+states, ADR-JUC-017 DEC-JUC-021) reads them for its arrow geometry, and a new
+`positionComboBoxText` override reads the same tokens for the label bounds and
+border, so the two cannot drift apart. This is what makes the fixed size fit
+the reference geometry; it is a correction of a default sized for much taller
+controls, not a workaround. (RQ-GUI-047, ADR-JUC-014)
 
-- **DEC-JUC-050 — Per-group width uniformity and label fit are *verified*, not
-  computed.** No width is derived at run time and none is stored as a token: the
-  reference widths already satisfy the rule, so `GeneratedControlTable.inc`
-  stays the single source of geometry, untouched. What the code owns is the
-  check: `xpl_app_core` keeps `collectComboBoxSizingInputs()` and replaces
-  `computeSharedComboBoxFontSize` with `comboBoxesOverflowingAt(inputs, size,
-  arrowZone, labelBorder, measureWidth)` — still JUCE-free, still fed by an
-  injected measurer, still covered by the always-run headless CI job. Two
-  guards consume it: a Catch2 test asserting that combo boxes sharing a value
-  list share a width (the group invariant of RQ-GUI-047, which would otherwise
-  live only in prose), and a **debug-only** start-up assertion naming any
-  control whose widest label does not fit (RQ-GUI-048). Release builds skip the
-  latter — the condition is settled at build time. (RQ-GUI-047, RQ-GUI-048)
+### DEC-JUC-048: Embed Roboto Condensed and use it for combo boxes only
+
+The
+font ships as a binary asset next to the existing image assets
+(`juce_add_binary_data`), with its Apache 2.0 licence text beside it, and is
+loaded once into a `juce::Typeface::Ptr`. Embedding is what turns "fits on the
+developer's machine" into "fits everywhere": the advance widths become a
+property of the build, not of the host. Scope is combo boxes only (owner
+decision) — every other control keeps the host font, because no other control
+makes a dimensional promise, and restyling the whole application would be a
+far larger visual change than the problem requires. (RQ-DSN-096)
+
+### DEC-JUC-049: The typeface is attached explicitly to each `juce::Font`; registering it as the LookAndFeel default is forbidden
+
+`getComboBoxFont`
+builds `juce::Font{juce::FontOptions{typeface}.withHeight(size)}`. The
+forbidden path is not a style preference: it was observed to corrupt glyph
+mapping on the pinned JUCE version with two independent, valid font files.
+The prohibition is recorded in code at the call site so it is not
+"simplified" back later. (RQ-DSN-096)
+
+### DEC-JUC-050: Per-group width uniformity and label fit are *verified*, not computed
+
+No width is derived at run time and none is stored as a token: the
+reference widths already satisfy the rule, so `GeneratedControlTable.inc`
+stays the single source of geometry, untouched. What the code owns is the
+check: `xpl_app_core` keeps `collectComboBoxSizingInputs()` and replaces
+`computeSharedComboBoxFontSize` with `comboBoxesOverflowingAt(inputs, size,
+arrowZone, labelBorder, measureWidth)` — still JUCE-free, still fed by an
+injected measurer, still covered by the always-run headless CI job. Two
+guards consume it: a Catch2 test asserting that combo boxes sharing a value
+list share a width (the group invariant of RQ-GUI-047, which would otherwise
+live only in prose), and a **debug-only** start-up assertion naming any
+control whose widest label does not fit (RQ-GUI-048). Release builds skip the
+latter — the condition is settled at build time. (RQ-GUI-047, RQ-GUI-048)
 
 ## Consequences
 

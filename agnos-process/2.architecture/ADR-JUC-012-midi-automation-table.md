@@ -84,79 +84,86 @@ Three coordinated parts.
    The "MIDI CC" column's combo (both collapsed text and dropdown list) SHALL
    display `<CC, zero-padded 3 digits> - <short name>` instead of the raw
    reference string.
-   - **DEC-JUC-102 — Number-first, zero-padded display format, scoped to this
-     column.** `controlChangeDisplayLabel(int ccNumber)` (new, `xpl_app_core`)
-     formats the label; the ASCII hyphen `" - "` is used as the separator (not
-     an en dash) to avoid any source-encoding assumption on a runtime string
-     literal, since no other user-visible string in this codebase embeds a
-     non-ASCII character directly (only comments do). The unassigned entry
-     (index 128, or any out-of-range value) is the bare word "None", never
-     number-prefixed. This format applies to this combo **and** the "Export as
-     HTML" action's "Control Change" column (`exportMappingAsHtml` now calls
-     `controlChangeDisplayLabel`, not `controlChangeName` — amended 2026-08-06,
-     owner report: the export originally kept the full reference name, a
-     deliberate exclusion that the owner reversed once the mismatch was
-     visible on export). RQ-GUI-047's main-window combo-box rule is untouched.
-   - **DEC-JUC-103 — Curated short-name table, mechanically derived where
-     possible, not hand-duplicated.** A new owner-authored array,
-     `ControlChangeShortNames.inc` (96 entries: CC 0-31 and CC 64-127 — the two
-     ranges that are not mechanically derivable), sits beside the existing
-     generated `GeneratedControlChangeNames.inc` — it is **curated, not
-     extracted**, because the .NET reference has no short-name concept to
-     extract in the first place; ADR-JUC-012's "single generated source"
-     discipline governed the *reference* name list specifically and is
-     unaffected. `controlChangeShortName(int ccNumber)` resolves the final
-     short name at call time, not by pre-expanding all 129 entries:
-     - CC 32-63 (the reference's own "LSB for Control N (...)" mirror of CC
-       0-31) recurse into `controlChangeShortName(ccNumber - 32)` and append
-       `" (LSB)"` — so a change to a base short name never needs a matching
-       edit 32 slots away.
-     - Any entry whose curated base name is the literal word "Undefined"
-       (bare, matching the reference) has that CC's own number appended at
-       call time ("Undefined 3", "Undefined 85", "Undefined 3 (LSB)" for CC
-       35) — the curated array never spells out the number itself.
-     - CC 6/38/96/97 ("Data Entry" family) are curated explicitly as "Data
-       Entry", "Data Entry (LSB)", "Data Entry +1", "Data Entry -1" — the
-       owner rejected a bare "Data +1"/"Data -1" as meaningless standing
-       alone.
+
+### DEC-JUC-102: Number-first, zero-padded display format, scoped to this column
+
+`controlChangeDisplayLabel(int ccNumber)` (new, `xpl_app_core`)
+formats the label; the ASCII hyphen `" - "` is used as the separator (not
+an en dash) to avoid any source-encoding assumption on a runtime string
+literal, since no other user-visible string in this codebase embeds a
+non-ASCII character directly (only comments do). The unassigned entry
+(index 128, or any out-of-range value) is the bare word "None", never
+number-prefixed. This format applies to this combo **and** the "Export as
+HTML" action's "Control Change" column (`exportMappingAsHtml` now calls
+`controlChangeDisplayLabel`, not `controlChangeName` — amended 2026-08-06,
+owner report: the export originally kept the full reference name, a
+deliberate exclusion that the owner reversed once the mismatch was
+visible on export). RQ-GUI-047's main-window combo-box rule is untouched.
+
+### DEC-JUC-103: Curated short-name table, mechanically derived where possible, not hand-duplicated
+
+A new owner-authored array,
+`ControlChangeShortNames.inc` (96 entries: CC 0-31 and CC 64-127 — the two
+ranges that are not mechanically derivable), sits beside the existing
+generated `GeneratedControlChangeNames.inc` — it is **curated, not
+extracted**, because the .NET reference has no short-name concept to
+extract in the first place; ADR-JUC-012's "single generated source"
+discipline governed the *reference* name list specifically and is
+unaffected. `controlChangeShortName(int ccNumber)` resolves the final
+short name at call time, not by pre-expanding all 129 entries:
+- CC 32-63 (the reference's own "LSB for Control N (...)" mirror of CC
+  0-31) recurse into `controlChangeShortName(ccNumber - 32)` and append
+  `" (LSB)"` — so a change to a base short name never needs a matching
+  edit 32 slots away.
+- Any entry whose curated base name is the literal word "Undefined"
+  (bare, matching the reference) has that CC's own number appended at
+  call time ("Undefined 3", "Undefined 85", "Undefined 3 (LSB)" for CC
+  35) — the curated array never spells out the number itself.
+- CC 6/38/96/97 ("Data Entry" family) are curated explicitly as "Data
+  Entry", "Data Entry (LSB)", "Data Entry +1", "Data Entry -1" — the
+  owner rejected a bare "Data +1"/"Data -1" as meaningless standing
+  alone.
 
 6. **Column layout fills the dialog, editor UI only (amendment 2026-08-05,
    RQ-GUI-060).** The table's two columns previously summed to a fixed width
    with no relationship to the (resizable) settings dialog, leaving a blank,
    unlabelled strip after "MIDI CC" that grew, not shrank, whenever the owner
    widened the window.
-   - **DEC-JUC-104 — `TableHeaderComponent` stretch-to-fit, with only "MIDI CC"
-     flexible.** `SettingsDialog.cpp`'s `addColumn` calls now pin "Parameter"'s
-     minimum and maximum width to `dialogLabelWidth` (zero flexibility) and
-     give "MIDI CC" a minimum of `midiCcColumnMinWidth` (240, the column's
-     pre-existing fixed width, preserved as a floor) with no maximum;
-     `getHeader().setStretchToFitActive(true)` is then enabled once. JUCE's
-     `TableHeaderComponent::resizeColumnsToFit` (`juce_TableHeaderComponent.cpp`)
-     distributes any slack across columns in proportion to their min/max range
-     — pinning one column to zero range means the other absorbs the entire
-     slack, which is what makes "Parameter" immovable and "MIDI CC" the sole
-     column that grows or shrinks. This is a **narrower use** of the same
-     mechanism `ComboBoxSizing`/RQ-GUI-047 deliberately avoided for combo boxes
-     (where shrinking any label was rejected): here nothing is ever cut off by
-     the resize itself, since RQ-GUI-060's floor keeps "MIDI CC" no narrower
-     than it already was, and JUCE falls back to its own horizontal scrollbar,
-     never a hidden truncation, if the dialog is narrowed past both columns'
-     combined minimum.
-   - **Scrollbar accounted for by construction, not by new code.**
-     `TableListBox::resized()` (`juce_TableListBox.cpp`) already calls
-     `header->resizeAllColumnsToFit(getVisibleContentWidth())`, and
-     `getVisibleContentWidth()` (inherited from `ListBox`) already excludes the
-     vertical scrollbar's width whenever it is showing — confirmed by reading
-     the vendored JUCE source rather than assumed. No scrollbar-width
-     arithmetic was added on the application side; RQ-GUI-060's scrollbar
-     clause is satisfied by JUCE's existing behaviour once stretch-to-fit is
-     turned on.
-   - **New token, not a raw literal.** `midiCcColumnMinWidth` (`design-tokens.yaml`
-     global tier, value 240, aliased at the semantic tier) replaces the
-     previously unnamed `240` the column's initial width already used —
-     touched anyway by this change, so tokenised per the design-system rule
-     rather than left as a literal alongside new width-constraint arguments on
-     the same call.
+
+### DEC-JUC-104: `TableHeaderComponent` stretch-to-fit, with only "MIDI CC" flexible
+
+`SettingsDialog.cpp`'s `addColumn` calls now pin "Parameter"'s
+minimum and maximum width to `dialogLabelWidth` (zero flexibility) and
+give "MIDI CC" a minimum of `midiCcColumnMinWidth` (240, the column's
+pre-existing fixed width, preserved as a floor) with no maximum;
+`getHeader().setStretchToFitActive(true)` is then enabled once. JUCE's
+`TableHeaderComponent::resizeColumnsToFit` (`juce_TableHeaderComponent.cpp`)
+distributes any slack across columns in proportion to their min/max range
+— pinning one column to zero range means the other absorbs the entire
+slack, which is what makes "Parameter" immovable and "MIDI CC" the sole
+column that grows or shrinks. This is a **narrower use** of the same
+mechanism `ComboBoxSizing`/RQ-GUI-047 deliberately avoided for combo boxes
+(where shrinking any label was rejected): here nothing is ever cut off by
+the resize itself, since RQ-GUI-060's floor keeps "MIDI CC" no narrower
+than it already was, and JUCE falls back to its own horizontal scrollbar,
+never a hidden truncation, if the dialog is narrowed past both columns'
+combined minimum.
+
+- **Scrollbar accounted for by construction, not by new code.**
+  `TableListBox::resized()` (`juce_TableListBox.cpp`) already calls
+  `header->resizeAllColumnsToFit(getVisibleContentWidth())`, and
+  `getVisibleContentWidth()` (inherited from `ListBox`) already excludes the
+  vertical scrollbar's width whenever it is showing — confirmed by reading
+  the vendored JUCE source rather than assumed. No scrollbar-width
+  arithmetic was added on the application side; RQ-GUI-060's scrollbar
+  clause is satisfied by JUCE's existing behaviour once stretch-to-fit is
+  turned on.
+- **New token, not a raw literal.** `midiCcColumnMinWidth` (`design-tokens.yaml`
+  global tier, value 240, aliased at the semantic tier) replaces the
+  previously unnamed `240` the column's initial width already used —
+  touched anyway by this change, so tokenised per the design-system rule
+  rather than left as a literal alongside new width-constraint arguments on
+  the same call.
 
 ## Consequences
 - CC automation actually functions (input CCs move parameters; VFD shows the

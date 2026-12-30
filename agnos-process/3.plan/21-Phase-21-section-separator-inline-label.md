@@ -1,4 +1,4 @@
-# PLAN-GUI-002: Section Separator — One Rule Interrupted by Its Label
+# PLAN-GUI-016: Section Separator — One Rule Interrupted by Its Label
 
 ## Overview
 

@@ -1,4 +1,4 @@
-# RQ-CLR — Section Separator Vertical Rhythm
+# FTR-CLR-001: Section Separator Vertical Rhythm
 
 Scope: the vertical placement of the section separator bars (`VCO1/VCO2/FM`,
 `LAG`, `TRACK X`, `VCF/VCA`, `ENV X`, `LFO X`, `RAMP X`) relative to the

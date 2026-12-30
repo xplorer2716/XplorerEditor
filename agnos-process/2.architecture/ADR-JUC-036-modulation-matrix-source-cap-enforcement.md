@@ -39,32 +39,38 @@ limitation is not a reason to keep it once it has been noticed and the owner
 has asked for it closed.
 
 ## Decision
-- **DEC-JUC-122 — Continuous filtering, not dropdown-open-only.** Every
-  combo's item list is rebuilt from the live controller state after every
-  local edit that can change any destination's saturation
-  (`onSourceChanged`, `onDestinationChanged`) and after every external
-  resync (`ModMatrixPanel::refreshRow`, which both `refreshAll` and the
-  single-entry synth-echo path already go through). An invalid choice is
-  therefore never present in any combo's list to begin with, so it cannot be
-  reached by a pointer click, an arrow key, or any other input method —
-  closing the gap the dropdown-open-only design would have kept open.
-  Rebuilding is `O(20)` list rebuilds of small (`<=28`-item) lists; run only
-  on user edits and synth events, never per frame, the cost is immaterial.
-- **DEC-JUC-123 — `ModMatrixComboBox::showPopup()` is kept, but scoped to
-  the VFD notice only.** List filtering no longer depends on it (DEC-JUC-122
-  makes the list correct before the popup ever opens), but the reference's
-  "MAX SRC COUNT REACHED FOR `<destination>`" VFD notice
-  (`VfdDisplayHelper.UpdateState(entry, maxSourceReached: true)`, already
-  faithfully ported as `VfdDisplayHelper::showModulationEntry(entry, true)`
-  but never called with `true`) is legitimately tied to the *interaction
-  moment* — showing it on every state change, for every currently-saturated
-  row regardless of which one the user is touching, would be noise, not a
-  cue. `showPopup()` is JUCE's exact equivalent of WinForms' `DropDown`
-  event for this one purpose: a `std::function<void()>` hook, set only on
-  the source combo, checks `sourceAvailabilityForEntry` and fires a new,
-  dedicated `ModMatrixPanel::setMaxSourceReachedHandler` callback — kept
-  separate from the existing `setEditHandler` because the two are different
-  events (an edit that happened vs. an attempted edit that could not).
+
+### DEC-JUC-122: Continuous filtering, not dropdown-open-only
+
+Every
+combo's item list is rebuilt from the live controller state after every
+local edit that can change any destination's saturation
+(`onSourceChanged`, `onDestinationChanged`) and after every external
+resync (`ModMatrixPanel::refreshRow`, which both `refreshAll` and the
+single-entry synth-echo path already go through). An invalid choice is
+therefore never present in any combo's list to begin with, so it cannot be
+reached by a pointer click, an arrow key, or any other input method —
+closing the gap the dropdown-open-only design would have kept open.
+Rebuilding is `O(20)` list rebuilds of small (`<=28`-item) lists; run only
+on user edits and synth events, never per frame, the cost is immaterial.
+
+### DEC-JUC-123: `ModMatrixComboBox::showPopup()` is kept, but scoped to the VFD notice only
+
+List filtering no longer depends on it (DEC-JUC-122
+makes the list correct before the popup ever opens), but the reference's
+"MAX SRC COUNT REACHED FOR `<destination>`" VFD notice
+(`VfdDisplayHelper.UpdateState(entry, maxSourceReached: true)`, already
+faithfully ported as `VfdDisplayHelper::showModulationEntry(entry, true)`
+but never called with `true`) is legitimately tied to the *interaction
+moment* — showing it on every state change, for every currently-saturated
+row regardless of which one the user is touching, would be noise, not a
+cue. `showPopup()` is JUCE's exact equivalent of WinForms' `DropDown`
+event for this one purpose: a `std::function<void()>` hook, set only on
+the source combo, checks `sourceAvailabilityForEntry` and fires a new,
+dedicated `ModMatrixPanel::setMaxSourceReachedHandler` callback — kept
+separate from the existing `setEditHandler` because the two are different
+events (an edit that happened vs. an attempted edit that could not).
+
 - **Scope.** Destination combos get list filtering (DEC-JUC-122) but no
   `showPopup()` hook — the reference has no VFD notice for a saturated
   destination combo either (only the source-combo dropdown handler calls

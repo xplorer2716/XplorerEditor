@@ -16,7 +16,7 @@ RQ-GUI-044, RQ-DSN-092, RQ-DSN-093, RQ-DSN-094
 The block-identity colour system (palette, tinted fill, frame relief, coloured
 section headers) is specified (RQ-GUI-044, RQ-DSN-092/094), tokenised in
 `design-tokens.yaml`, and **owner-validated on the SVG mockup**
-(`juce/tools/background-mockup.svg`, TASK-GUI-001/002). Per ADR-JUC-013 the
+(`juce/tools/background-mockup.svg`, TASK-GUI-069/070). Per ADR-JUC-013 the
 mockup is the validated source of truth and the painter
 (`juce/app/src/BackgroundRenderer.cpp`) is hand-ported from it — the two must
 not diverge.
@@ -44,36 +44,41 @@ once every section carries a block hue.
 
 ## Decision
 
-- **DEC-JUC-025 — Per-block colour passed at the call site, no new lookup
-  layer.** The `box()` and `section()` lambdas take an optional
-  `const juce::Colour*` / `juce::Colour` block argument, exactly mirroring the
-  mockup generator's `blk` parameter; the ~25 call sites name their block's
-  semantic token (`tokens::semantic::blockEnv`, …). No enum, no id→colour map,
-  no `BlockId` type: the painter is a flat transcription of the validated
-  mockup and a second indirection would be one more place for the two to
-  diverge. Omitting the argument keeps the current neutral behaviour, so
-  sub-panels and every line are unchanged by construction. (RQ-GUI-044)
+### DEC-JUC-025: Per-block colour passed at the call site, no new lookup layer
 
-- **DEC-JUC-026 — Fill and relief inside `box()`, one code path.** The block
-  variant fills with `blockColour.withAlpha(blockFillAlpha)` then strokes with a
-  `juce::ColourGradient` running top→bottom from the hue to
-  `hue.darker(blockFrameRelief)`. Both transforms read component tokens; no raw
-  literal, no per-block special case. (RQ-DSN-094, ADR-JUC-014)
+The `box()` and `section()` lambdas take an optional
+`const juce::Colour*` / `juce::Colour` block argument, exactly mirroring the
+mockup generator's `blk` parameter; the ~25 call sites name their block's
+semantic token (`tokens::semantic::blockEnv`, …). No enum, no id→colour map,
+no `BlockId` type: the painter is a flat transcription of the validated
+mockup and a second indirection would be one more place for the two to
+diverge. Omitting the argument keeps the current neutral behaviour, so
+sub-panels and every line are unchanged by construction. (RQ-GUI-044)
 
-- **DEC-JUC-027 — Section header takes the block hue; the blue bar tokens are
-  retired from the painter.** `section()` gains a block-colour parameter used
-  for both the label text and the bar gradient (hue at full opacity → hue at
-  `sectionBarFadeEnd`). `sectionBarTop/Mid/Bot` stay in `design-tokens.yaml`
-  (add-only rule) but lose their painter consumer; they are **not** deleted in
-  this change. (RQ-GUI-044, RQ-DSN-092)
+### DEC-JUC-026: Fill and relief inside `box()`, one code path
 
-- **DEC-JUC-028 — Verification is a mockup-vs-app pixel comparison, not a
-  screenshot eyeball.** The rendered app is compared against the rendered
-  mockup by sampling the same block interiors and frame edges and checking the
-  measured colours match the token-derived expectations (the method that caught
-  the stale-process and cursor-diff mistakes in TASK-JUC-109/110). Geometry is
-  asserted unchanged by diffing the app screenshot against the pre-change one
-  outside the block areas. (RQ-DSN-093)
+The block
+variant fills with `blockColour.withAlpha(blockFillAlpha)` then strokes with a
+`juce::ColourGradient` running top→bottom from the hue to
+`hue.darker(blockFrameRelief)`. Both transforms read component tokens; no raw
+literal, no per-block special case. (RQ-DSN-094, ADR-JUC-014)
+
+### DEC-JUC-027: Section header takes the block hue; the blue bar tokens are retired from the painter
+
+`section()` gains a block-colour parameter used
+for both the label text and the bar gradient (hue at full opacity → hue at
+`sectionBarFadeEnd`). `sectionBarTop/Mid/Bot` stay in `design-tokens.yaml`
+(add-only rule) but lose their painter consumer; they are **not** deleted in
+this change. (RQ-GUI-044, RQ-DSN-092)
+
+### DEC-JUC-028: Verification is a mockup-vs-app pixel comparison, not a screenshot eyeball
+
+The rendered app is compared against the rendered
+mockup by sampling the same block interiors and frame edges and checking the
+measured colours match the token-derived expectations (the method that caught
+the stale-process and cursor-diff mistakes in TASK-JUC-109/110). Geometry is
+asserted unchanged by diffing the app screenshot against the pre-change one
+outside the block areas. (RQ-DSN-093)
 
 ## Consequences
 

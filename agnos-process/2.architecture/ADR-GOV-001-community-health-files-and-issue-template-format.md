@@ -33,69 +33,76 @@ Two forces shape the decision:
 
 ## Decision
 
-- **DEC-GOV-001 — GitHub Issue Forms (YAML), not free-text Markdown
-  templates.** Bug reports and feature requests SHALL be
-  `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`, using
-  GitHub's structured Issue Forms schema (`type: input/textarea/dropdown/
-  checkboxes`, `validations: { required: true }`). A required field cannot
-  be submitted empty — this is what makes the standard *enforced*, not just
-  documented. Every field carries a plain-language `label` and
-  `description`, which is also what an AI assistant reads to reformulate
-  the issue (RQ-GOV-004, RQ-GOV-005, RQ-GOV-008).
+### DEC-GOV-001: GitHub Issue Forms (YAML), not free-text Markdown templates
 
-- **DEC-GOV-002 — `CONTRIBUTING.md` links to the AGNOS instructions; it
-  does not restate them.** The mandatory-AGNOS clause (RQ-GOV-003) points
-  to the `agnos-instructions` skill of the AGNOS plugin (with `AGENTS.md`
-  and `CLAUDE.md` as entry points) as the single source of truth. Amended
-  2026-12-30: until AGNOS 4 the source was
-  `.github/instructions/agnos-sw-eng.v2.instructions.md`, now removed. Duplicating the process text inline would create a second
-  copy that drifts the first time either is updated.
+Bug reports and feature requests SHALL be
+`.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`, using
+GitHub's structured Issue Forms schema (`type: input/textarea/dropdown/
+checkboxes`, `validations: { required: true }`). A required field cannot
+be submitted empty — this is what makes the standard *enforced*, not just
+documented. Every field carries a plain-language `label` and
+`description`, which is also what an AI assistant reads to reformulate
+the issue (RQ-GOV-004, RQ-GOV-005, RQ-GOV-008).
 
-- **DEC-GOV-003 — Code of Conduct = Contributor Covenant v2.1, verbatim.**
-  Industry-standard text (also what GitHub's own community-profile
-  checklist recognises), so no bespoke wording to maintain or justify.
-  Enforcement contact is the maintainer's GitHub handle (`@xplorer2716`),
-  not an invented email address — the repository does not currently
-  publish a monitored contact email, and fabricating one would be
-  misleading.
+### DEC-GOV-002: `CONTRIBUTING.md` links to the AGNOS instructions; it does not restate them
 
-- **DEC-GOV-004 — PR template requires explicit traceability IDs and an
-  AI-assistance checkbox.** `.github/PULL_REQUEST_TEMPLATE.md` has a
-  dedicated "AGNOS traceability" field (requirement/ADR/task IDs, "N/A" if
-  none apply) and a checklist item: "If this PR was prepared with the help
-  of an AI coding agent, I confirm it followed the AGNOS process
-  (CONTRIBUTING.md)." This makes non-compliance visible at review time
-  instead of relying on trust (RQ-GOV-006).
+The mandatory-AGNOS clause (RQ-GOV-003) points
+to the `agnos-instructions` skill of the AGNOS plugin (with `AGENTS.md`
+and `CLAUDE.md` as entry points) as the single source of truth. Amended
+2026-12-30: until AGNOS 4 the source was
+`.github/instructions/agnos-sw-eng.v2.instructions.md`, now removed. Duplicating the process text inline would create a second
+copy that drifts the first time either is updated.
 
-- **DEC-GOV-005 — Blank issues disabled.** `.github/ISSUE_TEMPLATE/
-  config.yml` sets `blank_issues_enabled: false`, so every bug/feature
-  submission is forced through one of the two structured forms — this is
-  the mechanism that makes the standard "non-negotiable" rather than one
-  option among several (RQ-GOV-004/005).
+### DEC-GOV-003: Code of Conduct = Contributor Covenant v2.1, verbatim
 
-- **DEC-GOV-006 — `SECURITY.md`, routed through GitHub private vulnerability
-  reporting, not an email address.** Revisits the "deferred, out of scope"
-  note this ADR originally carried under Alternatives Considered — the
-  blocker was never "no policy wanted", it was "no monitored contact channel
-  to publish", and GitHub's private security-advisory flow
-  (`/security/advisories/new`) removes that blocker the same way
-  DEC-GOV-003 solved it for the Code of Conduct: point at an existing GitHub
-  identity (`@xplorer2716`) instead of inventing an inbox nobody watches.
-  `SECURITY.md` states the supported-version line (latest release only, no
-  LTS — ADR-BLD-003's rolling `dev`→`main` model has no branch that would
-  make an older line meaningful), scope (the JUCE application and its
-  `.github/` pipeline; the archived .NET codebase and third-party
-  dependencies themselves are out of scope), a best-effort response target
-  (acknowledge in 7 days, first assessment in 14 — explicitly not a
-  contractual SLA, since this is a single-volunteer project), and restates
-  in plain terms what the project already does for supply-chain trust
-  (pinned dependencies RQ-BLD-001, the generated SBOM ADR-BLD-004
-  (DEC-BLD-019), build-provenance attestations ADR-BLD-004 (DEC-BLD-026))
-  so a reporter isn't left to rediscover it. **Enabling "Private
-  vulnerability reporting" in the repository's Security settings is a
-  GitHub UI toggle, unreachable from a commit** — same category as
-  TASK-BLD-001's branch-protection settings — so `SECURITY.md`'s link only
-  works once the owner turns it on.
+Industry-standard text (also what GitHub's own community-profile
+checklist recognises), so no bespoke wording to maintain or justify.
+Enforcement contact is the maintainer's GitHub handle (`@xplorer2716`),
+not an invented email address — the repository does not currently
+publish a monitored contact email, and fabricating one would be
+misleading.
+
+### DEC-GOV-004: PR template requires explicit traceability IDs and an AI-assistance checkbox
+
+`.github/PULL_REQUEST_TEMPLATE.md` has a
+dedicated "AGNOS traceability" field (requirement/ADR/task IDs, "N/A" if
+none apply) and a checklist item: "If this PR was prepared with the help
+of an AI coding agent, I confirm it followed the AGNOS process
+(CONTRIBUTING.md)." This makes non-compliance visible at review time
+instead of relying on trust (RQ-GOV-006).
+
+### DEC-GOV-005: Blank issues disabled
+
+`.github/ISSUE_TEMPLATE/
+config.yml` sets `blank_issues_enabled: false`, so every bug/feature
+submission is forced through one of the two structured forms — this is
+the mechanism that makes the standard "non-negotiable" rather than one
+option among several (RQ-GOV-004/005).
+
+### DEC-GOV-006: `SECURITY.md`, routed through GitHub private vulnerability reporting, not an email address
+
+Revisits the "deferred, out of scope"
+note this ADR originally carried under Alternatives Considered — the
+blocker was never "no policy wanted", it was "no monitored contact channel
+to publish", and GitHub's private security-advisory flow
+(`/security/advisories/new`) removes that blocker the same way
+DEC-GOV-003 solved it for the Code of Conduct: point at an existing GitHub
+identity (`@xplorer2716`) instead of inventing an inbox nobody watches.
+`SECURITY.md` states the supported-version line (latest release only, no
+LTS — ADR-BLD-003's rolling `dev`→`main` model has no branch that would
+make an older line meaningful), scope (the JUCE application and its
+`.github/` pipeline; the archived .NET codebase and third-party
+dependencies themselves are out of scope), a best-effort response target
+(acknowledge in 7 days, first assessment in 14 — explicitly not a
+contractual SLA, since this is a single-volunteer project), and restates
+in plain terms what the project already does for supply-chain trust
+(pinned dependencies RQ-BLD-001, the generated SBOM ADR-BLD-004
+(DEC-BLD-019), build-provenance attestations ADR-BLD-004 (DEC-BLD-026))
+so a reporter isn't left to rediscover it. **Enabling "Private
+vulnerability reporting" in the repository's Security settings is a
+GitHub UI toggle, unreachable from a commit** — same category as
+TASK-BLD-001's branch-protection settings — so `SECURITY.md`'s link only
+works once the owner turns it on.
 
 ## Consequences
 
