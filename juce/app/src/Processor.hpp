@@ -4,6 +4,7 @@
 // from the synth, so its output is silent. It owns the session, which outlives
 // the window. [RQ-VST-001, RQ-VST-003, ADR-VST-001 (DEC-VST-001, DEC-VST-003)]
 
+#include "HostParameters.hpp"
 #include "SessionFactory.hpp"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -19,6 +20,7 @@ namespace xplorer::app
         ~Processor() override;
 
         [[nodiscard]] Session& session() { return *_session; }
+        [[nodiscard]] HostParameters& hostParameters() { return *_hostParameters; }
 
         const juce::String getName() const override;
         void prepareToPlay(double sampleRate, int maximumBlockSize) override;
@@ -45,6 +47,8 @@ namespace xplorer::app
 
     private:
         juce::SharedResourcePointer<ProcessLog> _log;
+        // Before the session, whose sending thread uses them: destroyed after it.
+        std::unique_ptr<HostParameters> _hostParameters;
         std::unique_ptr<Session> _session;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)

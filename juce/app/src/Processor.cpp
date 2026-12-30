@@ -24,6 +24,11 @@ namespace xplorer::app
         : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
           _session(std::move(session))
     {
+        // [RQ-VST-004, RQ-VST-007, RQ-VST-024]
+        _hostParameters = std::make_unique<HostParameters>(
+            *this, _session->controller(),
+            [this] { updateHostDisplay(ChangeDetails{}.withNonParameterStateChanged(true)); });
+        _session->controller().setTickHandler([this] { _hostParameters->applyHostChanges(); });
         _session->start();
     }
 

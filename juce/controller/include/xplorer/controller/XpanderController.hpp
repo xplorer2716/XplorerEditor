@@ -117,6 +117,8 @@ namespace xplorer::controller
         /// window. They return false when an exchange with the synth forbids
         /// any edit at that moment: the caller has to try again later.
         bool automateParameter(const std::string& parameterName, int value);
+        /// False while a patch is being exchanged, thus half read. [RQ-VST-007]
+        [[nodiscard]] bool acceptsEdits() const { return isSetParameterEnabled(); }
         /// Does nothing on a line without a source. [RQ-VST-008]
         bool automateModulationAmount(int entryNumber, int amount);
 

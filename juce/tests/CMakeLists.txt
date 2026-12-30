@@ -99,7 +99,11 @@ add_executable(xpl_tests_app
     # [RQ-VST-012, RQ-VST-025]
     app/SessionCommandTests.cpp
     # Settings of a plugin, part project, part user. [RQ-VST-010, RQ-VST-021]
-    app/ProjectSettingsServiceTests.cpp)
+    app/ProjectSettingsServiceTests.cpp
+    # What the host can automate, and its permanence. [RQ-VST-004, RQ-VST-005]
+    app/HostParameterListTests.cpp)
+target_compile_definitions(xpl_tests_app PRIVATE
+    XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
 target_link_libraries(xpl_tests_app PRIVATE
     xpl_app_core xpl::warnings Catch2::Catch2WithMain)
 catch_discover_tests(xpl_tests_app)
@@ -223,7 +227,8 @@ if(XPL_BUILD_APP)
     # The plugin as its host uses it, with the very code of the product.
     # [RQ-VST-001, RQ-VST-003, RQ-VST-026]
     add_executable(xpl_tests_plugin
-        plugin/ProcessorTests.cpp)
+        plugin/ProcessorTests.cpp
+        plugin/HostParametersTests.cpp)
     target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
         $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
     target_compile_definitions(xpl_tests_plugin PRIVATE

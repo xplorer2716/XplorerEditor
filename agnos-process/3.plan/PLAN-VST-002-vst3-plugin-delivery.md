@@ -61,15 +61,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-008: Expose the host parameters
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Create the 207 parameters, the mailbox and the report of changes.
 - **Requirement refs**: RQ-VST-004, RQ-VST-005, RQ-VST-006, RQ-VST-007, RQ-VST-008, RQ-VST-023
 - **ADR refs**: ADR-VST-001 (DEC-VST-004, DEC-VST-005, DEC-VST-006)
 - **Acceptance Criteria** (Gherkin): Given ENV 1 displayed, When the host changes ENV 3 Attack, Then it is sent and the page kept.
 - **Dependencies**: TASK-VST-005, TASK-VST-007
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 221/221, 0 skipped, no existing test modified. The 207 identifiers equal a list written from the source of the model by another script, then recorded as a fixture. ENV 3 attack automated: sent on the page of ENV 3, ENV 1 untouched. One gesture for a movement, an older value brought back by the host ignored. 207 changes in one block: 0 allocation. Validator passed.
+- **Assumptions**: Names as on the VFD. The changes are found by comparing with the model 30 times per second, so that a knob, a file and the synthesizer need no hook of their own.
 
 ### TASK-VST-009: Transmit the playing of the host
 - **Tier**: M

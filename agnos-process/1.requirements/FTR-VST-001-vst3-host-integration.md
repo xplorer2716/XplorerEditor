@@ -45,7 +45,7 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requiremen
 - **Statement**: The plugin SHALL give the host the 187 parameters of the VCO, VCF, VCA, FM, lag, tracking, envelope, LFO and ramp blocks, each instance apart, and the 20 modulation amounts.
 - **Rationale**: A paged control stands for several parameters, so the controls cannot be the automation targets.
 - **Priority**: Must
-- **Acceptance Criteria**: Given the plugin in a host, When its parameters are listed, Then there are 207 of them besides the MIDI controllers, among them ENV 1 Attack to ENV 5 Attack.
+- **Acceptance Criteria**: Given the plugin in a host, When its parameters are listed, Then there are 207 of them besides the MIDI controllers, among them "ENV1 ATTACK" to "ENV5 ATTACK", named as on the VFD.
 - **Dependencies**: RQ-MOD-020
 
 ### RQ-VST-005: Permanence of automation identifiers

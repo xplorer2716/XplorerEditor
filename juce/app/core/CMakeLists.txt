@@ -7,6 +7,7 @@ add_library(xpl_app_core STATIC
     src/HostMailbox.cpp
     src/CommandThread.cpp
     src/ProjectSettingsService.cpp
+    src/HostParameterList.cpp
     src/ControlMetadata.cpp
     src/ComboBoxSizing.cpp
     src/PageFamilyModel.cpp

@@ -1,38 +1,16 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "Processor.hpp"
-
-#include "common/midi/MockMidiBackend.hpp"
+#include "PluginFixture.hpp"
 
 // The plugin as its host uses it.
 // [RQ-VST-001, RQ-VST-003, RQ-VST-012, RQ-VST-018, ADR-VST-001 (DEC-VST-003)]
 
 using namespace xplorer;
+using testing::SYNTH_OUT;
+using Fixture = testing::PluginFixture;
 
 namespace
 {
-    constexpr auto SYNTH_OUT = "Synth Out";
-
-    struct Fixture
-    {
-        Fixture()
-        {
-            auto ports = std::make_unique<common::midi::MockMidiBackend>();
-            backend = ports.get();
-            backend->addOutputDevice(SYNTH_OUT);
-            auto service = std::make_unique<settings::InMemorySettingsService>();
-            auto chosen = service->allUsersSettings();
-            chosen.midiConfig.synthOutputDeviceName = SYNTH_OUT;
-            service->saveSettings(chosen);
-            processor = std::make_unique<app::Processor>(std::make_unique<app::Session>(
-                std::move(ports), std::move(service), nullptr, "TEST", app::Product::Plugin));
-        }
-
-        const juce::ScopedJuceInitialiser_GUI juceInit;
-        common::midi::MockMidiBackend* backend = nullptr;
-        std::unique_ptr<app::Processor> processor;
-    };
-
     bool hasMenuBar(const juce::Component& component)
     {
         for (const auto* child : component.getChildren())
