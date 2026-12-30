@@ -71,6 +71,8 @@ namespace xplorer::app
         /// (setInterceptsMouseClicks(false, false)), so the double click lands
         /// here rather than on the display itself. [RQ-GUI-025]
         void mouseDoubleClick(const juce::MouseEvent& event) override;
+        /// About, by a right click on the background of a plugin. [RQ-VST-018]
+        void mouseDown(const juce::MouseEvent& event) override;
 
         /// Loads a .syx file, dispatching by detected type (single tone ->
         /// load & transmit; all-data dump -> confirm then restore with
@@ -95,6 +97,9 @@ namespace xplorer::app
         void onNotice(const std::string& text) override;
 
         void openSettingsDialog();
+        void spreadShortcutButtons();
+        void synchronizeWithSynth();
+        void showAbout();
         /// The window's current content width, or 0 when not yet parented —
         /// what DEC-JUC-066 ticks the View menu against.
         [[nodiscard]] int currentWindowWidth() const;
@@ -167,7 +172,19 @@ namespace xplorer::app
         std::vector<std::unique_ptr<PageFamilyBlock>> _familyBlocks;
         std::unique_ptr<ModMatrixPanel> _matrixPanel;
 
-        std::unique_ptr<XplorerLookAndFeel> _lookAndFeel;
+        /// One look for the windows of the process, gone with the last one: a
+        /// host can show several plugins. [RQ-VST-022, ADR-VST-001 (DEC-VST-011)]
+        struct SharedLook
+        {
+            SharedLook();
+            ~SharedLook();
+            SharedLook(const SharedLook&) = delete;
+            SharedLook& operator=(const SharedLook&) = delete;
+            XplorerLookAndFeel lookAndFeel;
+        };
+        juce::SharedResourcePointer<SharedLook> _sharedLook;
+        XplorerLookAndFeel* _lookAndFeel;
+        juce::Component::SafePointer<juce::DialogWindow> _settingsDialog;
         DisplayPanel _display;
         std::unique_ptr<VfdDisplayHelper> _vfd;
         std::vector<std::unique_ptr<juce::Button>> _shortcutButtons;

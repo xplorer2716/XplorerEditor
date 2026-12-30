@@ -97,27 +97,27 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-011: Send the sound on reload
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Blocked
 - **Description**: Try on a real synthesizer whether a dump changes a program, then send the sound of the project.
 - **Requirement refs**: RQ-VST-011
 - **ADR refs**: ADR-VST-001 (DEC-VST-008)
 - **Acceptance Criteria** (Gherkin): Given a reloaded project, When the synthesizer restarts, Then its programs are unchanged.
 - **Dependencies**: TASK-VST-010
 - **Assignee**: AI, trial by a human
-- **Verification**: Pending
+- **Verification**: Blocked: needs a real synthesizer. Trial: note the sound of program P; in the application, go to P, load another patch from a file, do not store; switch the synthesizer off then on; P must have its first sound. Until then, a plugin sends nothing when a project opens.
 - **Assumptions**: None
 
 ### TASK-VST-012: Adapt the plugin window
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Mock up then add the synchronize button, the right click for About, the corner, the reduced settings and the shared objects.
 - **Requirement refs**: RQ-VST-018, RQ-VST-019, RQ-VST-020, RQ-VST-022, RQ-DSN-*, RQ-GUI-063
 - **ADR refs**: ADR-VST-001 (DEC-VST-011, DEC-VST-013; ADR-JUC-014, ADR-GUI-001)
 - **Acceptance Criteria** (Gherkin): Given two instances, When one closes, Then the other keeps its look And no menu bar is shown.
 - **Dependencies**: TASK-VST-007, TASK-VST-010
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 234/234, 0 skipped, no existing test modified. Nine buttons over the width of the display; synchronize asks for the patch; proportions and size kept after reopening; two plugins, one removed: the other keeps its look; settings without automation input nor CC table; plugin removed while its settings are open: dialog closed. Picture of the window rendered and looked at; approval of the owner pending.
+- **Assumptions**: The first version of the window opened at half size when reopened; found by its test and corrected. Dialogs stay above the window of the host.
 
 ### TASK-VST-013: Deliver both products
 - **Tier**: L

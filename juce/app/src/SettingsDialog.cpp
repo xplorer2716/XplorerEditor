@@ -233,7 +233,11 @@ namespace xplorer::app
         class MidiSettingsPage final : public juce::Component
         {
         public:
-            MidiSettingsPage(settings::ISettingsService& settingsService, common::midi::MidiBackend& backend)
+            /// A plugin is automated by its host: neither the automation input
+            /// nor the CC table. [RQ-VST-020]
+            MidiSettingsPage(settings::ISettingsService& settingsService, common::midi::MidiBackend& backend,
+                             bool hasControllers)
+                : _hasControllers(hasControllers)
             {
                 const auto& midi = settingsService.allUsersSettings().midiConfig;
 
@@ -243,8 +247,11 @@ namespace xplorer::app
                                midi.synthOutputDeviceName);
                 addDeviceCombo(_synthIn, _synthInLabel, "Synth input", inputDeviceNames,
                                midi.synthInputDeviceName);
-                addDeviceCombo(_autoIn, _autoInLabel, "Automation input", inputDeviceNames,
-                               midi.automationInputDeviceName);
+                if (_hasControllers)
+                {
+                    addDeviceCombo(_autoIn, _autoInLabel, "Automation input", inputDeviceNames,
+                                   midi.automationInputDeviceName);
+                }
                 // Reference: MidiPage.Initialize()/DumpInputDevice/DumpOutputDevice logged each
                 // enumerated device's capabilities; MidiBackend only exposes names, not per-device
                 // capability structs, so the closest live equivalent is a count summary.
@@ -272,6 +279,10 @@ namespace xplorer::app
                 _smartNotesOff.setToggleState(midi.smartAllNotesOff, juce::dontSendNotification);
                 addAndMakeVisible(_smartNotesOff);
 
+                if (!_hasControllers)
+                {
+                    return;
+                }
                 // CC automation table editor. [RQ-GUI-036]
                 for (const auto& entry : midi.automationTable)
                 {
@@ -321,12 +332,16 @@ namespace xplorer::app
                 };
                 midi.synthOutputDeviceName = text(_synthOut).toStdString();
                 midi.synthInputDeviceName = text(_synthIn).toStdString();
-                midi.automationInputDeviceName = text(_autoIn).toStdString();
                 midi.midiChannel = juce::jlimit(1, 16, _channel.getSelectedId());
                 midi.sysexTransmitDelay = juce::jmax(0, _delay.getText().getIntValue());
                 midi.synthTypeIsMatrix12 = _synthType.getSelectedId() == 2;
                 midi.smartAllNotesOff = _smartNotesOff.getToggleState();
 
+                if (!_hasControllers)
+                {
+                    return;
+                }
+                midi.automationInputDeviceName = text(_autoIn).toStdString();
                 // Persist the automation rows as "NAME;CC" (reference format).
                 midi.automationTable.clear();
                 for (const auto& row : _automationModel.rows)
@@ -340,7 +355,10 @@ namespace xplorer::app
                 auto area = getLocalBounds().reduced(MARGIN);
                 for (auto* combo : {&_synthOut, &_synthIn, &_autoIn, &_channel, &_synthType})
                 {
-                    place(*combo, rowBounds(area));
+                    if (_hasControllers || combo != &_autoIn)
+                    {
+                        place(*combo, rowBounds(area));
+                    }
                 }
                 place(_delay, rowBounds(area));
                 _smartNotesOff.setBounds(area.removeFromTop(ROW_HEIGHT).withTrimmedLeft(LABEL_WIDTH));
@@ -447,6 +465,7 @@ namespace xplorer::app
                 addAndMakeVisible(editor);
             }
 
+            const bool _hasControllers;
             juce::ComboBox _synthOut;
             juce::ComboBox _synthIn;
             juce::ComboBox _autoIn;
@@ -1093,7 +1112,8 @@ namespace xplorer::app
 
                 // [RQ-QLT-014] Held in a smart pointer until the moment
                 // addTab(..., true) takes ownership.
-                auto midiPage = std::make_unique<MidiSettingsPage>(_settingsService, session.backend());
+                auto midiPage = std::make_unique<MidiSettingsPage>(_settingsService, session.backend(),
+                                                                    session.product() == Product::Application);
                 auto uiPage = std::make_unique<UiSettingsPage>(_settingsService, _onBlockPaletteChanged, _onLedColourChanged);
                 auto randomPage = std::make_unique<RandomizerSettingsPage>(_settingsService);
                 auto loggingPage = std::make_unique<LoggingSettingsPage>(_settingsService);
@@ -1237,7 +1257,7 @@ namespace xplorer::app
         };
     }
 
-    void showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
+    juce::DialogWindow* showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged)
     {
         juce::DialogWindow::LaunchOptions options;
@@ -1251,6 +1271,8 @@ namespace xplorer::app
         // The window is native OS chrome (useNativeTitleBar above): its icon is
         // set once here, on the ComponentPeer, not painted by XplorerLookAndFeel
         // each frame like everything else in the app. [RQ-GUI-070, RQ-GUI-072]
-        applyDialogTitleBarIcon(*options.launchAsync(), DialogIcon::Settings);
+        auto* window = options.launchAsync();
+        applyDialogTitleBarIcon(*window, DialogIcon::Settings);
+        return window;
     }
 }

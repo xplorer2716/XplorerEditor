@@ -4,6 +4,7 @@
 
 #include "Processor.hpp"
 
+#include "../support/MessageLoop.hpp"
 #include "common/midi/MockMidiBackend.hpp"
 
 namespace xplorer::testing
@@ -24,10 +25,11 @@ namespace xplorer::testing
             chosen.midiConfig.smartAllNotesOff = false;
             service->saveSettings(chosen);
             processor = std::make_unique<app::Processor>(std::make_unique<app::Session>(
-                std::move(ports), std::move(service), nullptr, "TEST", app::Product::Plugin));
+                std::move(ports), std::move(service), loop, "TEST", app::Product::Plugin));
         }
 
         const juce::ScopedJuceInitialiser_GUI juceInit;
+        std::shared_ptr<MessageLoop> loop = std::make_shared<MessageLoop>();
         common::midi::MockMidiBackend* backend = nullptr;
         std::unique_ptr<app::Processor> processor;
     };

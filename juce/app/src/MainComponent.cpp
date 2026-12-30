@@ -70,6 +70,9 @@ namespace xplorer::app
         constexpr const char* SHORTCUT_ID_PATCH_SAVE = "btPatchSave";
         constexpr const char* SHORTCUT_ID_PATCH_STORE = "btPatchStore";
         constexpr const char* SHORTCUT_ID_SETTINGS = "btSettings";
+        // In a plugin only, which has no menu; not in the control table. [RQ-VST-018]
+        constexpr const char* SHORTCUT_ID_SYNCHRONIZE = "btSynchronize";
+        constexpr int ABOUT_MENU_ITEM_ID = 1;
 
         // Titles of the two program-number dialogs, each shown from both a
         // shortcut button and a menu item. [RQ-QLT-005]
@@ -206,22 +209,33 @@ namespace xplorer::app
         }
     }
 
+    // Global skin: covers fixed-block, page-family and matrix controls alike.
+    // [RQ-GUI-031, RQ-VST-022, ADR-VST-001 (DEC-VST-011)]
+    MainComponent::SharedLook::SharedLook() : lookAndFeel(tokens::semantic::indicatorSynthIn)
+    {
+        juce::LookAndFeel::setDefaultLookAndFeel(&lookAndFeel);
+    }
+
+    MainComponent::SharedLook::~SharedLook()
+    {
+        juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
+    }
+
     // The session is created and started by the program, which outlives this
     // window. [RQ-VST-003, ADR-VST-001 (DEC-VST-001)]
     MainComponent::MainComponent(Session& session)
         : _session(session),
           _controller(session.controller()),
           _settingsService(session.settingsService()),
-          _lookAndFeel(std::make_unique<XplorerLookAndFeel>(juce::Colour(static_cast<juce::uint32>(
-              _settingsService.allUsersSettings().uiConfig.knobLedBorderColor)))) // [RQ-GUI-031]
+          _lookAndFeel(&_sharedLook->lookAndFeel)
     {
+        _lookAndFeel->setLedColour(juce::Colour(static_cast<juce::uint32>(
+            _settingsService.allUsersSettings().uiConfig.knobLedBorderColor))); // [RQ-GUI-031]
         _registry = std::make_unique<ParameterBindingRegistry>(_controller);
         // Block palette: defaults with the persisted per-block overrides
         // applied. [RQ-DSN-095, RQ-SET-007, ADR-JUC-020]
         _lookAndFeel->setBlockPalette(
             resolveBlockPalette(_settingsService.allUsersSettings().uiConfig));
-        // Global skin: covers fixed-block, page-family and matrix controls alike.
-        juce::LookAndFeel::setDefaultLookAndFeel(_lookAndFeel.get());
         _vfd = std::make_unique<VfdDisplayHelper>(_display, _controller);
 
         // Local panel edits refresh the VFD too, like the reference
@@ -291,7 +305,9 @@ namespace xplorer::app
     MainComponent::~MainComponent()
     {
         _session.setListener(nullptr);
-        juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
+        // The dialog refers to the session: a host can remove the plugin while
+        // it is open. [RQ-VST-003]
+        _settingsDialog.deleteAndZero();
     }
 
     // --- what the session reports [RQ-VST-003] ------------------------------
@@ -497,14 +513,14 @@ namespace xplorer::app
         // 8 shortcut buttons using the reference GIF triples (normal/hover/down).
         // [RQ-GUI-021, RQ-GUI-031]
         _shortcutActions[SHORTCUT_ID_PATCH_MINUS] = [this]
-        { _session.run([this] { _controller.decreaseCurrentProgramNumber(); }); };
+        { _session.run([&controller = _controller] { controller.decreaseCurrentProgramNumber(); }); };
         _shortcutActions[SHORTCUT_ID_PATCH_PLUS] = [this]
-        { _session.run([this] { _controller.increaseCurrentProgramNumber(); }); };
+        { _session.run([&controller = _controller] { controller.increaseCurrentProgramNumber(); }); };
         // One implementation shared with the Patch menu item, like rename
         // already is. [RQ-QLT-005]
         _shortcutActions[SHORTCUT_ID_PATCH_GOTO] = [this] { showGotoPatchDialog(); };
         _shortcutActions[SHORTCUT_ID_PATCH_RANDOM] = [this]
-        { _session.run([this] { _controller.randomizeTone(midiapp::controller::RandomizeToneArguments{}); }); };
+        { _session.run([&controller = _controller] { controller.randomizeTone(midiapp::controller::RandomizeToneArguments{}); }); };
         _shortcutActions[SHORTCUT_ID_PATCH_LOAD] = [this]
         {
             _fileChooser = std::make_unique<juce::FileChooser>("Load patch", juce::File(), SYSEX_FILE_FILTER);
@@ -541,21 +557,33 @@ namespace xplorer::app
             std::pair{SHORTCUT_ID_PATCH_STORE, ShortcutIcon::StoreToSynth},
             std::pair{SHORTCUT_ID_SETTINGS, ShortcutIcon::MidiSettings}};
 
+        const auto addButton = [this](const char* id, ShortcutIcon icon, juce::Rectangle<int> place)
+        {
+            auto button = std::make_unique<ShortcutButton>(id, icon);
+            button->setBounds(place);
+            button->onClick = _shortcutActions[id];
+            addAndMakeVisible(*button);
+            _shortcutButtons.push_back(std::move(button));
+        };
         for (const auto& [id, icon] : shortcutIcons)
         {
             for (const auto& spec : controlTable())
             {
-                if (std::string(spec.id) != id)
+                if (std::string(spec.id) == id)
                 {
-                    continue;
+                    addButton(id, icon, {spec.x, spec.y, spec.width, spec.height});
+                    break;
                 }
-                auto button = std::make_unique<ShortcutButton>(id, icon);
-                button->setBounds(spec.x, spec.y, spec.width, spec.height);
-                button->onClick = _shortcutActions[id];
-                addAndMakeVisible(*button);
-                _shortcutButtons.push_back(std::move(button));
-                break;
             }
+        }
+        if (_session.product() == Product::Plugin)
+        {
+            _shortcutActions[SHORTCUT_ID_SYNCHRONIZE] = [this] { synchronizeWithSynth(); };
+            // After the "store" key, before the settings: with the others that
+            // talk to the synth.
+            addButton(SHORTCUT_ID_SYNCHRONIZE, ShortcutIcon::Synchronize, _shortcutButtons.back()->getBounds());
+            std::swap(_shortcutButtons.back(), _shortcutButtons[_shortcutButtons.size() - 2]);
+            spreadShortcutButtons();
         }
     }
 
@@ -1055,31 +1083,109 @@ namespace xplorer::app
         }
     }
 
+    // One button more than the control table: all of them, of the same size, over
+    // the width of the display. [RQ-VST-018]
+    void MainComponent::spreadShortcutButtons()
+    {
+        const auto glass = _display.getBounds().reduced(tokens::component::vfdBezelMarginH, 0);
+        const auto count = static_cast<int>(_shortcutButtons.size());
+        const int pitch = (glass.getWidth() - _shortcutButtons.front()->getWidth()) / (count - 1);
+        for (int i = 0; i < count; ++i)
+        {
+            auto& button = *_shortcutButtons[static_cast<std::size_t>(i)];
+            button.setTopLeftPosition(glass.getX() + i * pitch, button.getY());
+        }
+    }
+
+    // Shared by the Patch menu and the button of the plugin. [RQ-GUI-008, RQ-VST-018]
+    void MainComponent::synchronizeWithSynth()
+    {
+        // Re-fetch the current patch from the synth, the same call
+        // Go to / Store already make. [ADR-JUC-032 (DEC-JUC-101)]
+        _session.run([&controller = _controller]
+                     { controller.sendProgramChangeAndGetSinglePatchFromSynth(controller.currentProgramNumber()); });
+    }
+
+    // Shared by the Help menu and the right click of the plugin. [RQ-VST-018]
+    void MainComponent::showAbout()
+    {
+        // Name and version from the build, not from a literal: this
+        // call site is the RQ-GUI-025 defect RQ-BLD-016 closes at its
+        // root. [RQ-BLD-015, RQ-BLD-016]
+        showAboutDialog(productNameAndVersion());
+        // Reference AboutForm.OnLoad() greets the synth the moment the
+        // About window is shown (XpanderController.cs:756, called from
+        // AboutForm.cs:90). [RQ-GUI-076, RQ-CTL-061]
+        _session.run([&controller = _controller] { controller.sendGreetingsToSynth(); });
+    }
+
+    // A plugin has no Help menu: a right click on the background offers About.
+    // The controls take their own clicks. [RQ-VST-018]
+    void MainComponent::mouseDown(const juce::MouseEvent& event)
+    {
+        if (_session.product() != Product::Plugin || !event.mods.isPopupMenu())
+        {
+            return;
+        }
+        juce::PopupMenu menu;
+        menu.addItem(ABOUT_MENU_ITEM_ID, "About Xplorer...");
+        menu.showMenuAsync(juce::PopupMenu::Options().withMousePosition().withDeletionCheck(*this),
+                           [window = juce::Component::SafePointer<MainComponent>(this)](int chosen)
+                           {
+                               if (chosen == ABOUT_MENU_ITEM_ID && window != nullptr)
+                               {
+                                   window->showAbout();
+                               }
+                           });
+    }
+
     void MainComponent::showRenameDialogForCurrentTone()
     {
         showRenameDialog(_controller.toneName(),
-                         [this](const std::string& name)
+                         [window = juce::Component::SafePointer<MainComponent>(this)](const std::string& name)
                          {
-                             _session.run([this, name] { _controller.setToneName(name); });
-                             _session.whenIdle([this] { _vfd->showToneInfo(); });
+                             if (window == nullptr)
+                             {
+                                 return; // closed by its host meanwhile [RQ-VST-003]
+                             }
+                             auto& session = window->_session;
+                             session.run([&controller = session.controller(), name] { controller.setToneName(name); });
+                             session.whenIdle(
+                                 [window]
+                                 {
+                                     if (window != nullptr)
+                                     {
+                                         window->_vfd->showToneInfo();
+                                     }
+                                 });
                          });
     }
 
     void MainComponent::showGotoPatchDialog()
     {
         showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
-                              [this](int program)
+                              [window = juce::Component::SafePointer<MainComponent>(this)](int program)
                               {
-                                  _session.run([this, program]
-                                               { _controller.sendProgramChangeAndGetSinglePatchFromSynth(program); });
+                                  if (window != nullptr) // else closed by its host meanwhile [RQ-VST-003]
+                                  {
+                                      window->_session.run(
+                                          [&controller = window->_controller, program]
+                                          { controller.sendProgramChangeAndGetSinglePatchFromSynth(program); });
+                                  }
                               });
     }
 
     void MainComponent::showStorePatchDialog()
     {
         showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
-                              [this](int program)
-                              { _session.run([this, program] { _controller.storeSinglePatchToSynth(program); }); });
+                              [window = juce::Component::SafePointer<MainComponent>(this)](int program)
+                              {
+                                  if (window != nullptr) // else closed by its host meanwhile [RQ-VST-003]
+                                  {
+                                      window->_session.run([&controller = window->_controller, program]
+                                                           { controller.storeSinglePatchToSynth(program); });
+                                  }
+                              });
     }
 
     void MainComponent::showSavePatchDialog()
@@ -1157,8 +1263,8 @@ namespace xplorer::app
                         "Unable to create a new patch: " + file.getFullPathName() + " is missing.");
                     break;
                 }
-                _session.run([this, path = file.getFullPathName().toStdString()]
-                             { _controller.loadXplorerTone(path); },
+                _session.run([&controller = _controller, path = file.getFullPathName().toStdString()]
+                             { controller.loadXplorerTone(path); },
                              [](const std::string& reason)
                              {
                                  juce::AlertWindow::showMessageBoxAsync(
@@ -1195,14 +1301,7 @@ namespace xplorer::app
                 _shortcutActions[SHORTCUT_ID_PATCH_RANDOM]();
                 break;
             case PatchSynchronize:
-                // Re-fetch the current patch from the synth, the same call
-                // Go to / Store already make.
-                // [RQ-GUI-008, ADR-JUC-032 (DEC-JUC-101)]
-                _session.run([this]
-                             {
-                                 _controller.sendProgramChangeAndGetSinglePatchFromSynth(
-                                     _controller.currentProgramNumber());
-                             });
+                synchronizeWithSynth(); // [RQ-GUI-008, ADR-JUC-032 (DEC-JUC-101)]
                 break;
             case ToolsSettings:
                 openSettingsDialog();
@@ -1225,16 +1324,7 @@ namespace xplorer::app
                 displayCharacterTest();
                 break;
             case HelpAbout:
-                // Name and version from the build, not from a literal: this
-                // call site is the RQ-GUI-025 defect RQ-BLD-016 closes at its
-                // root. [RQ-BLD-015, RQ-BLD-016]
-                showAboutDialog(productNameAndVersion());
-                // Reference AboutForm.OnLoad() greets the synth the moment the
-                // About window is shown (XpanderController.cs:756, called from
-                // AboutForm.cs:90); the JUCE port already carries a faithful
-                // sendGreetingsToSynth() but nothing called it here — this was
-                // the missing link. [RQ-GUI-076, RQ-CTL-061]
-                _session.run([this] { _controller.sendGreetingsToSynth(); });
+                showAbout();
                 break;
             // The three Help URLs, opened in the system browser exactly as the
             // reference's OpenBrowserWithUrl does — no update check of our own.
@@ -1271,12 +1361,28 @@ namespace xplorer::app
     {
         // The dialog stops the controller: never during a command. [RQ-VST-025]
         _session.whenIdle(
-            [this]
+            [window = juce::Component::SafePointer<MainComponent>(this)]
             {
-                showSettingsDialog(_session,
-                                   [this](int argb) { updateLedColour(argb); }, // [RQ-GUI-025]
-                                   [this](const BlockPalette& palette)
-                                   { updateBlockPalette(palette); }); // [RQ-GUI-046]
+                if (window == nullptr || window->_settingsDialog != nullptr)
+                {
+                    return;
+                }
+                window->_settingsDialog =
+                    showSettingsDialog(window->_session,
+                                       [window](int argb) // [RQ-GUI-025]
+                                       {
+                                           if (window != nullptr)
+                                           {
+                                               window->updateLedColour(argb);
+                                           }
+                                       },
+                                       [window](const BlockPalette& palette) // [RQ-GUI-046]
+                                       {
+                                           if (window != nullptr)
+                                           {
+                                               window->updateBlockPalette(palette);
+                                           }
+                                       });
             });
     }
 
@@ -1408,7 +1514,7 @@ namespace xplorer::app
         switch (_controller.determineSysexFileType(path))
         {
             case model::SysexFileType::SingleTone:
-                _session.run([this, path] { _controller.loadXplorerTone(path); }, // [RQ-CTL-001]
+                _session.run([&controller = _controller, path] { controller.loadXplorerTone(path); }, // [RQ-CTL-001]
                              [](const std::string& reason)
                              {
                                  juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
@@ -1425,11 +1531,11 @@ namespace xplorer::app
                     "in the synth's memory. Proceed?",
                     "Restore", "Cancel", nullptr,
                     juce::ModalCallbackFunction::create(
-                        [this, path](int result)
+                        [window = juce::Component::SafePointer<MainComponent>(this), path](int result)
                         {
-                            if (result == MODAL_RESULT_FIRST_BUTTON)
+                            if (result == MODAL_RESULT_FIRST_BUTTON && window != nullptr)
                             {
-                                restoreBank(path);
+                                window->restoreBank(path);
                             }
                         }));
                 break;
@@ -1474,7 +1580,7 @@ namespace xplorer::app
         const auto line1="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         const auto line2="0123456789<>()[]/+-*$'";
         // Send to Xpander hardware. [RQ-GUI-082]
-        _session.run([this, line1, line2] { _controller.sendDisplayCharacterTestToSynth(line1, line2); });
+        _session.run([&controller = _controller, line1, line2] { controller.sendDisplayCharacterTestToSynth(line1, line2); });
         // Display on app VFD for alignment verification. [RQ-GUI-082]
         _vfd->displayCharacters(line1, line2);
     }

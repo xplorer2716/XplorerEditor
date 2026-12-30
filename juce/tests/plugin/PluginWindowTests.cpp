@@ -1,0 +1,193 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "PluginFixture.hpp"
+#include "SettingsDialog.hpp"
+#include "XplorerLookAndFeel.hpp"
+#include "xplorer/app/ControlTable.hpp"
+
+#include <algorithm>
+#include <cstdlib>
+
+// The window of the plugin.
+// [RQ-VST-018, RQ-VST-019, RQ-VST-020, RQ-VST-022, ADR-VST-001 (DEC-VST-011, DEC-VST-013)]
+
+using namespace xplorer;
+using testing::SYNTH_OUT;
+using Fixture = testing::PluginFixture;
+
+namespace
+{
+    std::unique_ptr<juce::AudioProcessorEditor> openWindow(app::Processor& processor)
+    {
+        return std::unique_ptr<juce::AudioProcessorEditor>(processor.createEditor());
+    }
+
+    template <typename Kind, typename Visitor>
+    void visit(juce::Component& component, const Visitor& visitor)
+    {
+        for (auto* child : component.getChildren())
+        {
+            if (auto* found = dynamic_cast<Kind*>(child))
+            {
+                visitor(*found);
+            }
+            visit<Kind>(*child, visitor);
+        }
+    }
+
+    std::vector<juce::Button*> shortcutButtons(juce::Component& window)
+    {
+        std::vector<juce::Button*> found;
+        visit<juce::Button>(window,
+                            [&](juce::Button& button)
+                            {
+                                if (button.getName().startsWith("bt"))
+                                {
+                                    found.push_back(&button);
+                                }
+                            });
+        std::ranges::sort(found, {}, &juce::Component::getX);
+        return found;
+    }
+
+    bool hasText(juce::Component& component, const juce::String& text)
+    {
+        bool isFound = false;
+        visit<juce::Label>(component, [&](const juce::Label& label) { isFound = isFound || label.getText() == text; });
+        return isFound;
+    }
+}
+
+SCENARIO("The plugin shows nine shortcut buttons under the display", "[RQ-VST-018]")
+{
+    GIVEN("the window of a plugin")
+    {
+        Fixture f;
+        const auto window = openWindow(*f.processor);
+        const auto buttons = shortcutButtons(*window);
+        CHECK(window->getWidth() == app::LOGICAL_CANVAS_WIDTH);
+
+        THEN("they are aligned, apart, and synchronize comes before the settings")
+        {
+            REQUIRE(buttons.size() == 9);
+            for (std::size_t i = 1; i < buttons.size(); ++i)
+            {
+                CHECK(buttons[i]->getX() - buttons[i - 1]->getX() == buttons[1]->getX() - buttons[0]->getX());
+                CHECK(buttons[i]->getX() >= buttons[i - 1]->getRight());
+                CHECK(buttons[i]->getY() == buttons[0]->getY());
+            }
+            CHECK(buttons[7]->getName() == "btSynchronize");
+            CHECK(buttons[8]->getName() == "btSettings");
+        }
+
+        WHEN("the synchronize button is clicked")
+        {
+            buttons[7]->onClick();
+            f.loop->deliverUntilIdle(f.processor->session());
+            THEN("the patch is asked for")
+            {
+                const auto sent = f.backend->sentMessages(SYNTH_OUT);
+                CHECK(std::ranges::any_of(sent, [](const auto& message)
+                                          { return message.bytes().size() == 7 && message[3] == 0x00; }));
+            }
+        }
+        // For a look at it by the owner.
+        if (const auto path = juce::SystemStats::getEnvironmentVariable("XPL_PLUGIN_PICTURE", {}); path.isNotEmpty())
+        {
+            juce::File(path).deleteFile(); // a stream adds to a file
+            juce::FileOutputStream stream{juce::File(path)};
+            juce::PNGImageFormat().writeImageToStream(
+                window->createComponentSnapshot(window->getLocalBounds(), true, 1.0F), stream);
+        }
+    }
+}
+
+SCENARIO("The window keeps its proportions and its size", "[RQ-VST-019]")
+{
+    GIVEN("a window made larger")
+    {
+        constexpr int WIDTH = 1600;
+        Fixture f;
+        auto window = openWindow(*f.processor);
+        const double proportions = static_cast<double>(window->getWidth()) / window->getHeight();
+        window->setBoundsConstrained(window->getBounds().withWidth(WIDTH).withHeight(1400));
+        CHECK(std::abs(static_cast<double>(window->getWidth()) / window->getHeight() - proportions) < 0.01);
+        const auto size = window->getBounds();
+
+        WHEN("it is closed and reopened")
+        {
+            window.reset();
+            window = openWindow(*f.processor);
+            THEN("it has the same size")
+            {
+                CHECK(std::abs(window->getWidth() - size.getWidth()) <= 1);
+                CHECK(std::abs(window->getHeight() - size.getHeight()) <= 1);
+            }
+        }
+    }
+}
+
+SCENARIO("Closing one window leaves the look of the others", "[RQ-VST-022]")
+{
+    GIVEN("two plugins and their windows")
+    {
+        Fixture first;
+        Fixture second;
+        auto firstWindow = openWindow(*first.processor);
+        const auto secondWindow = openWindow(*second.processor);
+
+        WHEN("the first window and its plugin go")
+        {
+            firstWindow.reset();
+            first.processor.reset();
+            THEN("the second keeps the look of Xplorer")
+            {
+                CHECK(dynamic_cast<app::XplorerLookAndFeel*>(&secondWindow->getLookAndFeel()) != nullptr);
+            }
+        }
+    }
+}
+
+SCENARIO("The settings of a plugin have neither automation input nor CC table", "[RQ-VST-020]")
+{
+    GIVEN("the settings window of each product")
+    {
+        Fixture plugin;
+        auto ports = std::make_unique<common::midi::MockMidiBackend>();
+        app::Session application(std::move(ports), std::make_unique<settings::InMemorySettingsService>(), nullptr, "TEST");
+        const auto isShown = [](app::Session& session, const juce::String& text)
+        {
+            const std::unique_ptr<juce::DialogWindow> window(app::showSettingsDialog(session, {}, {}));
+            return hasText(*window, text);
+        };
+
+        THEN("only the application shows them, and both choose the synth output")
+        {
+            for (const auto* text : {"Automation input", "MIDI automation table"})
+            {
+                CHECK(isShown(application, text));
+                CHECK_FALSE(isShown(plugin.processor->session(), text));
+            }
+            CHECK(isShown(plugin.processor->session(), "Synth output"));
+        }
+    }
+}
+
+SCENARIO("A plugin removed while its settings are open closes them", "[RQ-VST-003]")
+{
+    GIVEN("a plugin window with its settings open")
+    {
+        Fixture f;
+        auto window = openWindow(*f.processor);
+        shortcutButtons(*window).back()->onClick();
+        const int openWindows = juce::TopLevelWindow::getNumTopLevelWindows();
+        REQUIRE(openWindows >= 1);
+
+        WHEN("the host removes the plugin")
+        {
+            window.reset();
+            f.processor.reset();
+            THEN("the dialog has gone") { CHECK(juce::TopLevelWindow::getNumTopLevelWindows() == openWindows - 1); }
+        }
+    }
+}

@@ -11,6 +11,8 @@
 
 #include "xplorer/app/Session.hpp"
 
+#include <juce_gui_basics/juce_gui_basics.h>
+
 #include <functional>
 
 namespace xplorer::app
@@ -21,6 +23,7 @@ namespace xplorer::app
     /// close (snapshot restore). `onLedColourChanged` carries a 32-bit ARGB
     /// value, `onBlockPaletteChanged` the resolved palette.
     /// [ADR-JUC-020 (DEC-JUC-038, DEC-JUC-113)]
-    void showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
+    /// Returns the window, which deletes itself when it closes.
+    juce::DialogWindow* showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged);
 }

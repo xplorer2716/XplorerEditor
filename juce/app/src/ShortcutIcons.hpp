@@ -23,7 +23,8 @@ namespace xplorer::app
         LoadFile,         ///< open folder — a third floppy would not read at 29 px
         SaveFile,         ///< floppy disk
         StoreToSynth,     ///< the same floppy, in the accent red
-        MidiSettings      ///< DIN-5 socket: keyway on top, five pins on the lower arc
+        MidiSettings,     ///< DIN-5 socket: keyway on top, five pins on the lower arc
+        Synchronize       ///< two arrows in a circle; in the plugin only [RQ-VST-018]
     };
 
     /// An icon splits into what is stroked and what is filled, because the two

@@ -19,6 +19,7 @@ namespace xplorer::app
         void paint(juce::Graphics& g) override;
 
     private:
+        Processor& _owner;
         MainComponent _canvas;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginWindow)

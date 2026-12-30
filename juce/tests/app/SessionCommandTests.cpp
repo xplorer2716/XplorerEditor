@@ -2,6 +2,7 @@
 
 #include "xplorer/app/Session.hpp"
 
+#include "../support/MessageLoop.hpp"
 #include "../support/SimulatedXpander.hpp"
 #include "common/midi/MockMidiBackend.hpp"
 
@@ -14,49 +15,13 @@
 // send what the application sends. [RQ-VST-012, RQ-VST-025, ADR-VST-001 (DEC-VST-009)]
 
 using namespace xplorer;
+using testing::MessageLoop;
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 
 namespace
 {
     constexpr auto SYNTH_OUT = "Synth Out";
-
-    /// A message loop: posted from any thread, delivered on that of the test.
-    class MessageLoop final : public midiapp::controller::EventDispatcher
-    {
-    public:
-        void post(std::function<void()> action) override
-        {
-            const std::lock_guard lock(_mutex);
-            _actions.push_back(std::move(action));
-        }
-        void deliver()
-        {
-            std::vector<std::function<void()>> actions;
-            {
-                const std::lock_guard lock(_mutex);
-                actions = std::exchange(_actions, {});
-            }
-            for (const auto& action : actions)
-            {
-                action();
-            }
-        }
-        void deliverUntilIdle(const app::Session& session)
-        {
-            constexpr int ATTEMPTS = 10000;
-            for (int i = 0; i < ATTEMPTS && session.isBusy(); ++i)
-            {
-                deliver();
-                std::this_thread::sleep_for(1ms);
-            }
-            deliver();
-        }
-
-    private:
-        std::mutex _mutex;
-        std::vector<std::function<void()>> _actions;
-    };
 
     struct Fixture
     {

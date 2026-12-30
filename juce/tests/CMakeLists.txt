@@ -231,7 +231,8 @@ if(XPL_BUILD_APP)
     add_executable(xpl_tests_plugin
         plugin/ProcessorTests.cpp
         plugin/HostParametersTests.cpp
-        plugin/ProjectStateTests.cpp)
+        plugin/ProjectStateTests.cpp
+        plugin/PluginWindowTests.cpp)
     target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
         $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
     target_compile_definitions(xpl_tests_plugin PRIVATE

@@ -14,8 +14,10 @@ namespace xplorer::app
 
     // [RQ-VST-019]
     PluginWindow::PluginWindow(Processor& processor)
-        : juce::AudioProcessorEditor(processor), _canvas(processor.session())
+        : juce::AudioProcessorEditor(processor), _owner(processor), _canvas(processor.session())
     {
+        // Read first: each step below gives the window a size of its own.
+        const int width = processor.windowWidth() > 0 ? processor.windowWidth() : LOGICAL_CANVAS_WIDTH;
         addAndMakeVisible(_canvas);
         setResizable(true, true);
         getConstrainer()->setFixedAspectRatio(static_cast<double>(LOGICAL_CANVAS_WIDTH) / LOGICAL_CANVAS_HEIGHT);
@@ -23,13 +25,14 @@ namespace xplorer::app
                         juce::roundToInt(LOGICAL_CANVAS_HEIGHT * SMALLEST_SCALE),
                         juce::roundToInt(LOGICAL_CANVAS_WIDTH * LARGEST_SCALE),
                         juce::roundToInt(LOGICAL_CANVAS_HEIGHT * LARGEST_SCALE));
-        setSize(LOGICAL_CANVAS_WIDTH, LOGICAL_CANVAS_HEIGHT);
+        setSize(width, width * LOGICAL_CANVAS_HEIGHT / LOGICAL_CANVAS_WIDTH); // within the limits above
     }
 
     // [RQ-VST-019]
     void PluginWindow::resized()
     {
         _canvas.setTransform(canvasTransform(getLocalBounds()));
+        _owner.setWindowWidth(getWidth());
     }
 
     // Bars when a host imposes other proportions. [RQ-VST-019]
