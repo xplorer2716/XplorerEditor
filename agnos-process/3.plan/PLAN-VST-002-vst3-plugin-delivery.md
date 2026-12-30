@@ -142,3 +142,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Assignee**: AI, look checked by a human
 - **Verification**: Suite 238/238, 0 skipped, no existing test modified; the new tests repeated 16 times in parallel without a failure. In the application and in the plugin: 1/3, 2/3 and 3/3 on the VFD, no window opened, a menu command and a dropped file refused meanwhile, the bank then one resynchronization sent. A reception that stops leaves the panel usable. A plugin removed during a transfer goes within a second. Picture of the VFD looked at.
 - **Assumptions**: The former window of a restoration was modal (`enterModalState()` in JUCE), that of a reception was not: both behaviours are kept.
+
+### TASK-VST-015: Refuse to close while a bank is sent
+- **Tier**: M
+- **Status**: In Progress
+- **Description**: Keep the application open until the bank is sent; put its class in a file of its own, for testing it.
+- **Requirement refs**: RQ-GUI-085
+- **ADR refs**: ADR-VST-001 (DEC-VST-002, DEC-VST-014)
+- **Acceptance Criteria** (Gherkin): those of RQ-GUI-085.
+- **Dependencies**: TASK-VST-014
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: None

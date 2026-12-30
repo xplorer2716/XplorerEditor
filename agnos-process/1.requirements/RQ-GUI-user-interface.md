@@ -168,7 +168,7 @@ Long operations (all-data dump backup/restore, get-all-patches) shall run off th
   3. empty;
   4. and 5. `PLEASE WAIT UNTIL THE` / `END BEFORE EDITING`.
 - **Edits**:
-  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window of the system (move, size, close) still works. The former window of the application, modal, blocked them already; that of a reception did not.
+  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window can still be moved, resized and minimised, but not closed (RQ-GUI-085). The former window of the application, modal, blocked them already; that of a reception did not.
   - WHILE a bank is **received**, edits stay possible, as today: the synthesizer can stop answering, and a blocked panel would then stay so. Only the advice is shown.
 - **End**: WHEN the transfer ends, the VFD SHALL show the program and the name of the patch again. IF it fails, THEN the reason SHALL be shown in a message, as today.
 - **Cancellation**: none, as today.
@@ -180,6 +180,25 @@ Long operations (all-data dump backup/restore, get-all-patches) shall run off th
   - Given a reception in progress, When the synthesizer stops answering, Then the panel can still be used.
   - Given any count from 0 to the total, When the lines are made, Then each one holds in 22 characters.
 - **Dependencies**: RQ-GUI-020, RQ-GUI-026, RQ-GUI-049, RQ-DSN-* (VFD, ADR-JUC-023), RQ-VST-025; ADR-VST-001 (DEC-VST-014)
+
+### RQ-GUI-085: Closing refused while a bank is sent
+
+- **Category**: Functional
+- **EARS Type**: Unwanted-behavior
+- **Statement**: IF the user asks to close the application while a bank is sent to the synthesizer, THEN the application SHALL stay open, continue the transfer, and bring its window to the front.
+- **Requests concerned**: the close button of the window, its key (Alt+F4, Cmd+Q), File > Exit, and a request of the system.
+- **Information of the user**: the VFD, brought to the front, already shows the progress and the advice to wait (RQ-GUI-084); no message box.
+- **After the transfer**: the application stays open; the user closes it as usual.
+- **Not concerned**:
+  - a reception: the synthesizer can stop answering, and its memory is not changed;
+  - the plugin: closing its window does not stop the transfer, and a host that removes the plugin cannot be refused, so the transfer is then interrupted.
+- **Rationale**: an interrupted restoration leaves the memory of the synthesizer half replaced; decision of the owner, 2026-12-30.
+- **Priority**: Must
+- **Acceptance Criteria**:
+  - Given a bank being sent by the application, When a close is asked, Then the application does not quit and all the patches of the bank are sent.
+  - Given the transfer has ended, When a close is asked, Then the application quits.
+  - Given a reception in progress, When a close is asked, Then the application quits.
+- **Dependencies**: RQ-GUI-026, RQ-GUI-084
 
 ### RQ-GUI-027: Copy and paste of page-family instances
 
