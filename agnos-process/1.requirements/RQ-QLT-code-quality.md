@@ -414,6 +414,24 @@ Origin: SonarCloud scan of branch `dev`, analysis 2026-10-09 — 324 OPEN issues
   - **And** the test suite passes with no test modified to force a pass
 - **Dependencies**: RQ-QLT-016, RQ-QLT-018, RQ-TST-*
 
+### RQ-QLT-020: Source structure extraction from syntax trees
+
+- **Category**: Non-Functional
+- **NFR Type**: Maintainability
+- **EARS Type**: Ubiquitous
+- **Statement**: The repository SHALL provide a command that lists, from the
+  syntax tree of the C++ sources Git knows, the types, their relations, the
+  uses of a name with their enclosing function, the mutable shared variables
+  and the includes, for this project or another one.
+- **Metric**: 5 kinds of answer; 0 file of a build folder read
+- **Measurement Method**: `python -m unittest discover .claude/skills/code-model/tests`
+- **Priority**: Should
+- **Acceptance Criteria**:
+  - **Given** a Git repository with a tracked and an ignored C++ file
+  - **When** the command reads it
+  - **Then** the five kinds of answer describe the tracked file only
+- **Dependencies**: None
+
 ### Triage record for PLAN-QLT-003 (RQ-QLT-016)
 
 Policy: an issue located in a **test file** is accepted, not fixed — the tests
