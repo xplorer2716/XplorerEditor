@@ -5,7 +5,7 @@ Proposed
 
 ## Context
 FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
-the sending queue is not bounded, and one paged control stands for several parameters (`docs/vst3-analysis.md`). SuperJX,
+the sending queue is not bounded, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
 of the same owner, already ships both products; its decisions are reused where the synthesizer allows it. The plugin
 window follows the design system (RQ-DSN-*, ADR-JUC-014).
 

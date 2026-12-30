@@ -2,7 +2,7 @@
 
 ## Overview
 XplorerEditor delivered as a VST3 plugin beside the standalone application, for automating and recalling the sound of an
-Oberheim Xpander or Matrix-12 from a host. Analysis: `docs/vst3-analysis.md`. Decisions: ADR-VST-001.
+Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`. Decisions: ADR-VST-001.
 
 ## Stakeholders
 - **Owner**: xplorer2716

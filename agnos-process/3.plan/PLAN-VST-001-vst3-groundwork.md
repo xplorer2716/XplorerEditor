@@ -32,7 +32,7 @@ Prepares the VST3 plugin: tool to read the code, analysis against SuperJX, requi
 - **Acceptance Criteria** (Gherkin): Given both repositories, When the analysis is read, Then each obstacle names its place in the code and its effect in a host.
 - **Dependencies**: TASK-VST-001
 - **Assignee**: AI
-- **Verification**: `docs/vst3-analysis.md`: 10 obstacles with their place; 207 host parameters counted from `XpanderTone::initializeParameterMap()` and its generated file.
+- **Verification**: `agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`: 10 obstacles with their place; 207 host parameters counted from `XpanderTone::initializeParameterMap()` and its generated file.
 - **Assumptions**: No test: a document, no code.
 
 ### TASK-VST-003: Write the VST3 requirements

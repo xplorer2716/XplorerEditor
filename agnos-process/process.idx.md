@@ -30,6 +30,7 @@ RQ-VST-024|228-238||Delay of automated changes
 RQ-VST-025|239-249||Message thread availability
 RQ-VST-026|250-260||Acceptance by VST3 hosts
 RQ-VST-027|261-270||Delivery of both products
+@agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md
 @agnos-process/1.requirements/RQ-BLD-build-tooling.md
 FTR-BLD-001|1-281||Build System & Tooling
 RQ-BLD-001|3-6||CMake build with a pinned JUCE dependency
