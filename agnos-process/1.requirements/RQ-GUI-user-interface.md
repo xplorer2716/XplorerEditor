@@ -147,6 +147,39 @@ The UI shall provide the reference dialog workflows: settings (MIDI / UI / rando
 ### RQ-GUI-026: Long operations off the message thread
 
 Long operations (all-data dump backup/restore, get-all-patches) shall run off the message thread with progression display and shall keep the UI responsive (no event pumping); cancellation where the reference offers it.
+- *Amended 2026-12-30 (owner decision, session VST):* the progression is shown on the VFD, no longer in a window, in the application and in the plugin alike: RQ-GUI-084.
+
+### RQ-GUI-084: Transfer progress on the VFD
+
+- **Category**: Functional
+- **EARS Type**: State-driven
+- **Statement**: WHILE a bank is exchanged with the synthesizer, the application and the plugin SHALL show its progress on the VFD, without any progress window.
+- **Products and transfers**:
+
+| Transfer | Application | Plugin | First line of the VFD | Total |
+|---|---|---|---|---|
+| Restore a bank to the synthesizer | yes | yes, by loading a bank file | `SENDING BANK n/total` | messages of the file |
+| Back up all data | yes | no | `RECEIVING BANK n/total` | single and multi patches |
+| Get all single patches | yes | no | `RECEIVING n/total` | single patches |
+
+- **Content**, on the five lines of 22 characters:
+  1. the transfer, the number done and the total;
+  2. a bar over the whole width, `=` for the part done, `-` for the rest;
+  3. empty;
+  4. and 5. `PLEASE WAIT UNTIL THE` / `END BEFORE EDITING`.
+- **Edits**:
+  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window of the system (move, size, close) still works. The present window of the application already blocks them.
+  - WHILE a bank is **received**, edits stay possible, as today: the synthesizer can stop answering, and a blocked panel would then stay so. Only the advice is shown.
+- **End**: WHEN the transfer ends, the VFD SHALL show the program and the name of the patch again. IF it fails, THEN the reason SHALL be shown in a message, as today.
+- **Cancellation**: none, as today.
+- **Rationale**: owner decision of 2026-12-30: one display for both products, and no window over that of a host.
+- **Priority**: Should
+- **Acceptance Criteria**:
+  - Given a bank file of three patches, When its restoration is confirmed in the application, then in the plugin, Then each one shows 1/3, 2/3 and 3/3 on its VFD, opens no window, and shows the patch again at the end.
+  - Given a restoration in progress, When the user clicks a knob or uses a menu key, Then nothing changes.
+  - Given a reception in progress, When the synthesizer stops answering, Then the panel can still be used.
+  - Given any count from 0 to the total, When the lines are made, Then each one holds in 22 characters.
+- **Dependencies**: RQ-GUI-020, RQ-GUI-026, RQ-GUI-049, RQ-DSN-* (VFD, ADR-JUC-023), RQ-VST-025; ADR-VST-001 (DEC-VST-014)
 
 ### RQ-GUI-027: Copy and paste of page-family instances
 
@@ -174,6 +207,8 @@ WHEN the user opens the save-patch dialog (File → Save, or the "save patch" sh
 - **Dependencies:** RQ-GUI-021, RQ-CTL-002, RQ-CTL-003, RQ-CTL-004.
 
 ### RQ-GUI-078: Progress bar fill in the LED colour
+
+*Retired once RQ-GUI-084 is implemented: no progress bar remains.*
 
 *(specified 2026-08-26, session GUI — owner report)* — **A progress bar's fill colour SHALL be the LookAndFeel's `ledColour()`, like every other accent-coloured control.** **Category:** Functional. **EARS type:** Ubiquitous. Every progress bar shown by a RQ-GUI-026 long-operation display — the event-driven `ProgressWindow` (backup, get-all-single-patches) and the blocking-loop `juce::ThreadWithProgressWindow` (restore) alike — SHALL render its value/fill in `XplorerLookAndFeel::ledColour()`, the same runtime-owned accent the rotary knobs, tick boxes and radio buttons already use (ADR-JUC-011), not an untokenised `LookAndFeel_V4` default.
 - *Rationale:* neither progress bar had a `juce::ProgressBar` colour set anywhere, so both fell back to `LookAndFeel_V4`'s own default fill — the one remaining accent-bearing control that did not follow a user re-theme (ADR-JUC-020). The colour is read live via the LookAndFeel rather than baked as a design-system token, for the same reason RQ-GUI-067 gives for the shortcut-button hover: `ledColour` is the single runtime source of truth and the user can change it.

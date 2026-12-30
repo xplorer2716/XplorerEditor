@@ -130,3 +130,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Assignee**: AI
 - **Verification**: Suite 234/234 in Debug and in Release, 0 skipped; validator 47/47 in both. Windows archive made by the script: application and plugin; without the plugin, the script stops with exit code 1. 15 workflows regenerated, check and tests of the generator passed. Inventory: VST 3 SDK and validator added. Not run: the Linux and macOS branches of the script and any workflow; the first push of the branch will.
 - **Assumptions**: The version check of the project reports files of local build folders only; the repository has none.
+
+### TASK-VST-014: Show the transfer progress on the VFD
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: In both products, follow the transfers of a bank on the VFD, and remove the two progress windows with their code.
+- **Requirement refs**: RQ-GUI-084, RQ-GUI-026, RQ-GUI-078, RQ-DSN-*
+- **ADR refs**: ADR-VST-001 (DEC-VST-009, DEC-VST-014), ADR-JUC-023
+- **Acceptance Criteria** (Gherkin): those of RQ-GUI-084, And the messages sent by a restoration are the same as before.
+- **Dependencies**: TASK-VST-012
+- **Assignee**: AI, look checked by a human
+- **Verification**: Pending
+- **Assumptions**: None

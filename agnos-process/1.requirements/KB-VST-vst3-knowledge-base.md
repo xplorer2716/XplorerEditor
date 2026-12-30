@@ -59,7 +59,7 @@ A dump carries a program number. `storeSinglePatchToSynth()` sends the dump **an
 
 ## Rule of scope
 
-The VST3 work does not change the behaviour of the application (owner, 2026-12-30). A potential defect found on the way is added to the list of `KB-VST-transmit-queue-report.md`, not corrected.
+The VST3 work does not change the behaviour of the application (owner, 2026-12-30). One exception, asked by the owner: the progress of a transfer on the VFD (RQ-GUI-084). A potential defect found on the way is added to the list of `KB-VST-transmit-queue-report.md`, not corrected.
 
 ## Where things are in XplorerEditor
 

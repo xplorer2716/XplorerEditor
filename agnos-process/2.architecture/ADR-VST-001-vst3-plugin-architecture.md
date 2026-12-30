@@ -63,6 +63,10 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 - **Statement**: The window SHALL receive the list of its commands from its product, menu bar or extra buttons, for showing no menu in a host (RQ-VST-018, RQ-VST-019, RQ-VST-020).
 - **Rationale**: The actions already have one implementation each. The new button uses a vector icon (ADR-GUI-001) and design tokens (ADR-JUC-014), after a mockup approved by the owner.
 
+### DEC-VST-014: Transfer progress through the session
+- **Statement**: The `Session` SHALL report the progress of a bank transfer to the window, which shows it on the VFD in both products, for replacing `ProgressWindow` and `juce::ThreadWithProgressWindow` (RQ-GUI-084).
+- **Rationale**: Decision of the owner. The restoration of the application then runs on the command thread of DEC-VST-009, for this command only: its other commands keep their present thread. Approved by the owner on 2026-12-30.
+
 ## Consequences
 - **Easier**: one code for both products; recall of the sound with the project.
 - **Harder**: the session leaves `MainComponent` (1620 lines), the riskiest step; it comes first, without a change of behaviour.
