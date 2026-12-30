@@ -11,7 +11,7 @@
 ## AGNOS traceability
 
 <!--
-If this change touches process/-managed areas, or was prepared with the
+If this change touches agnos-process/-managed areas, or was prepared with the
 help of an AI coding agent (RQ-GOV-003), list the requirement / ADR / task
 IDs it implements below. Write "N/A" only for changes with no traceable
 requirement (e.g. a typo fix) — see CONTRIBUTING.md.
@@ -35,7 +35,7 @@ requirement (e.g. a typo fix) — see CONTRIBUTING.md.
 - [ ] I have read the [Code of Conduct](../CODE_OF_CONDUCT.md).
 - [ ] I have read [CONTRIBUTING.md](../CONTRIBUTING.md).
 - [ ] The project builds and its tests pass locally.
-- [ ] Documentation (`README.md`, `process/`) is updated if this change affects it.
+- [ ] Documentation (`README.md`, `agnos-process/`) is updated if this change affects it.
 - [ ] **If this PR was prepared with the help of an AI coding agent** (GitHub Copilot, Claude Code, or similar), **I confirm it followed the AGNOS process** described in [CONTRIBUTING.md](../CONTRIBUTING.md) — the traceability IDs above are filled in accordingly.
 
 ## Screenshots

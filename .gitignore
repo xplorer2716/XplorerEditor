@@ -151,3 +151,4 @@ __pycache__/
 
 # Node.js modules (in case any tooling or CI uses npm)
 node_modules/
+agnos-process/_sessionstate/session.yaml
