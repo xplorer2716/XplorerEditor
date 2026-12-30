@@ -16,6 +16,18 @@ Memory saved first: 100 single and 100 multi patches, complete. Nothing was writ
 | V5 matrix during automation | right | 40 random edits, 474 messages, shortest interval 20.3 ms; the messages sent rebuild the matrix of the editor |
 | V6 commands | right | go to 41, next, previous, go to 0: each call returns in less than 0.1 ms, the command ends after 205 ms; each patch received equals the saved memory |
 
+## 2026-12-30, V7, with the owner
+
+| Point | Result | How |
+|---|---|---|
+| Notes of the host reach the synthesizer | right | two chords heard |
+| Notes end when the output is closed | right | second chord ended, no note left; 8 notes started, 8 ended, before the closing |
+| Pedal | **sent, not heard** | `B0 40 7F` then `B0 40 00` sent; the first chord, held 2 s more by the pedal alone, seemed as long as the second (3 to 4 s) |
+
+The pedal leaves the plugin as from any keyboard. Whether this Xpander follows controller 64 depends on the instrument,
+which was not checked: to try with a pedal on a MIDI keyboard. Two first trials gave no sound; its cause, on the side of the
+synthesizer, was found by the owner.
+
 ## Limits
 
 - V5 checks the messages that were sent, not the matrix of the synthesizer: V9 does it.
@@ -29,4 +41,4 @@ Memory saved first: 100 single and 100 multi patches, complete. Nothing was writ
 
 ## Left
 
-V7 with the owner, then V9 to V11 (V8 with them), and the comparison of the whole memory.
+The pedal of V7 on a keyboard; V8 to V11; the comparison of the whole memory.

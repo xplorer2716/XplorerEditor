@@ -164,5 +164,5 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Acceptance Criteria** (Gherkin): those of RQ-TST-009.
 - **Dependencies**: TASK-VST-015
 - **Assignee**: AI; V7 heard by a human
-- **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 to V11 pending
+- **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 right for the notes, the pedal sent but not heard; V8 to V11 pending
 - **Assumptions**: None
