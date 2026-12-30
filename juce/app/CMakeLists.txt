@@ -45,6 +45,7 @@ juce_add_plugin(XplorerApp
 target_sources(XplorerApp PRIVATE
     src/Processor.cpp
     src/HostParameters.cpp
+    src/ProjectState.cpp
     src/PluginWindow.cpp
     src/DesignTokens.hpp
     src/SessionFactory.cpp

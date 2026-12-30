@@ -92,6 +92,7 @@ namespace xplorer::app
         void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) override;
         void onMidiActivity(controller::EnumMidiDevice device) override;
         void onBusyChanged(bool isBusy) override;
+        void onNotice(const std::string& text) override;
 
         void openSettingsDialog();
         /// The window's current content width, or 0 when not yet parented —

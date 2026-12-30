@@ -2,6 +2,7 @@
 // [RQ-VST-003, ADR-VST-001 (DEC-VST-001)]
 #include "xplorer/app/Session.hpp"
 
+#include "common/midi/ReservedMidiBackend.hpp"
 #include "midiapp/service/Logger.hpp"
 #include "xplorer/app/MidiAutomationTable.hpp"
 #include "xplorer/model/XpanderTone.hpp"
@@ -139,7 +140,16 @@ namespace xplorer::app
     // [RQ-VST-017]
     void Session::applySettings()
     {
-        const auto apply = [this] { applyMidiSettings(_controller, *_settingsService); };
+        const auto apply = [this]
+        {
+            if (_product == Product::Plugin)
+            {
+                // A project without a port must close that of the former one,
+                // and the output reserved here be free again. [RQ-VST-010]
+                _controller.closeMidiDevices();
+            }
+            applyMidiSettings(_controller, *_settingsService);
+        };
         if (_portChangeWrapper)
         {
             _portChangeWrapper(apply);
@@ -147,6 +157,37 @@ namespace xplorer::app
         else
         {
             apply();
+        }
+        if (_product == Product::Plugin)
+        {
+            reportClosedOutput();
+        }
+    }
+
+    // [RQ-VST-013, RQ-VST-015]
+    void Session::reportClosedOutput()
+    {
+        const auto& name = _settingsService->allUsersSettings().midiConfig.synthOutputDeviceName;
+        if (!name.empty() && !_controller.hasSynthOutput())
+        {
+            notify("MIDI output \"" + name
+                   + (common::midi::ReservedMidiBackend::isReserved(name)
+                          ? "\" is already used by another Xplorer plugin."
+                          : "\" is not available.")
+                   + " Nothing is sent to the synthesizer.");
+        }
+    }
+
+    // [RQ-VST-013, RQ-VST-014]
+    void Session::notify(const std::string& text)
+    {
+        if (_audience->listener != nullptr)
+        {
+            _audience->listener->onNotice(text);
+        }
+        else
+        {
+            _waitingNotice = text;
         }
     }
 
@@ -246,5 +287,9 @@ namespace xplorer::app
     void Session::setListener(SessionListener* listener)
     {
         _audience->listener = listener;
+        if (listener != nullptr && !_waitingNotice.empty())
+        {
+            listener->onNotice(std::exchange(_waitingNotice, {}));
+        }
     }
 }

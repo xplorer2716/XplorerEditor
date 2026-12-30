@@ -230,7 +230,8 @@ if(XPL_BUILD_APP)
     # [RQ-VST-001, RQ-VST-003, RQ-VST-026]
     add_executable(xpl_tests_plugin
         plugin/ProcessorTests.cpp
-        plugin/HostParametersTests.cpp)
+        plugin/HostParametersTests.cpp
+        plugin/ProjectStateTests.cpp)
     target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
         $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
     target_compile_definitions(xpl_tests_plugin PRIVATE

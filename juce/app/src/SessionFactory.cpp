@@ -7,6 +7,7 @@
 #include "xplorer/app/LoggingConfigResolver.hpp"
 #include "xplorer/app/ProjectSettingsService.hpp"
 #include "common/midi/JuceMidiBackend.hpp"
+#include "common/midi/ReservedMidiBackend.hpp"
 
 #include <juce_core/juce_core.h>
 
@@ -109,7 +110,8 @@ namespace xplorer::app
     // [RQ-VST-010, RQ-VST-021]
     std::unique_ptr<Session> makePluginSession()
     {
-        return std::make_unique<Session>(std::make_unique<common::midi::JuceMidiBackend>(),
+        return std::make_unique<Session>(std::make_unique<common::midi::ReservedMidiBackend>(
+                                             std::make_unique<common::midi::JuceMidiBackend>()), // [RQ-VST-015]
                                          std::make_unique<ProjectSettingsService>([] { return openSettingsFile(); }),
                                          std::make_shared<JuceEventDispatcher>(), productNameAndVersion(),
                                          Product::Plugin);

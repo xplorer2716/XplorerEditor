@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -124,6 +125,14 @@ namespace xplorer::controller
         [[nodiscard]] bool acceptsEdits() const { return isSetParameterEnabled(); }
         /// Does nothing on a line without a source. [RQ-VST-008]
         bool automateModulationAmount(int entryNumber, int amount);
+
+        // --- project of a plugin host [RQ-VST-009, RQ-VST-013] ---------------
+        /// The whole patch, as the synth receives it.
+        [[nodiscard]] std::vector<std::uint8_t> patchBytes() const;
+        /// Replaces the patch without a message to the synth. Throws, before
+        /// any change, when `bytes` are not a patch.
+        void restorePatch(std::span<const std::uint8_t> bytes, int programNumber);
+        [[nodiscard]] bool hasSynthOutput() const { return verifySynthOutputDevice(); }
 
         // --- clipboard (page families) [RQ-CTL-040] --------------------------
         [[nodiscard]] const std::string& clipboardSource() const { return _clipboardSource; }

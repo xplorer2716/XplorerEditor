@@ -39,6 +39,10 @@ namespace xplorer::app
         /// call. On the message thread. [RQ-VST-007]
         void reportModelChanges();
 
+        /// Takes the whole model as known by the host, which reads the values
+        /// itself after it has given a project back. [RQ-VST-009]
+        void adoptModel();
+
     private:
         /// A value given to the host, which can bring it back a little later.
         struct Given

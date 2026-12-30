@@ -225,6 +225,25 @@ namespace xplorer::app
         }
     }
 
+    // [RQ-VST-009]
+    void HostParameters::adoptModel()
+    {
+        const juce::ScopedValueSetter<bool> giving(isGiving, true);
+        for (std::size_t index = 0; index < _slots.size(); ++index)
+        {
+            auto& slot = _slots[index];
+            int value = 0;
+            {
+                const std::lock_guard lock(_mutex);
+                value = modelValue(index);
+                slot.value = value;
+                slot.given.clear();
+            }
+            slot.hosted->setValue(slot.hosted->convertTo0to1(static_cast<float>(value)));
+        }
+        _structure = structure();
+    }
+
     // One gesture for a whole movement, as a host records it. Without the lock:
     // the host is called. [RQ-VST-007]
     void HostParameters::give(Slot& slot, int value, juce::uint32 now)

@@ -322,6 +322,12 @@ namespace xplorer::app
         _midiLed.flash(device); // [RQ-GUI-022]
     }
 
+    // [RQ-VST-013, RQ-VST-014, RQ-VST-015]
+    void MainComponent::onNotice(const std::string& text)
+    {
+        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Xplorer", text);
+    }
+
     void MainComponent::onBusyChanged(bool isBusy)
     {
         // What the frozen thread does in the application: no edit reaches the

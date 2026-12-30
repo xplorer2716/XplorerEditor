@@ -8,6 +8,7 @@
 #include "SessionFactory.hpp"
 
 #include "xplorer/app/HostPlaying.hpp"
+#include "ProjectState.hpp"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -23,6 +24,11 @@ namespace xplorer::app
 
         [[nodiscard]] Session& session() { return *_session; }
         [[nodiscard]] HostParameters& hostParameters() { return *_hostParameters; }
+
+        /// Width of the window, kept with the project; 0 before the first one.
+        /// [RQ-VST-019]
+        [[nodiscard]] int windowWidth() const { return _windowWidth; }
+        void setWindowWidth(int width) { _windowWidth = width; }
 
         const juce::String getName() const override;
         void prepareToPlay(double sampleRate, int maximumBlockSize) override;
@@ -48,12 +54,16 @@ namespace xplorer::app
         bool isBusesLayoutSupported(const BusesLayout& layout) const override;
 
     private:
+        void restore(const juce::String& text);
+
         juce::SharedResourcePointer<ProcessLog> _log;
         // Before the session, whose sending thread uses them: destroyed after it.
         std::unique_ptr<HostParameters> _hostParameters;
         std::unique_ptr<Session> _session;
         std::unique_ptr<HostPlaying> _hostPlaying; // ends its notes while the output is open
+        std::atomic<int> _windowWidth{0};
 
+        JUCE_DECLARE_WEAK_REFERENCEABLE(Processor)
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)
     };
 }

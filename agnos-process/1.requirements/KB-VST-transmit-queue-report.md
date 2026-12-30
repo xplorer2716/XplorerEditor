@@ -144,6 +144,7 @@ Read in the code, **not reproduced**. **Listed only**: the owner decided on 2026
 5. **Edits lost by a restart**: the changed flag is cleared when a value enters the queue, and `stop()` empties the queue; values waiting when a bank is requested are not sent again (`getSingleTonesFromSynth()`).
 6. **Negative matrix amount**: between `setValue()` and `setChanged(false)` in `changeModulationSourceAmount()`, the sending thread could queue the signed value, which is not a valid SysEx byte.
 7. **Two threads that restart the sending**: a patch received from the synthesizer stops and starts the sending thread from the MIDI input thread, while a command may do the same from its own (`synthInputDeviceSysExMessageReceived()`, `loadTone()`).
+8. **An output that cannot be given up**: choosing no output in the settings keeps the former one open (`setSynthOutputDevice()` returns on an empty name). The plugin closes its ports first.
 
 ## Limits of the evidence
 

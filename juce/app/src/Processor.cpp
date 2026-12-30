@@ -15,6 +15,8 @@ namespace xplorer::app
         constexpr std::uint8_t PROGRAM_CHANGE = 0xC0;
         constexpr std::uint8_t SYSTEM_MESSAGE = 0xF0;
         constexpr int LONGEST_CHANNEL_MESSAGE = 3;
+        constexpr int READING_ATTEMPTS = 25;
+        constexpr int READING_PERIOD_MILLISECONDS = 2;
     }
 
     // [RQ-VST-001]
@@ -152,10 +154,72 @@ namespace xplorer::app
     void Processor::changeProgramName(int, const juce::String&) {/* there is only one */}
 
     // [RQ-VST-009]
-    void Processor::getStateInformation(juce::MemoryBlock&) {/* TASK-VST-010 */}
+    void Processor::getStateInformation(juce::MemoryBlock& data)
+    {
+        auto& controller = _session->controller();
+        ProjectState state;
+        // A patch that is being received is half read for a few milliseconds:
+        // the project must not keep that. [RQ-VST-009]
+        for (int attempt = 0; attempt < READING_ATTEMPTS; ++attempt)
+        {
+            const bool isWhole = controller.acceptsEdits();
+            state.patch = controller.patchBytes();
+            if (isWhole && controller.acceptsEdits())
+            {
+                break;
+            }
+            juce::Thread::sleep(READING_PERIOD_MILLISECONDS);
+        }
+        state.programNumber = controller.currentProgramNumber();
+        state.midi = _session->settingsService().allUsersSettings().midiConfig;
+        state.windowWidth = _windowWidth;
+        const auto text = toText(state);
+        data.replaceAll(text.toRawUTF8(), text.getNumBytesAsUTF8());
+    }
 
     // [RQ-VST-009]
-    void Processor::setStateInformation(const void*, int) {/* TASK-VST-010 */}
+    void Processor::setStateInformation(const void* data, int size)
+    {
+        const auto text = juce::String::fromUTF8(static_cast<const char*>(data), size);
+        if (juce::MessageManager::existsAndIsCurrentThread())
+        {
+            restore(text);
+            return;
+        }
+        // Ports are opened on the message thread only.
+        juce::MessageManager::callAsync(
+            [plugin = juce::WeakReference<Processor>(this), text]
+            {
+                if (plugin != nullptr)
+                {
+                    plugin->restore(text);
+                }
+            });
+    }
+
+    // The text is read whole before any change. The synth gets nothing: see
+    // TASK-VST-011. [RQ-VST-009, RQ-VST-010, RQ-VST-013, RQ-VST-014]
+    void Processor::restore(const juce::String& text)
+    {
+        std::string fault;
+        const auto state = readProjectState(text, fault);
+        if (!state.has_value())
+        {
+            _session->notify("The sound of the project was not restored: " + fault + ".");
+            return;
+        }
+        _session->whenIdle(
+            [this, state = *state]
+            {
+                auto settings = _session->settingsService().allUsersSettings();
+                settings.midiConfig = state.midi;
+                _session->settingsService().saveSettings(settings);
+                _session->applySettings();
+                _session->controller().restorePatch(state.patch, state.programNumber);
+                _hostParameters->adoptModel();
+                _windowWidth = state.windowWidth;
+            });
+    }
 }
 
 // Entry point asked by JUCE. [RQ-VST-001]

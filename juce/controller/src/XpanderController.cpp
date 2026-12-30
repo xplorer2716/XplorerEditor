@@ -916,6 +916,31 @@ namespace xplorer::controller
         return true;
     }
 
+    // --- project of a plugin host [RQ-VST-009, RQ-VST-013, ADR-VST-001 (DEC-VST-008)] ---
+
+    // [RQ-VST-009]
+    std::vector<std::uint8_t> XpanderController::patchBytes() const
+    {
+        return xpanderTone().toByteArray();
+    }
+
+    // The sending thread is stopped, as for any whole patch, but by the base
+    // class: no all-notes-off, no resynchronization. [RQ-VST-009, RQ-VST-013]
+    void XpanderController::restorePatch(std::span<const std::uint8_t> bytes, int programNumber)
+    {
+        XpanderTone().fromByteArray(bytes); // throws on anything but a patch
+        AbstractController::stop();
+        setSetParameterEnabled(false);
+        xpanderTone().fromByteArray(bytes);
+        xpanderTone().setEditingProgramNumber(programNumber);
+        xpanderTone().setCurrentProgramNumber(programNumber);
+        clearAllChangedFlags();
+        clearClipboard();
+        setSetParameterEnabled(true);
+        AbstractController::start();
+        notifyFullToneChangeEvent();
+    }
+
     // --- transmit worker [RQ-CTL-020, ADR-JUC-005] ---------------------------------------------
 
     // The transmit loop, and the only place in the application that sends a

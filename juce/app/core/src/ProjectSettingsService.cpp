@@ -28,10 +28,16 @@ namespace xplorer::app
     // [RQ-VST-010, RQ-VST-021]
     void ProjectSettingsService::saveSettings(const settings::AllUsersSettings& settings)
     {
-        const auto shared = _openShared();
-        auto preferences = settings;
-        preferences.midiConfig = shared->allUsersSettings().midiConfig;
-        shared->saveSettings(preferences);
+        // Opening a project changes the MIDI section only: the file is then
+        // left alone.
+        if (settings.uiConfig != _settings.uiConfig || settings.randomizerConfig != _settings.randomizerConfig
+            || settings.loggingConfig != _settings.loggingConfig)
+        {
+            const auto shared = _openShared();
+            auto preferences = settings;
+            preferences.midiConfig = shared->allUsersSettings().midiConfig;
+            shared->saveSettings(preferences);
+        }
         _settings = settings;
         _settings.midiConfig = withoutControllers(settings.midiConfig);
     }

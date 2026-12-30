@@ -85,15 +85,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-010: Save the state in the project
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Write and read the JSON state; reserve the outputs; split the settings.
 - **Requirement refs**: RQ-VST-009, RQ-VST-010, RQ-VST-013, RQ-VST-014, RQ-VST-015, RQ-VST-021
 - **ADR refs**: ADR-VST-001 (DEC-VST-008, DEC-VST-010, DEC-VST-012)
 - **Acceptance Criteria** (Gherkin): Given a saved state, When it is restored, Then the patch has the same bytes.
 - **Dependencies**: TASK-VST-007
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 229/229, 0 skipped, no existing test modified. A state given to another plugin: same patch bytes, program, matrix and MIDI settings; five faulty states refused without a change; absent output named, sound kept, next save identical; an output refused to a second plugin of the process until the first goes. Validator passed.
+- **Assumptions**: The preferences file of the user is written only when a preference changes, thus not when a project opens. Restoring a project sends nothing (TASK-VST-011).
 
 ### TASK-VST-011: Send the sound on reload
 - **Tier**: M

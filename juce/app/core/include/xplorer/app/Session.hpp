@@ -42,6 +42,9 @@ namespace xplorer::app
         /// While the session is busy, the window must not edit the sound. Never
         /// called in the application, where a command holds the thread instead.
         virtual void onBusyChanged(bool isBusy) = 0;
+        /// Something the user of a plugin must know. Never called in the
+        /// application.
+        virtual void onNotice(const std::string& text) = 0;
     };
 
     /// Applies the persisted MIDI settings to the controller (device
@@ -96,6 +99,9 @@ namespace xplorer::app
         /// Tells a long command that it must give up.
         [[nodiscard]] bool isEnding() const { return _commands != nullptr && _commands->isEnding(); }
 
+        /// Shown by the window, now or when it opens. [RQ-VST-013, RQ-VST-014, RQ-VST-015]
+        void notify(const std::string& text);
+
         [[nodiscard]] Product product() const { return _product; }
         [[nodiscard]] controller::XpanderController& controller() { return _controller; }
         [[nodiscard]] settings::ISettingsService& settingsService() { return *_settingsService; }
@@ -112,6 +118,7 @@ namespace xplorer::app
         };
 
         static void finishCommand(Audience& audience);
+        void reportClosedOutput();
 
         void connectController();
 
@@ -122,6 +129,7 @@ namespace xplorer::app
         std::shared_ptr<Audience> _audience = std::make_shared<Audience>();
         controller::XpanderController _controller;
         bool _isStarted = false;
+        std::string _waitingNotice;
         std::function<void(const std::function<void()>&)> _portChangeWrapper;
         std::unique_ptr<CommandThread> _commands; // last: destroyed first, it uses the others
     };
