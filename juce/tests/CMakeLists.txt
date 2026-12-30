@@ -97,7 +97,9 @@ add_executable(xpl_tests_app
     app/HostAutomationTests.cpp
     # Commands that wait for the synth, in the application and in a plugin.
     # [RQ-VST-012, RQ-VST-025]
-    app/SessionCommandTests.cpp)
+    app/SessionCommandTests.cpp
+    # Settings of a plugin, part project, part user. [RQ-VST-010, RQ-VST-021]
+    app/ProjectSettingsServiceTests.cpp)
 target_link_libraries(xpl_tests_app PRIVATE
     xpl_app_core xpl::warnings Catch2::Catch2WithMain)
 catch_discover_tests(xpl_tests_app)
@@ -112,7 +114,7 @@ if(XPL_BUILD_APP)
     # The window and what it needs. The application target does not turn their
     # warnings into errors, so this one does not either. [RQ-VST-003]
     set(XPL_WINDOW_SOURCES
-        ../app/src/ApplicationSession.cpp
+        ../app/src/SessionFactory.cpp
         ../app/src/JuceEventDispatcher.cpp
         ../app/src/MainComponent.cpp
         ../app/src/PageFamilyBlock.cpp
@@ -217,4 +219,37 @@ if(XPL_BUILD_APP)
         juce::juce_graphics juce::juce_gui_extra juce::juce_events juce::juce_audio_utils
         xpl::warnings Catch2::Catch2WithMain)
     catch_discover_tests(xpl_tests_app_juce)
+
+    # The plugin as its host uses it, with the very code of the product.
+    # [RQ-VST-001, RQ-VST-003, RQ-VST-026]
+    add_executable(xpl_tests_plugin
+        plugin/ProcessorTests.cpp)
+    target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
+        $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(xpl_tests_plugin PRIVATE
+        $<TARGET_PROPERTY:XplorerApp,COMPILE_DEFINITIONS>)
+    target_link_libraries(xpl_tests_plugin PRIVATE
+        XplorerApp xpl_app_core xpl_midi xpl::warnings Catch2::Catch2WithMain)
+    catch_discover_tests(xpl_tests_plugin)
+
+    # Program of Steinberg that checks a VST3 plugin, in a build of its own.
+    # [RQ-VST-026]
+    include(ExternalProject)
+    set(XPL_VALIDATOR_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/vst3-validator")
+    set(XPL_VALIDATOR_TIMEOUT_SECONDS 300)
+    ExternalProject_Add(xpl_vst3_validator
+        SOURCE_DIR "${vst3validator_SOURCE_DIR}"
+        BINARY_DIR "${XPL_VALIDATOR_FOLDER}"
+        CMAKE_ARGS
+            -DCMAKE_BUILD_TYPE=Release
+            -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF
+            -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF
+            -DSMTG_ENABLE_VST3_HOSTING_EXAMPLES=OFF
+            -DSMTG_RUN_VST_VALIDATOR=OFF
+        BUILD_COMMAND "${CMAKE_COMMAND}" --build "${XPL_VALIDATOR_FOLDER}" --config Release --target validator
+        INSTALL_COMMAND "")
+    add_test(NAME "VST3 validator [RQ-VST-026]"
+        COMMAND "${XPL_VALIDATOR_FOLDER}/bin/Release/validator${CMAKE_EXECUTABLE_SUFFIX}"
+                "$<TARGET_GENEX_EVAL:XplorerApp_VST3,$<TARGET_PROPERTY:XplorerApp_VST3,JUCE_PLUGIN_ARTEFACT_FILE>>")
+    set_tests_properties("VST3 validator [RQ-VST-026]" PROPERTIES TIMEOUT ${XPL_VALIDATOR_TIMEOUT_SECONDS})
 endif()

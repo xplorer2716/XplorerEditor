@@ -49,15 +49,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-007: Build both formats
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Move to `juce_add_plugin`, with the application class and a silent processor, and run the validator.
 - **Requirement refs**: RQ-VST-001, RQ-VST-002, RQ-VST-012, RQ-VST-026
 - **ADR refs**: ADR-VST-001 (DEC-VST-002, DEC-VST-003)
 - **Acceptance Criteria** (Gherkin): Given the build, When ctest runs, Then the validator passes And the application behaves as before.
 - **Dependencies**: TASK-VST-004
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 214/214, 0 skipped, no existing test modified. Steinberg validator in the suite. Both products built from one target, each with the version resource. Application: its own class, no audio device. An order test failed once under load: its fixed wait was too short; after waiting for the end of the queue, 60 parallel runs passed.
+- **Assumptions**: Codes Xplr and Xpld, permanent once published. The application owns its session directly, without a processor. The settings of the plugin (DEC-VST-010) and the shared log (DEC-VST-011) come with this task, since the processor needs them. Trial in a real host left to the owner.
 
 ### TASK-VST-008: Expose the host parameters
 - **Tier**: L

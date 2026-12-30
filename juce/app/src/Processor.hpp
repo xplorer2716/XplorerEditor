@@ -1,0 +1,52 @@
+#pragma once
+
+// What a plugin host sees of Xplorer: an external instrument, whose sound comes
+// from the synth, so its output is silent. It owns the session, which outlives
+// the window. [RQ-VST-001, RQ-VST-003, ADR-VST-001 (DEC-VST-001, DEC-VST-003)]
+
+#include "SessionFactory.hpp"
+
+#include <juce_audio_processors/juce_audio_processors.h>
+
+namespace xplorer::app
+{
+    class Processor final : public juce::AudioProcessor
+    {
+    public:
+        Processor();
+        /// With another session than that of the product, for the tests.
+        explicit Processor(std::unique_ptr<Session> session);
+        ~Processor() override;
+
+        [[nodiscard]] Session& session() { return *_session; }
+
+        const juce::String getName() const override;
+        void prepareToPlay(double sampleRate, int maximumBlockSize) override;
+        void releaseResources() override;
+        void processBlock(juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi) override;
+        double getTailLengthSeconds() const override;
+        bool acceptsMidi() const override;
+        bool producesMidi() const override;
+
+        bool hasEditor() const override;
+        juce::AudioProcessorEditor* createEditor() override;
+
+        int getNumPrograms() override;
+        int getCurrentProgram() override;
+        void setCurrentProgram(int index) override;
+        const juce::String getProgramName(int index) override;
+        void changeProgramName(int index, const juce::String& name) override;
+
+        void getStateInformation(juce::MemoryBlock& state) override;
+        void setStateInformation(const void* data, int size) override;
+
+    protected:
+        bool isBusesLayoutSupported(const BusesLayout& layout) const override;
+
+    private:
+        juce::SharedResourcePointer<ProcessLog> _log;
+        std::unique_ptr<Session> _session;
+
+        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Processor)
+    };
+}

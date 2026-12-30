@@ -1,5 +1,5 @@
 // Xplorer JUCE application entry point. [RQ-GUI-005..007, RQ-NFR-008]
-#include "ApplicationSession.hpp"
+#include "SessionFactory.hpp"
 #include "MainComponent.hpp"
 
 #include "midiapp/service/Logger.hpp"
@@ -51,6 +51,7 @@ namespace xplorer::app
             // (RQ-GUI-046, RQ-DSN-095) -- a copy of it cannot match the window
             // that follows at any size or delay. Removed rather than re-timed
             // or realigned. [RQ-GUI-055, ADR-JUC-030 (DEC-JUC-092)]
+            _log = std::make_unique<ProcessLog>();
             _session = makeApplicationSession();
             _window = std::make_unique<MainWindow>(*_session);
         }
@@ -80,14 +81,17 @@ namespace xplorer::app
                 _session->stop();
             }
             _window.reset();
-            midiapp::service::Logger::shutdown();
+            _log.reset();
             _session.reset();
         }
 
     private:
+        std::unique_ptr<ProcessLog> _log;
         std::unique_ptr<Session> _session; // before the window that shows it [RQ-VST-003]
         std::unique_ptr<MainWindow> _window;
     };
 }
 
-START_JUCE_APPLICATION(xplorer::app::XplorerApplication)
+// The standalone format of the plugin target, with this application instead of
+// that of JUCE, which opens an audio device. [RQ-VST-002, ADR-VST-001 (DEC-VST-002)]
+JUCE_CREATE_APPLICATION_DEFINE(xplorer::app::XplorerApplication)

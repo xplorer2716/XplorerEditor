@@ -2,7 +2,7 @@
 
 #include "ShortcutIcons.hpp"
 
-#include "ApplicationSession.hpp"
+#include "SessionFactory.hpp"
 #include "BackgroundRenderer.hpp"
 #include "BinaryData.h"
 #include "DesignTokens.hpp"
@@ -1018,6 +1018,11 @@ namespace xplorer::app
         {
             return true;
         }
+        // The menus, and their keys, belong to the application. [RQ-VST-018]
+        if (_session.product() == Product::Plugin)
+        {
+            return juce::Component::keyPressed(key);
+        }
         // Same dispatcher a menu click uses, so the two cannot diverge. Keys
         // outside the table return false and keep travelling -- that is what
         // leaves PageSelectorButton's Ctrl+C/Ctrl+V (RQ-GUI-027) and any
@@ -1505,6 +1510,18 @@ namespace xplorer::app
         }
     }
 
+    // Uniform scale, aspect ratio preserved, canvas centred. [RQ-GUI-005, RQ-VST-019]
+    juce::AffineTransform canvasTransform(juce::Rectangle<int> area)
+    {
+        const auto scale = juce::jmin(static_cast<float>(area.getWidth()) / LOGICAL_CANVAS_WIDTH,
+                                      static_cast<float>(area.getHeight()) / LOGICAL_CANVAS_HEIGHT);
+        const auto scaledWidth = LOGICAL_CANVAS_WIDTH * scale;
+        const auto scaledHeight = LOGICAL_CANVAS_HEIGHT * scale;
+        return juce::AffineTransform::scale(scale).translated(
+            static_cast<float>(area.getX()) + (static_cast<float>(area.getWidth()) - scaledWidth) * 0.5F,
+            static_cast<float>(area.getY()) + (static_cast<float>(area.getHeight()) - scaledHeight) * 0.5F);
+    }
+
     ScaledCanvasComponent::ScaledCanvasComponent(Session& session)
         : _canvas(session), _menuBar(&_canvas)
     {
@@ -1528,14 +1545,7 @@ namespace xplorer::app
         auto area = getLocalBounds();
         _menuBar.setBounds(area.removeFromTop(MENU_BAR_HEIGHT));
 
-        // Uniform scale, aspect ratio preserved, canvas centered below the menu. [RQ-GUI-005]
-        const auto scale = juce::jmin(static_cast<float>(area.getWidth()) / LOGICAL_CANVAS_WIDTH,
-                                      static_cast<float>(area.getHeight()) / LOGICAL_CANVAS_HEIGHT);
-        const auto scaledWidth = LOGICAL_CANVAS_WIDTH * scale;
-        const auto scaledHeight = LOGICAL_CANVAS_HEIGHT * scale;
-        _canvas.setTransform(juce::AffineTransform::scale(scale).translated(
-            (static_cast<float>(area.getWidth()) - scaledWidth) * 0.5F,
-            static_cast<float>(area.getY()) + (static_cast<float>(area.getHeight()) - scaledHeight) * 0.5F));
+        _canvas.setTransform(canvasTransform(area)); // [RQ-GUI-005]
     }
 
     void ScaledCanvasComponent::paint(juce::Graphics& g)

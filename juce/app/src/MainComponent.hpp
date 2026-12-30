@@ -37,6 +37,10 @@ namespace xplorer::app
     /// [RQ-SCL-001, RQ-SCL-002, ADR-JUC-025 (DEC-JUC-063, DEC-JUC-064)]
     void applyWindowScale(juce::ResizableWindow& window, float scale);
 
+    /// Places the logical canvas in `area`, as large as its proportions allow.
+    /// [RQ-GUI-005, RQ-VST-019]
+    [[nodiscard]] juce::AffineTransform canvasTransform(juce::Rectangle<int> area);
+
     class MainComponent final : public juce::Component,
                                 public juce::MenuBarModel,
                                 private SessionListener

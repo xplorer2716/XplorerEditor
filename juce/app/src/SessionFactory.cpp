@@ -1,10 +1,11 @@
-// [RQ-VST-002, ADR-VST-001 (DEC-VST-001)]
-#include "ApplicationSession.hpp"
+// [RQ-VST-002, RQ-VST-021, ADR-VST-001 (DEC-VST-001, DEC-VST-010, DEC-VST-011)]
+#include "SessionFactory.hpp"
 
 #include "JuceEventDispatcher.hpp"
 #include "LoggingSink.hpp"
 #include "midiapp/service/Logger.hpp"
 #include "xplorer/app/LoggingConfigResolver.hpp"
+#include "xplorer/app/ProjectSettingsService.hpp"
 #include "common/midi/JuceMidiBackend.hpp"
 
 #include <juce_core/juce_core.h>
@@ -77,17 +78,40 @@ namespace xplorer::app
             XPL_LOG(LogDomain::ControllerCalls, TraceLevel::Info,
                     "Logger severity level is: " + std::to_string(loggingConfig.severityLevel));
         }
+
+        std::unique_ptr<settings::XmlSettingsService> openSettingsFile()
+        {
+            return std::make_unique<settings::XmlSettingsService>(preferredSettingsDirectory().toStdString(),
+                                                                  fallbackSettingsDirectory().toStdString());
+        }
     }
 
-    // The logger is wired between the settings service and the controller, so
-    // that no MIDI or controller activity goes unlogged. [RQ-VST-002, RQ-FMW-070]
+    // [RQ-VST-022, RQ-FMW-070]
+    ProcessLog::ProcessLog()
+    {
+        configureDiagnosticLogging(*openSettingsFile());
+    }
+
+    // Releases the log file handle. [RQ-VST-022, RQ-NFR-008]
+    ProcessLog::~ProcessLog()
+    {
+        midiapp::service::Logger::shutdown();
+    }
+
+    // The log is open before the controller exists, so that no MIDI or
+    // controller activity goes unlogged. [RQ-VST-002, RQ-FMW-070]
     std::unique_ptr<Session> makeApplicationSession()
     {
-        auto settingsService = std::make_unique<settings::XmlSettingsService>(
-            preferredSettingsDirectory().toStdString(), fallbackSettingsDirectory().toStdString());
-        configureDiagnosticLogging(*settingsService);
+        return std::make_unique<Session>(std::make_unique<common::midi::JuceMidiBackend>(), openSettingsFile(),
+                                         std::make_shared<JuceEventDispatcher>(), productNameAndVersion());
+    }
+
+    // [RQ-VST-010, RQ-VST-021]
+    std::unique_ptr<Session> makePluginSession()
+    {
         return std::make_unique<Session>(std::make_unique<common::midi::JuceMidiBackend>(),
-                                         std::move(settingsService), std::make_shared<JuceEventDispatcher>(),
-                                         productNameAndVersion());
+                                         std::make_unique<ProjectSettingsService>([] { return openSettingsFile(); }),
+                                         std::make_shared<JuceEventDispatcher>(), productNameAndVersion(),
+                                         Product::Plugin);
     }
 }

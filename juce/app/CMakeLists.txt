@@ -1,8 +1,22 @@
 # Xplorer JUCE application (GUI). Built only with -DXPL_BUILD_APP=ON. [RQ-GUI, ADR-JUC-006]
 
-juce_add_gui_app(XplorerApp
+# One target for both products: the plugin and the application share all their
+# code. The codes below are permanent once a version is published: hosts find
+# the plugin in their projects by them.
+# [RQ-VST-001, RQ-VST-002, ADR-VST-001 (DEC-VST-002, DEC-VST-003)]
+juce_add_plugin(XplorerApp
     PRODUCT_NAME "Xplorer"
     COMPANY_NAME "Xplorer"
+    PLUGIN_MANUFACTURER_CODE Xplr
+    PLUGIN_CODE Xpld
+    FORMATS VST3 Standalone
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    VST3_CATEGORIES Instrument External
+    EDITOR_WANTS_KEYBOARD_FOCUS TRUE
+    COPY_PLUGIN_AFTER_BUILD FALSE
     # Numeric form only: this feeds FILEVERSION (four 16-bit fields) and
     # CFBundleVersion, neither of which can carry the "-preprod"/"-canary"
     # suffix. The full form reaches the About box and the Windows
@@ -29,9 +43,10 @@ juce_add_gui_app(XplorerApp
     ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/../../xdata/IconeXplorer/Hazard_32.png")
 
 target_sources(XplorerApp PRIVATE
-    src/Main.cpp
+    src/Processor.cpp
+    src/PluginWindow.cpp
     src/DesignTokens.hpp
-    src/ApplicationSession.cpp
+    src/SessionFactory.cpp
     src/MainComponent.cpp
     src/LoggingSink.cpp
     src/BackgroundRenderer.cpp
@@ -127,6 +142,17 @@ juce_add_binary_data(XplorerAssets SOURCES
     "${CMAKE_CURRENT_BINARY_DIR}/xplorer.sbom.spdx.json")
 
 target_include_directories(XplorerApp PRIVATE src)
+
+# The application class and its window, in the standalone format only: the
+# plugin has none of this code. It replaces that of JUCE, which opens an audio
+# device. [RQ-VST-002, ADR-VST-001 (DEC-VST-002)]
+target_sources(XplorerApp_Standalone PRIVATE src/Main.cpp)
+target_compile_definitions(XplorerApp_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+target_compile_definitions(XplorerApp PUBLIC
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    # The pitch bend, the aftertouch and the controllers of a VST3 host come as
+    # parameters, which JUCE declares for the plugin. [RQ-VST-016]
+    JUCE_VST3_EMULATE_MIDI_CC_WITH_PARAMETERS=1)
 target_compile_definitions(XplorerApp PRIVATE
     JUCE_USE_CURL=0
     JUCE_WEB_BROWSER=0

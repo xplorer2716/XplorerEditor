@@ -85,6 +85,20 @@ namespace
             return all;
         }
 
+        /// Until the queue has been sent, however slow the computer.
+        void waitUntilSilent() const
+        {
+            constexpr auto SILENCE = 400ms;
+            for (auto before = sent().size();; before = sent().size())
+            {
+                std::this_thread::sleep_for(SILENCE);
+                if (sent().size() == before)
+                {
+                    return;
+                }
+            }
+        }
+
         std::shared_ptr<MessageLoop> loop = std::make_shared<MessageLoop>();
         common::midi::MockMidiBackend* backend = nullptr;
         std::unique_ptr<app::Session> session;
@@ -165,7 +179,7 @@ SCENARIO("Matrix edits between commands keep the synth and its image equal", "[R
                 editor.changeModulationSource(5, -12, 1, static_cast<int>(editor.getModulationEntryByNumber(4).destination), 4);
                 editor.changeModulationSourceAmount(static_cast<int>(editor.getModulationEntryByNumber(6).source), 33,
                                                     static_cast<int>(editor.getModulationEntryByNumber(6).destination), 6);
-                std::this_thread::sleep_for(600ms);
+                plugin.waitUntilSilent();
             }
 
             THEN("both matrices are equal")

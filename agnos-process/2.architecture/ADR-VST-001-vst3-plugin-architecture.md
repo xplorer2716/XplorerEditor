@@ -13,7 +13,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-001: Processor as session owner
 - **Statement**: A `Session` class SHALL hold the controller, the MIDI backend, the settings and the dispatcher, owned by the `AudioProcessor` for outliving the window (RQ-VST-003).
-- **Rationale**: `MainComponent` owns them today. The standalone application creates the same processor, so both products run the same code.
+- **Rationale**: `MainComponent` owns them today. The standalone application owns the same class directly, without a processor it would not use.
 
 ### DEC-VST-002: One plugin target for both formats
 - **Statement**: The build SHALL use `juce_add_plugin` with the formats `VST3 Standalone` and an application class compiled in the standalone format only, for producing both products (RQ-VST-001, RQ-VST-002).
@@ -111,7 +111,7 @@ classDiagram
     Session *-- ISettingsService
     PluginWindow *-- MainComponent
     MainComponent --> Session
-    StandaloneApplication *-- XplorerProcessor
+    StandaloneApplication *-- Session
     StandaloneApplication *-- MainComponent
 ```
 
