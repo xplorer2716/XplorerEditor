@@ -23,7 +23,7 @@ fixture.
 - **Requirements**: RQ-GUI-031 (amended 2026-08-21), RQ-SET-003 (amended
   2026-08-21). Related: RQ-SET-006, RQ-SET-007
 - **ADRs**: ADR-JUC-009 (DEC-JUC-124; sibling of DEC-JUC-106)
-- **Precedent**: TASK-GUI-018 (`process/3.plan/5-Phase-5-View.md`)
+- **Precedent**: TASK-GUI-018 (`agnos-process/3.plan/5-Phase-5-View.md`)
 
 ## Baseline (before any change)
 Established on this toolchain, 2026-08-21, branch `feature/BUG`:

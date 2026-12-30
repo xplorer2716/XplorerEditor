@@ -45,11 +45,10 @@ Two forces shape the decision:
 
 - **DEC-GOV-002 — `CONTRIBUTING.md` links to the AGNOS instructions; it
   does not restate them.** The mandatory-AGNOS clause (RQ-GOV-003) points
-  to `.github/instructions/agnos-sw-eng.v2.instructions.md` (and
-  `CLAUDE.md` as the Claude Code entry point) as the single source of
-  truth, mirroring the pattern already established for the git-workflow
-  skill (RQ-PRT-004: ".claude/skills/... points to .github/skills/... as
-  canonical"). Duplicating the process text inline would create a second
+  to the `agnos-instructions` skill of the AGNOS plugin (with `AGENTS.md`
+  and `CLAUDE.md` as entry points) as the single source of truth. Amended
+  2026-12-30: until AGNOS 4 the source was
+  `.github/instructions/agnos-sw-eng.v2.instructions.md`, now removed. Duplicating the process text inline would create a second
   copy that drifts the first time either is updated.
 
 - **DEC-GOV-003 — Code of Conduct = Contributor Covenant v2.1, verbatim.**
@@ -148,7 +147,7 @@ flowchart TD
     end
     subgraph Contribution Workflow
         G["Contributor forks / branches"] --> H{"AI coding agent used?<br/>(Copilot, Claude Code, ...)"}
-        H -- "Yes" --> I["MUST follow AGNOS<br/>(.github/instructions/agnos-sw-eng.v2, DEC-GOV-002)"]
+        H -- "Yes" --> I["MUST follow AGNOS<br/>(AGNOS plugin, DEC-GOV-002)"]
         H -- "No" --> J["Standard fork/branch/PR workflow<br/>(CONTRIBUTING.md)"]
         I --> K["Pull Request<br/>PULL_REQUEST_TEMPLATE.md (DEC-GOV-004)"]
         J --> K

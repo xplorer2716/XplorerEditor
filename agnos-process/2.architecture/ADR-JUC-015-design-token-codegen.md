@@ -25,9 +25,9 @@ Two further forces:
   `GeneratedControlChangeNames.inc` via `tools/` scripts). A generated
   `DesignTokens.hpp` fits this established pattern.
 - **Artifact placement.** The mockup generator and its `.svg` lived under
-  `process/2.architecture/`, mixing an executable tool and a generated binary
+  `agnos-process/2.architecture/`, mixing an executable tool and a generated binary
   artifact into the spec/aspect folder. The intended layering is:
-  `process/` = specification (requirements, ADRs, plans) only; `tools/` =
+  `agnos-process/` = specification (requirements, ADRs, plans) only; `tools/` =
   scripts that realise/validate those concepts; `<lang> src/` = the
   implementation (including generated files).
 
@@ -55,11 +55,11 @@ reads its palette, font sizes and line width from the YAML — it no longer keep
 its own copy. Only the diagram **geometry** (coordinates) stays in the mockup
 script. Regenerating the SVG after the refactor produces a **byte-identical**
 file, proving the values were preserved. Both the mockup script and its
-`background-mockup.svg` output move from `process/2.architecture/` to
+`background-mockup.svg` output move from `agnos-process/2.architecture/` to
 `juce/tools/`.
 
 ### DEC-JUC-015-D — Folder-layering rule
-Enforced going forward: `process/` holds specification artifacts only (no
+Enforced going forward: `agnos-process/` holds specification artifacts only (no
 scripts, no generated binaries); `juce/tools/` holds the generator/extractor
 scripts and their committed generated data; C++ `src/` holds the
 implementation, including generated headers. `extract_control_table.py` already
@@ -82,7 +82,7 @@ to the core artifact it generates; full consolidation is optional later work.
   regenerate.
 - **Constrained**: `DesignTokens.hpp` must not be hand-edited (banner + `--check`);
   changes go through the YAML. Running the tools needs PyYAML.
-- **Cleaner layering**: `process/` is now spec-only; tooling and generated
+- **Cleaner layering**: `agnos-process/` is now spec-only; tooling and generated
   artifacts sit under `juce/tools/`.
 - **Deferred**: wiring `--check` into CMake/CI; consolidating
   `extract_control_table.py`; a JSON-Schema/validation pass on the YAML.
@@ -115,7 +115,7 @@ flowchart TD
     Y --> M --> S
     G -. "resolve() shared" .-> M
     subgraph layering ["folder layering (DEC-JUC-015-D)"]
-        P["process/ = spec only\n(RQ, ADR, plans)"]
+        P["agnos-process/ = spec only\n(RQ, ADR, plans)"]
         T["juce/tools/ = scripts + generated data"]
         C["juce/app/src/ = implementation\n(incl. generated headers)"]
     end

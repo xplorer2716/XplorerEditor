@@ -63,7 +63,7 @@ still a binding constraint on this one (§8).
 | The **transmit worker** / MIDI pacing | `juce/framework/src/AbstractControllerWorker.cpp`, `XpanderController::workerThreadProc` | [§7](#7-threading-model) |
 | **Controller lifecycle** (start/stop) | `MainComponent` ctor/dtor, `SettingsContent` ctor/dtor | [§6.5](#65-controller-lifecycle) |
 | **CI, packaging, versioning** | `juce/tools/generate_workflows.py` → `.github/workflows/` — **generated**; logic in `.github/actions/` | [§2.4](#24-ci-three-streams-generated-workflows) |
-| A **new requirement / ADR / plan** | `process/1.requirements/`, `process/2.architecture/`, `process/3.plan/` | [§A](#appendix-a--decision-index) |
+| A **new requirement / ADR / plan** | `agnos-process/1.requirements/`, `agnos-process/2.architecture/`, `agnos-process/3.plan/` | [§A](#appendix-a--decision-index) |
 
 ### 0.2 The five rules
 
@@ -117,8 +117,8 @@ flowchart TD
 | Test code | **9 476 lines** across **45** files |
 | Catch2 scenarios | **189** `SCENARIO(...)` definitions (statically counted). Assertion count **not independently re-verified this pass** — Catch2's own total is a runtime figure (`ctest` output), not something a source grep can reproduce reliably |
 | Build targets | 7 static libraries + 1 asset library + 1 GUI executable + 9 test executables |
-| Requirements | **309** unique `RQ-*` ids (`process/1.requirements/`) |
-| Architecture decisions | **54** ADR files carrying **193** unique `DEC-*` ids (`process/2.architecture/`) |
+| Requirements | **309** unique `RQ-*` ids (`agnos-process/1.requirements/`) |
+| Architecture decisions | **54** ADR files carrying **193** unique `DEC-*` ids (`agnos-process/2.architecture/`) |
 | Plans / tasks | **30** files matching `PLAN-*.md`, **+ 22** earlier `<N>-Phase-<N>-*.md` migration-phase plans that predate that naming convention (52 plan files total, by two conventions); **263** unique `TASK-*` ids |
 | CI workflows | **17** (15 generated + 2 hand-written) — unchanged, confirmed |
 | Bound controls | **208** rows in the generated control table (confirmed exact); **227** tone parameters (187 patch + 40 matrix, hardware-defined, not expected to drift) |
@@ -127,9 +127,9 @@ flowchart TD
 > `find juce -name "*.cpp" -o -name "*.hpp" -o -name "*.h" | grep -v -i test | grep -vE "^juce/(tests|tools)/" | xargs wc -l` (production LOC);
 > swap in `juce/tests` for test LOC;
 > `grep -rhoE "^\s*SCENARIO\(" juce/tests/ | wc -l` (scenarios);
-> `find process/2.architecture -iname "ADR-*.md" | wc -l` and `grep -rhoE "DEC-[A-Z]+-[0-9]+" process/2.architecture/ | sort -u | wc -l` (ADRs/decisions);
-> `grep -rhoE "RQ-[A-Z]+-[0-9]+" process/1.requirements/ | sort -u | wc -l` (requirements);
-> `grep -rhoE "TASK-[A-Z]+-[0-9]+" process/3.plan/ | sort -u | wc -l` (tasks).
+> `find agnos-process/2.architecture -iname "ADR-*.md" | wc -l` and `grep -rhoE "DEC-[A-Z]+-[0-9]+" agnos-process/2.architecture/ | sort -u | wc -l` (ADRs/decisions);
+> `grep -rhoE "RQ-[A-Z]+-[0-9]+" agnos-process/1.requirements/ | sort -u | wc -l` (requirements);
+> `grep -rhoE "TASK-[A-Z]+-[0-9]+" agnos-process/3.plan/ | sort -u | wc -l` (tasks).
 
 ---
 
@@ -1172,7 +1172,7 @@ checklist (`TASK-JUC-071`, RQ-TST-006), the cross-compatibility campaign exchang
 libraries and settings files with the archived implementation in both directions
 (`TASK-JUC-072`, RQ-MOD-050/RQ-SET-006/RQ-NFR-003), dump timing under sustained traffic, and
 MIDI activity lamp behaviour under real traffic. Both tasks are marked `Done` in
-`process/3.plan/6-Phase-6-Integration.md`. No open hardware-validation item remains.
+`agnos-process/3.plan/6-Phase-6-Integration.md`. No open hardware-validation item remains.
 
 ### 14.2 Wire behaviours — all confirmed on hardware
 
@@ -1228,8 +1228,8 @@ regression that only shows on one platform, one DPI or one theme could ship unno
 ### 14.6 How to close an item
 
 An open point closes the same way any change lands: a requirement (or an amendment to one)
-in `process/1.requirements/`, an ADR if it is a structural or behavioural decision, a plan
-with Gherkin acceptance criteria in `process/3.plan/`, then the code and its test. For the
+in `agnos-process/1.requirements/`, an ADR if it is a structural or behavioural decision, a plan
+with Gherkin acceptance criteria in `agnos-process/3.plan/`, then the code and its test. For the
 hardware items that used to live in §14.1 and §14.2, the "test" was an observation on the
 instrument, recorded in the task — there was no way to automate it, which is exactly why they
 stayed open as long as they did, until the owner completed that observation directly.
@@ -1238,7 +1238,7 @@ stayed open as long as they did, until the owner completed that observation dire
 
 ## Appendix A — Decision index
 
-Architecture decisions live in `process/2.architecture/`, one file per ADR, each carrying
+Architecture decisions live in `agnos-process/2.architecture/`, one file per ADR, each carrying
 numbered `DEC-*` decisions that code comments reference directly. **54 ADRs, 193 decisions**
 (re-counted 2026-09-19, see §0.3 for the verification commands).
 
@@ -1270,9 +1270,9 @@ numbered `DEC-*` decisions that code comments reference directly. **54 ADRs, 193
 | `ADR-BUG-002` | Controller lifecycle ownership |
 | `ADR-FMW-001` | Domain-based diagnostic logging — closes GitHub issue #68 |
 
-The process artefacts as a whole: **309 requirements** (`process/1.requirements/`, EARS
+The process artefacts as a whole: **309 requirements** (`agnos-process/1.requirements/`, EARS
 format), **263 tasks** across **52 plan files** — 30 following the `PLAN-*.md` convention and
-22 earlier `<N>-Phase-<N>-*.md` migration-phase files (`process/3.plan/`, Gherkin acceptance
+22 earlier `<N>-Phase-<N>-*.md` migration-phase files (`agnos-process/3.plan/`, Gherkin acceptance
 criteria). Counts re-verified 2026-09-19; see §0.3 for the commands.
 
 ---

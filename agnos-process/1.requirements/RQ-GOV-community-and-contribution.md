@@ -60,9 +60,8 @@ etc.) and from build/release tooling (RQ-BLD-*), hence the RQ-GOV-* series.
   Copilot, Claude Code, or an equivalent tool) to prepare a change to this
   repository, `CONTRIBUTING.md` SHALL state — as a non-negotiable
   requirement, not a suggestion — that the agent SHALL follow the AGNOS
-  process defined in
-  `.github/instructions/agnos-sw-eng.v2.instructions.md` (Claude Code entry
-  point: `CLAUDE.md`), and SHALL NOT duplicate or paraphrase that process
+  process defined by the `agnos-instructions` skill of the AGNOS plugin (entry
+  points: `AGENTS.md` and `CLAUDE.md`), and SHALL NOT duplicate or paraphrase that process
   inline; it SHALL link to it as the single source of truth.
 - **Rationale**: the project's stated purpose for the JUCE port includes
   demonstrating disciplined AI-agent SDLC integration (README "What's new in
@@ -73,11 +72,11 @@ etc.) and from build/release tooling (RQ-BLD-*), hence the RQ-GOV-* series.
 - **Acceptance Criteria** (Gherkin):
   - *Given* `CONTRIBUTING.md`, *When* it is read, *Then* it states plainly
     that using an AI coding agent makes following AGNOS mandatory, and links
-    to `.github/instructions/agnos-sw-eng.v2.instructions.md` rather than
+    to the AGNOS plugin and the entry points `AGENTS.md` and `CLAUDE.md` rather than
     restating its content.
   - *Given* a pull request whose description or commits show evidence of
     AI-agent assistance (e.g. AGNOS traceability IDs absent where the change
-    touches `process/`-managed areas), *When* it is reviewed against the PR
+    touches `agnos-process/`-managed areas), *When* it is reviewed against the PR
     template (RQ-GOV-006), *Then* the missing traceability is flagged before
     merge.
 - **Dependencies**: RQ-GOV-002, RQ-GOV-006

@@ -854,7 +854,7 @@ implemented both, and are stale for that reason alone — out of scope here.*
   disabled opacity, RQ-DSN-060's identifier casing); final sign-off and the
   component-by-component migration are recorded in a follow-up ADR-JUC-*
   and implementation plan, per the mandated requirements → ADR → plan →
-  implementation sequence (`process/1.requirements/prompt.md` §1.2).
+  implementation sequence (`agnos-process/1.requirements/prompt.md` §1.2).
 
 ---
 
@@ -882,7 +882,7 @@ implemented both, and are stale for that reason alone — out of scope here.*
 | 060–063 | ADR-JUC-013 |
 | 070–071 | RQ-NFR-007, RQ-TST (process) |
 | 080–083 | ADR-JUC-011, ADR-JUC-013 |
-| 090–091 | `process/1.requirements/prompt.md` §1.2 |
+| 090–091 | `agnos-process/1.requirements/prompt.md` §1.2 |
 | 092–096 | RQ-GUI-046, RQ-GUI-047, RQ-GUI-048, RQ-SET-007, ADR-JUC-014, ADR-JUC-018–022 |
 | 097 | RQ-GUI-033, RQ-GUI-049, ADR-JUC-014, ADR-JUC-015, ADR-JUC-023 |
 | 098 | RQ-GUI-050, RQ-DSN-094, RQ-DSN-097, ADR-JUC-014, ADR-JUC-015, ADR-JUC-024 |

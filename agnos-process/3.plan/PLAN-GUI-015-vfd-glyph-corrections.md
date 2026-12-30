@@ -104,7 +104,7 @@ Hardware reference photos:
   - `juce/app/src/VfdSegmentRenderer.hpp` / `.cpp` — `'x'` removed from `OVERRIDDEN_CHARACTERS` and `buildOverride()`
   - `juce/tests/app/DisplayPanelTests.cpp` — **new file**, pins the uppercase behaviour against the real component
   - `juce/tests/CMakeLists.txt` — registers the new test file and `DisplayPanel.cpp` in the `xpl_tests_app_juce` target
-  - `process/1.requirements/RQ-GUI-user-interface.md` — RQ-GUI-049 amended
+  - `agnos-process/1.requirements/RQ-GUI-user-interface.md` — RQ-GUI-049 amended
 - **Acceptance (Gherkin)**: *Given* text containing a lowercase letter, *When* it reaches the display, *Then* it shows in uppercase. *Given* the renderer called directly with lowercase 'x' (bypassing the app), *When* it is rendered, *Then* it is pixel-identical to 'X' (dead code removed, not a distinguishing feature any more).
 
 ---

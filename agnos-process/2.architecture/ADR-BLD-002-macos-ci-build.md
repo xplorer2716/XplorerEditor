@@ -122,7 +122,7 @@ question).
 - **DEC-BLD-012 — Each build workflow's `paths:` trigger also watches the
   shared `alpha-prerelease` action.** Found the hard way: DEC-BLD-011 merged
   (commit `a540d04`) touching only `.github/actions/alpha-prerelease/action.yml`
-  and `process/**` — neither matches any of the four workflows' `paths:`
+  and `agnos-process/**` — neither matches any of the four workflows' `paths:`
   filter (`juce/**` plus each workflow's own `.yml`), so **none of the four
   auto-triggered** on that commit. The owner then found windows-app-release
   showing the new tag (via its `workflow_dispatch`, which builds whatever
