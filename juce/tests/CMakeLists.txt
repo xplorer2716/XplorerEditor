@@ -117,6 +117,12 @@ catch_discover_tests(xpl_tests_app)
 # attached, so the development-build assertion cannot fail a run on its own.
 # [RQ-GUI-047, RQ-GUI-048, RQ-DSN-096, ADR-JUC-022 (DEC-JUC-050)]
 if(XPL_BUILD_APP)
+    # The target X11::X11, found for juce/app, is not visible from here, while
+    # these tests link the same code. [RQ-BLD-025, RQ-VST-001]
+    if(UNIX AND NOT APPLE)
+        find_package(X11 REQUIRED)
+    endif()
+
     # The window and what it needs. The application target does not turn their
     # warnings into errors, so this one does not either. [RQ-VST-003]
     set(XPL_WINDOW_SOURCES
