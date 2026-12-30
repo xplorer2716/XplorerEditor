@@ -82,6 +82,20 @@ The VST3 work does not change the behaviour of the application (owner, 2026-12-3
 | Simulated MIDI for the tests | `MockMidiBackend` |
 | Tests with JUCE windows and fonts | target `xpl_tests_app_juce`, `juce/tests/CMakeLists.txt`, which lists application sources by name |
 
+## What the VST3 work added
+
+| Subject | Place |
+|---|---|
+| Session without its window, commands on their thread, notices | `juce/app/core`: `Session`, `CommandThread` |
+| Values of the host, their list, its notes | `juce/app/core`: `HostMailbox`, `HostParameterList`, `HostPlaying`; `juce/app/src/HostParameters.cpp` |
+| Settings part project, part user | `juce/app/core`: `ProjectSettingsService` |
+| Plugin, its window, its state | `juce/app/src`: `Processor`, `PluginWindow`, `ProjectState` |
+| Who builds the session of each product | `juce/app/src/SessionFactory.cpp` |
+| One plugin per output | `juce/midi`: `ReservedMidiBackend` |
+| Simulated synthesizer, message loop, plugin fixture | `juce/tests/support/`, `juce/tests/plugin/PluginFixture.hpp` |
+
+A function called back later must not keep the window: commands keep the controller, dialogs a `SafePointer`.
+
 ## Threads
 
 - **Message thread**: window, handlers (through `JuceEventDispatcher`, thus `callAsync`), and every command of the controller, waits included.
@@ -134,6 +148,7 @@ Differences to remember: SuperJX has one control per parameter and no page; it s
 |---|---|
 | Does a dump without a store message change a program? | TASK-VST-011, on a real synthesizer |
 | Can a host and the plugin share a Windows port? | trial by the owner, TASK-VST-007 |
-| Does JUCE 8.0.9 pass the validator as 9.0.7 does? | TASK-VST-007 |
-| Room for one more button under the display | mockup of TASK-VST-012 |
-| Order between the queue and the commands that wait 100 ms, once moved to another thread | TASK-VST-006 |
+| Does JUCE 8.0.9 pass the validator as 9.0.7 does? | settled: yes, 47 tests of 47 (TASK-VST-007) |
+| Room for one more button under the display | settled: nine buttons over the width of the glass (TASK-VST-012) |
+| Order between the queue and the commands that wait 100 ms, once moved to another thread | settled: same messages as the application (TASK-VST-006) |
+| Building on Linux and macOS | first canary build of the branch; written on Windows, only checked with Clang |

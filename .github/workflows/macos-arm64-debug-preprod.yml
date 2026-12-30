@@ -68,7 +68,7 @@ jobs:
         if: github.event_name == 'push'
         uses: ./.github/actions/package-deployment
         with:
-          artefact-dir: ${{ steps.build.outputs.artefact-dir }}
+          products-dir: ${{ steps.build.outputs.products-dir }}
           version: ${{ steps.version.outputs.display }}
           os: macos
           arch: arm64
@@ -105,5 +105,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{ steps.version.outputs.full }}-macos-arm64-debug
-          path: ${{ steps.build.outputs.artefact-dir }}
+          path: ${{ steps.build.outputs.products-dir }}
           if-no-files-found: error

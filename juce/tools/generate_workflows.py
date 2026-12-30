@@ -147,7 +147,7 @@ PUBLISH = """
         if: github.event_name == 'push'
         uses: ./.github/actions/package-deployment
         with:
-          artefact-dir: ${{{{ steps.build.outputs.artefact-dir }}}}
+          products-dir: ${{{{ steps.build.outputs.products-dir }}}}
           version: ${{{{ steps.version.outputs.display }}}}
           os: {os}
           arch: {arch}
@@ -183,7 +183,7 @@ CANARY_UPLOAD = """
       - uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{{{ steps.version.outputs.full }}}}-{os}-{arch}-{config}
-          path: ${{{{ steps.build.outputs.artefact-dir }}}}
+          path: ${{{{ steps.build.outputs.products-dir }}}}
           if-no-files-found: error
 """
 
@@ -220,7 +220,7 @@ PREPROD_PR_UPLOAD = """
         uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{{{ steps.version.outputs.full }}}}-{os}-{arch}-{config}
-          path: ${{{{ steps.build.outputs.artefact-dir }}}}
+          path: ${{{{ steps.build.outputs.products-dir }}}}
           if-no-files-found: error
 """
 

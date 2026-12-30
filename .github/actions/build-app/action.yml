@@ -31,8 +31,11 @@ inputs:
 
 outputs:
   artefact-dir:
-    description: 'Directory holding the executable, oberheim.syx and the generated SBOM.'
+    description: 'Directory holding the executable of the application.'
     value: ${{ steps.locate.outputs.artefact-dir }}
+  products-dir:
+    description: 'Directory holding both products: the application and the VST3 plugin.'
+    value: ${{ steps.products.outputs.products-dir }}
 
 runs:
   using: composite
@@ -151,6 +154,37 @@ runs:
 
         echo "artefact-dir=${dir}" >> "$GITHUB_OUTPUT"
         echo "Built into ${dir}" >&2
+
+    # Both products side by side, for the archive and for the artifacts of a
+    # run. [RQ-VST-027, ADR-VST-001 (DEC-VST-002)]
+    - id: products
+      shell: bash
+      env:
+        OS: ${{ inputs.os }}
+        ARTEFACT_DIR: ${{ steps.locate.outputs.artefact-dir }}
+      run: |
+        set -euo pipefail
+        plugin=$(find juce/build -maxdepth 6 -type d -name 'Xplorer.vst3' | head -n 1)
+        [ -n "$plugin" ] || { echo "::error::Xplorer.vst3 was not produced"; exit 1; }
+        products="juce/build/products"
+        rm -rf "$products"
+        mkdir -p "$products"
+        case "$OS" in
+          macos)
+            # ditto keeps the bundles as they were built.
+            ditto "$plugin" "$products/Xplorer.vst3"
+            ditto "${ARTEFACT_DIR}/../.." "$products/Xplorer.app"
+            ;;
+          windows)
+            cp -R "$plugin" "$products/"
+            cp "${ARTEFACT_DIR}/Xplorer.exe" "$products/"
+            ;;
+          linux)
+            cp -R "$plugin" "$products/"
+            cp "${ARTEFACT_DIR}/Xplorer" "$products/"
+            ;;
+        esac
+        echo "products-dir=${products}" >> "$GITHUB_OUTPUT"
 
     # The custom .rc of RQ-BLD-020 cannot be exercised on the Linux development
     # container -- if(WIN32) never fires there -- so it shipped verified only by

@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{ steps.version.outputs.full }}-macos-arm64-debug
-          path: ${{ steps.build.outputs.artefact-dir }}
+          path: ${{ steps.build.outputs.products-dir }}
           if-no-files-found: error
 
       # A link-clean build is not proof the app opens a window -- a missing

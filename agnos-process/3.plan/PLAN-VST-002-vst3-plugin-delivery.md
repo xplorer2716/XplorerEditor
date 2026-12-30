@@ -121,12 +121,12 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 
 ### TASK-VST-013: Deliver both products
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Adapt the build and packaging actions, the inventory and the README.
 - **Requirement refs**: RQ-VST-027
 - **ADR refs**: ADR-VST-001 (DEC-VST-002)
 - **Acceptance Criteria** (Gherkin): Given a build without the plugin, When the archive is made, Then the workflow fails.
 - **Dependencies**: TASK-VST-007
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: None
+- **Verification**: Suite 234/234 in Debug and in Release, 0 skipped; validator 47/47 in both. Windows archive made by the script: application and plugin; without the plugin, the script stops with exit code 1. 15 workflows regenerated, check and tests of the generator passed. Inventory: VST 3 SDK and validator added. Not run: the Linux and macOS branches of the script and any workflow; the first push of the branch will.
+- **Assumptions**: The version check of the project reports files of local build folders only; the repository has none.

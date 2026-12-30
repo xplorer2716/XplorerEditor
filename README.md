@@ -38,10 +38,23 @@ The main goal of Xplorer is to explore the sound capabilities of these wonderful
 - **Refined VFD display** — a recessed bezel and vector-drawn segments, with the three MIDI-activity indicators redesigned as glowing lamps instead of flat squares
 - **Double-click to type a value** — double-clicking any slider opens a numeric entry field for precise parameter values
 - **Double-click to rename from the VFD** — double-clicking the VFD display opens the patch rename dialog directly
-- **Native cross-platform target** — Windows, Linux and macOS, on a modern C++20/JUCE stack with no legacy third-party framework dependency, and a future path to run as a plugin inside DAWs
+- **Native cross-platform target** — Windows, Linux and macOS, on a modern C++20/JUCE stack with no legacy third-party framework dependency
 - **Modernised interaction feedback** — consistent hover and disabled states across every control, radio-button selectors matching the reference hardware panel (e.g. FM destination, LAG timing), and instant startup with no splash screen
 
 This port also aims to demonstrate the integration of AI software development agents such as GitHub Copilot and Claude Code into the SDLC, by following a strict process and ensuring end-to-end traceability, using the AGNOS lightweight agentic development process (see the [process](process) folder).
+
+## VST3 plugin
+
+Xplorer comes as an application and as a **VST3 plugin**, for Windows, macOS and Linux. In a DAW, the plugin:
+
+- opens the MIDI ports of the synthesizer itself: choose them in its settings, the button on the right under the display
+- offers 207 parameters to automation, each envelope, LFO, ramp and track apart, whatever page is displayed
+- saves the sound and the MIDI settings with the project
+- plays the synthesizer from the notes of its track
+
+The plugin makes no sound: record the audio outputs of the synthesizer. An Xpander takes one SysEx message every 20 ms, a Matrix-12 may need 100 ms: **automate few parameters at the same time**. All the values are sent, so several curves together arrive late, and so do the changes made meanwhile. When a project opens, its sound is shown but not sent to the synthesizer yet.
+
+If a port is refused on Windows, disable it in the MIDI settings of the DAW.
 
 ## Requirements
 

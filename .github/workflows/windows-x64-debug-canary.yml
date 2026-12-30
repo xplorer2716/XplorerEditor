@@ -58,5 +58,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{ steps.version.outputs.full }}-windows-x64-debug
-          path: ${{ steps.build.outputs.artefact-dir }}
+          path: ${{ steps.build.outputs.products-dir }}
           if-no-files-found: error

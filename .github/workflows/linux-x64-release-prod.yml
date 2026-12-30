@@ -70,7 +70,7 @@ jobs:
         if: github.event_name == 'push'
         uses: ./.github/actions/package-deployment
         with:
-          artefact-dir: ${{ steps.build.outputs.artefact-dir }}
+          products-dir: ${{ steps.build.outputs.products-dir }}
           version: ${{ steps.version.outputs.display }}
           os: linux
           arch: x64
