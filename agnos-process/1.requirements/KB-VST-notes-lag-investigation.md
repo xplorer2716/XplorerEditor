@@ -112,7 +112,7 @@ A build of both products plays the same notes (every 125 ms) and moves a knob by
 
 Xplorer is an editor, without guarantee of real time. A player who needs it programs a modulation input of the synthesizer, as it is designed for.
 The limit is told in the user manual, "Moving a knob while notes are playing". The lag at 240 BPM was not measured, nor compared with the application.
-The travel in a given time sets the number of SysEx: in the measure of FL Studio, about 6 each second in the slow part, 32 in the fast one, which is
-the most a delay of 30 ms allows. For one knob the queue does not grow: one value is taken for each delay, and the last SysEx left 2 ms after the end.
+The travel in a given time sets the number of SysEx: in the measure of FL Studio, about 7 each second in the slow part, 27 in the fast one; a delay of
+30 ms allows 32 at most. For one knob the queue does not grow: one value is taken for each delay, and the last SysEx left 2 ms after the end.
 It can grow with several parameters at once, or with the modulation matrix, whose increments are all kept.
 If the first lag comes back: note the program played, the tempo and what else runs, then measure again.
