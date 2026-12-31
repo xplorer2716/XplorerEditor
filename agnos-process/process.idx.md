@@ -32,6 +32,7 @@ RQ-VST-025|274-284||Message thread availability
 RQ-VST-026|285-295||Acceptance by VST3 hosts
 RQ-VST-027|296-305||Delivery of both products
 @agnos-process/1.requirements/KB-VST-hardware-validation.md
+@agnos-process/1.requirements/KB-VST-notes-lag-investigation.md
 @agnos-process/1.requirements/KB-VST-transmit-queue-report.md
 @agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md
 @agnos-process/1.requirements/RQ-BLD-build-tooling.md
