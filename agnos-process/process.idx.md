@@ -1127,5 +1127,5 @@ TASK-VST-020|50-61|Done|Contain the errors of files and answers
 TASK-VST-021|62-73|Done|Ignore late answers
 TASK-VST-022|74-85|Done|Separate host values from echoes
 TASK-VST-023|86-97|Done|Protect the Linux output
-TASK-VST-024|98-108|Not Started|Advise on refused ports
+TASK-VST-024|98-108|Done|Advise on refused ports
 @agnos-process/3.plan/implementation-plan.md

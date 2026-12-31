@@ -132,13 +132,13 @@ namespace
                                                loop, "TEST", app::Product::Plugin));
         }
         /// As the host does with the project.
-        void open(int cutoff, const std::string& input = SYNTH)
+        void open(int cutoff, const std::string& input = SYNTH, const std::string& output = SYNTH)
         {
             app::ProjectState state;
             state.patch = patchWith(cutoff);
             state.programNumber = PROGRAM;
             state.midi = settings::defaultAllUsersSettings().midiConfig;
-            state.midi.synthOutputDeviceName = SYNTH;
+            state.midi.synthOutputDeviceName = output;
             state.midi.synthInputDeviceName = input;
             const auto text = app::toText(state);
             processor->setStateInformation(text.toRawUTF8(), static_cast<int>(text.getNumBytesAsUTF8()));
@@ -465,5 +465,36 @@ SCENARIO("An answer that comes too late is ignored", "[RQ-VST-035]")
             f.loop->deliver();
             THEN("the sound of the synth is loaded") { CHECK(f.cutoff() == SYNTH_CUTOFF); }
         }
+    }
+}
+
+SCENARIO("A refused port is named, with an advice", "[RQ-VST-036]")
+{
+    constexpr auto ADVICE = "If the DAW uses this port, disable it in its MIDI settings.";
+    GIVEN("a project whose input does not open")
+    {
+        Fixture f(SYNTH_CUTOFF);
+        Window window;
+        f.processor->session().setListener(&window);
+        WHEN("it is opened")
+        {
+            f.open(PROJECT_CUTOFF, "Absent");
+            THEN("the input is named and the sound kept")
+            {
+                CHECK(window.notice == std::string("MIDI input \"Absent\" is not available. Xplorer cannot read the synthesizer. ") + ADVICE);
+                CHECK(f.cutoff() == PROJECT_CUTOFF);
+            }
+        }
+        WHEN("its output does not open either")
+        {
+            f.open(PROJECT_CUTOFF, "Absent", "Gone");
+            THEN("both are named")
+            {
+                CHECK(window.notice
+                      == std::string("MIDI output \"Gone\" is not available. Nothing is sent to the synthesizer. ") + ADVICE
+                             + "\nMIDI input \"Absent\" is not available. Xplorer cannot read the synthesizer. " + ADVICE);
+            }
+        }
+        f.processor->session().setListener(nullptr);
     }
 }

@@ -54,7 +54,7 @@ Xplorer comes as an application and as a **VST3 plugin**, for Windows, macOS and
 
 The plugin makes no sound: record the audio outputs of the synthesizer. An Xpander takes one SysEx message every 20 ms, a Matrix-12 may need 100 ms: **automate few parameters at the same time**. All the values are sent, so several curves together arrive late, and so do the changes made meanwhile. When a project opens, Xplorer reads its program from the synthesizer; if the sounds differ, you choose which one to keep. Sending a sound overwrites the program in the synthesizer, so Xplorer never does it by itself.
 
-If a port is refused on Windows, disable it in the MIDI settings of the DAW.
+Xplorer needs the MIDI ports of the synthesizer for itself: **disable them, input and output, in the MIDI settings of the DAW**. The plugin tells you when a port is refused.
 
 ## Requirements
 

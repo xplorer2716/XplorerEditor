@@ -97,12 +97,12 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-024: Advise on refused ports
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Report a refused input, and add the advice to both texts.
 - **Requirement refs**: RQ-VST-036
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-036.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: no text for the input, no advice for the output. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: The README tells the prerequisite; the user manual gets a separate pass (owner).

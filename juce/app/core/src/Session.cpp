@@ -177,7 +177,7 @@ namespace xplorer::app
         }
         if (_product == Product::Plugin)
         {
-            reportClosedOutput();
+            reportClosedPorts();
         }
     }
 
@@ -200,17 +200,29 @@ namespace xplorer::app
         forgetDifference();
     }
 
-    // [RQ-VST-013, RQ-VST-015]
-    void Session::reportClosedOutput()
+    // [RQ-VST-013, RQ-VST-015, RQ-VST-036]
+    void Session::reportClosedPorts()
     {
-        const auto& name = _settingsService->allUsersSettings().midiConfig.synthOutputDeviceName;
-        if (!name.empty() && !_controller.hasSynthOutput())
+        constexpr auto ADVICE = " If the DAW uses this port, disable it in its MIDI settings.";
+        const auto& midi = _settingsService->allUsersSettings().midiConfig;
+        const auto& output = midi.synthOutputDeviceName;
+        const auto& input = midi.synthInputDeviceName;
+        std::string text;
+        if (!output.empty() && !_controller.hasSynthOutput())
         {
-            notify("MIDI output \"" + name
-                   + (common::midi::ReservedMidiBackend::isReserved(name)
-                          ? "\" is already used by another Xplorer plugin."
-                          : "\" is not available.")
-                   + " Nothing is sent to the synthesizer.");
+            text = "MIDI output \"" + output
+                   + (common::midi::ReservedMidiBackend::isReserved(output)
+                          ? "\" is already used by another Xplorer plugin. Nothing is sent to the synthesizer."
+                          : std::string("\" is not available. Nothing is sent to the synthesizer.") + ADVICE);
+        }
+        if (!input.empty() && !_controller.hasSynthInput())
+        {
+            text += (text.empty() ? "" : "\n") + ("MIDI input \"" + input)
+                    + "\" is not available. Xplorer cannot read the synthesizer." + ADVICE;
+        }
+        if (!text.empty())
+        {
+            notify(text);
         }
     }
 

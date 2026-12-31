@@ -150,7 +150,7 @@ namespace xplorer::app
         };
 
         static void finishCommand(Audience& audience);
-        void reportClosedOutput();
+        void reportClosedPorts();
         void endComparison(const std::vector<std::uint8_t>& project, int programNumber,
                            const std::optional<std::vector<std::uint8_t>>& onSynth);
         void runOnOwnThread(std::function<void()> command, std::function<void(const std::string&)> onFailure);
