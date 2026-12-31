@@ -969,15 +969,48 @@ namespace xplorer::controller
         return bytes.empty() ? std::nullopt : std::optional(std::move(bytes));
     }
 
+    // [RQ-VST-032]
+    bool XpanderController::isReadablePatch(const MidiMessage& message)
+    {
+        try
+        {
+            XpanderTone().fromByteArray(message.bytes());
+            return true;
+        }
+        catch (const ToneException&)
+        {
+            return false;
+        }
+    }
+
+    // [RQ-VST-032]
+    bool XpanderController::refuseUnreadablePatch(const MidiMessage& message) const
+    {
+        if (!_unreadablePatchHandler || isReadablePatch(message))
+        {
+            return false;
+        }
+        _unreadablePatchHandler();
+        return true;
+    }
+
     // Tells whether readPatchApart() was waiting for this patch, which must then
     // not replace the edited one. [RQ-VST-011]
     bool XpanderController::takePatchRead(const MidiMessage& message)
     {
         constexpr std::size_t PROGRAM_INDEX = 5;
+        if (message.size() <= PROGRAM_INDEX)
+        {
+            return false;
+        }
         const std::lock_guard lock(_patchReadMutex);
         if (!_patchRead.has_value() || message[PROGRAM_INDEX] != _patchRead->programNumber)
         {
             return false;
+        }
+        if (!isReadablePatch(message))
+        {
+            return true; // as if it had not come [RQ-VST-032]
         }
         _patchRead->bytes = message.toBytes();
         _patchReadArrived.notify_all();

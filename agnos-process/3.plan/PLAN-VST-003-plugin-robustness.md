@@ -49,15 +49,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-020: Contain the errors of files and answers
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Report a patch not written and a truncated answer instead of letting the exception through, in the plugin only.
 - **Requirement refs**: RQ-VST-032
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-032.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: three exceptions (file, comparison, synchronization). Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: A truncated answer to a synchronization is covered too, since it would end the host. In the application the exception goes through as before, which a test checks.
 
 ### TASK-VST-021: Ignore late answers
 - **Tier**: M

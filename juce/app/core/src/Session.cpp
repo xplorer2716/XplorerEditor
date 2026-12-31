@@ -64,6 +64,11 @@ namespace xplorer::app
         }
     }
 
+    namespace
+    {
+        constexpr auto NO_ANSWER = "The synthesizer did not answer: its sound may differ from that of the project.";
+    }
+
     // [RQ-VST-003]
     Session::Session(std::unique_ptr<common::midi::MidiBackend> backend,
                      std::unique_ptr<settings::ISettingsService> settingsService,
@@ -90,6 +95,22 @@ namespace xplorer::app
     // [RQ-VST-003]
     void Session::connectController()
     {
+        if (_product == Product::Plugin)
+        {
+            // On the thread of the MIDI input, where an exception would end the host. [RQ-VST-032]
+            _controller.setUnreadablePatchHandler(
+                [this, audience = std::weak_ptr(_audience)]
+                {
+                    _dispatcher->post(
+                        [this, audience]
+                        {
+                            if (!audience.expired())
+                            {
+                                notify(NO_ANSWER);
+                            }
+                        });
+                });
+        }
         const auto toListener = [audience = std::weak_ptr(_audience)](auto&& inform)
         {
             if (const auto alive = audience.lock(); alive != nullptr && alive->listener != nullptr)
@@ -316,6 +337,23 @@ namespace xplorer::app
             std::move(onFailure));
     }
 
+    // [RQ-VST-032, RQ-CTL-002]
+    void Session::savePatch(const std::string& fileName)
+    {
+        try
+        {
+            _controller.saveXplorerTone(fileName);
+        }
+        catch (const std::exception& e)
+        {
+            if (_product == Product::Application)
+            {
+                throw;
+            }
+            notify("The patch was not saved: " + std::string(e.what()) + ".");
+        }
+    }
+
     // The sound of the project is noted before: automation can change the edited
     // one meanwhile. [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
     void Session::compareWithSynth()
@@ -338,7 +376,7 @@ namespace xplorer::app
     {
         if (!onSynth.has_value())
         {
-            notify("The synthesizer did not answer: its sound may differ from that of the project.");
+            notify(NO_ANSWER);
             return;
         }
         // Both in the form the editor writes, and without the program number,

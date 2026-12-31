@@ -1270,7 +1270,7 @@ namespace xplorer::app
                 const auto file = chooser.getResult();
                 if (file != juce::File())
                 {
-                    _controller.saveXplorerTone(file.getFullPathName().toStdString());
+                    _session.savePatch(file.getFullPathName().toStdString());
                 }
             });
     }

@@ -135,6 +135,10 @@ namespace xplorer::controller
         /// any change, when `bytes` are not a patch.
         void restorePatch(std::span<const std::uint8_t> bytes, int programNumber);
         [[nodiscard]] bool hasSynthOutput() const { return verifySynthOutputDevice(); }
+        /// Called on the thread of the MIDI input for a patch that cannot be read,
+        /// which is then ignored. Unset, as in the application, the exception goes
+        /// through. Before start(). [RQ-VST-032]
+        void setUnreadablePatchHandler(std::function<void()> handler) { _unreadablePatchHandler = std::move(handler); }
         [[nodiscard]] bool hasSynthInput() const { return verifySynthInputDevice(); }
         /// Selects a program of the synth and reads its patch, which is given
         /// here instead of replacing the edited one. Waits for the answer, 2 s
@@ -256,6 +260,9 @@ namespace xplorer::controller
             std::vector<std::uint8_t> bytes; // empty until it comes
         };
         [[nodiscard]] bool takePatchRead(const common::midi::MidiMessage& message);
+        [[nodiscard]] static bool isReadablePatch(const common::midi::MidiMessage& message);
+        [[nodiscard]] bool refuseUnreadablePatch(const common::midi::MidiMessage& message) const;
+        std::function<void()> _unreadablePatchHandler;
         std::mutex _patchReadMutex;
         std::condition_variable _patchReadArrived;
         std::optional<PatchRead> _patchRead;

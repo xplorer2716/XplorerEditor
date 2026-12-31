@@ -114,6 +114,9 @@ namespace xplorer::app
         /// commands, and reports its progress. Given up between two messages
         /// when the session ends. [RQ-GUI-084, ADR-VST-001 (DEC-VST-014)]
         void sendBank(const std::string& fileName, std::function<void(const std::string&)> onFailure);
+        /// Writes the edited patch to a file. In a plugin, a failure is told to the
+        /// user; the application lets the exception through. [RQ-VST-032]
+        void savePatch(const std::string& fileName);
         /// Reads the program of the project from the synth and compares it with
         /// the edited sound, which does not change. Nothing if a port is
         /// closed. [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]

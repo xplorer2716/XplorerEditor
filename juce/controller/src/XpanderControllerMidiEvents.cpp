@@ -240,7 +240,7 @@ namespace xplorer::controller
             // returns true. Outside a dump it is the reply to a single-patch
             // request, and replaces the editing buffer wholesale.
             // A patch read apart, for a comparison, stops here. [RQ-VST-011]
-            if (!takePatchRead(message) && !handleAllDataDumpRequest(message, true))
+            if (!takePatchRead(message) && !handleAllDataDumpRequest(message, true) && !refuseUnreadablePatch(message))
             {
                 // Live reload of the edited tone from the synth. [RQ-CTL-021]
                 // Full bracket: the worker is stopped so it cannot transmit

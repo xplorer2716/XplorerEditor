@@ -32,6 +32,7 @@ namespace
     public:
         std::map<int, Bytes> programs;
         bool isAnswering = true;
+        std::size_t answerLength = PATCH_LENGTH; ///< shorter: the answer is truncated
 
         [[nodiscard]] std::vector<std::string> inputDeviceNames() const override { return {SYNTH}; }
         [[nodiscard]] std::vector<std::string> outputDeviceNames() const override { return {SYNTH}; }
@@ -47,6 +48,14 @@ namespace
         {
             const std::lock_guard lock(_mutex);
             return static_cast<int>(std::ranges::count_if(_sent, isWanted));
+        }
+        /// Sends a program, asked for or not.
+        void answer(int program)
+        {
+            auto bytes = programs.at(program);
+            bytes.resize(answerLength);
+            bytes.back() = 0xF7;
+            _input->_callbacks.onSysExMessage(common::midi::MidiMessage::sysEx(bytes));
         }
         [[nodiscard]] int requests() const
         {
@@ -94,7 +103,7 @@ namespace
             }
             else if (bytes.size() == 7 && bytes[3] == 0x00 && isAnswering && _input != nullptr)
             {
-                _input->_callbacks.onSysExMessage(common::midi::MidiMessage::sysEx(programs.at(bytes[PROGRAM_INDEX])));
+                answer(bytes[PROGRAM_INDEX]);
             }
         }
 
@@ -155,7 +164,11 @@ namespace
         void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent&) override {}
         void onMidiActivity(controller::EnumMidiDevice) override {}
         void onBusyChanged(bool) override {}
-        void onNotice(const std::string& text) override { notice = text; }
+        void onNotice(const std::string& text) override
+        {
+            ++notices;
+            notice = text;
+        }
         void onSendingProgress(int, int) override {}
         void onProjectSoundDiffers(int programNumber) override
         {
@@ -163,6 +176,7 @@ namespace
             program = programNumber;
         }
         std::string notice;
+        int notices = 0;
         int questions = 0;
         int program = -1;
     };
@@ -354,6 +368,78 @@ SCENARIO("Each button of the question does what it says", "[RQ-VST-011]")
                     CHECK(juce::ModalComponentManager::getInstance()->getNumModalComponents() == 0);
                 }
             }
+        }
+    }
+}
+
+SCENARIO("A truncated answer changes nothing", "[RQ-VST-032]")
+{
+    GIVEN("a synth whose answers are cut")
+    {
+        Fixture f(SYNTH_CUTOFF);
+        f.synth->answerLength = 200;
+        Window window;
+        auto& session = f.processor->session();
+        session.setListener(&window);
+
+        WHEN("a project is opened")
+        {
+            REQUIRE_NOTHROW(f.open(PROJECT_CUTOFF));
+            THEN("its sound stays and the user is told")
+            {
+                CHECK(f.cutoff() == PROJECT_CUTOFF);
+                CHECK(window.questions == 0);
+                CHECK(window.notices == 1);
+                CHECK(window.notice.starts_with("The synthesizer did not answer"));
+            }
+        }
+        WHEN("the user synchronizes")
+        {
+            f.synth->answerLength = PATCH_LENGTH;
+            f.open(SYNTH_CUTOFF);
+            window.notice.clear();
+            f.synth->answerLength = 200;
+            REQUIRE_NOTHROW(session.controller().sendProgramChangeAndGetSinglePatchFromSynth(PROGRAM));
+            f.loop->deliver();
+            THEN("the sound stays, the user is told and the plugin still sends")
+            {
+                CHECK(f.cutoff() == SYNTH_CUTOFF);
+                CHECK(window.notice.starts_with("The synthesizer did not answer"));
+                CHECK(session.controller().isRunning());
+                CHECK(session.controller().acceptsEdits());
+            }
+        }
+        session.setListener(nullptr);
+    }
+}
+
+SCENARIO("A patch that cannot be written is told", "[RQ-VST-032]")
+{
+    GIVEN("a plugin and a folder that does not exist")
+    {
+        Fixture f(PROJECT_CUTOFF);
+        Window window;
+        auto& session = f.processor->session();
+        session.setListener(&window);
+        const auto folder = juce::File::getSpecialLocation(juce::File::tempDirectory)
+                                .getNonexistentChildFile("xplorer-absent", "");
+        WHEN("the user saves the patch there")
+        {
+            REQUIRE_NOTHROW(session.savePatch(folder.getChildFile("patch.syx").getFullPathName().toStdString()));
+            THEN("the reason is given") { CHECK(window.notice.starts_with("The patch was not saved: ")); }
+        }
+        session.setListener(nullptr);
+    }
+    GIVEN("the application")
+    {
+        const juce::ScopedJuceInitialiser_GUI juceInit;
+        app::Session session(std::make_unique<AnsweringSynth>(), std::make_unique<settings::InMemorySettingsService>(),
+                             std::make_shared<testing::MessageLoop>(), "TEST");
+        const auto folder = juce::File::getSpecialLocation(juce::File::tempDirectory)
+                                .getNonexistentChildFile("xplorer-absent", "");
+        THEN("the exception goes through, as before")
+        {
+            CHECK_THROWS(session.savePatch(folder.getChildFile("patch.syx").getFullPathName().toStdString()));
         }
     }
 }
