@@ -17,6 +17,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 #include "common/midi/JuceMidiBackend.hpp"
 
+#include "common/midi/SerializedOutputPort.hpp"
+
 #include <juce_audio_devices/juce_audio_devices.h>
 
 #include <atomic>
@@ -205,6 +207,15 @@ namespace common::midi
             return nullptr;
         }
         auto port = std::make_unique<JuceOutputPort>(identifier, deviceName);
-        return port->isOpen() ? std::move(port) : nullptr;
+        if (!port->isOpen())
+        {
+            return nullptr;
+        }
+       #if JUCE_LINUX || JUCE_BSD
+        // The ALSA encoder of JUCE is shared by the threads that send. [RQ-VST-033]
+        return std::make_unique<SerializedOutputPort>(std::move(port));
+       #else
+        return port;
+       #endif
     }
 }

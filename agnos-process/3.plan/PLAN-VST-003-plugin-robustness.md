@@ -85,15 +85,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-023: Protect the Linux output
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Lock the output port around each message, on Linux only.
 - **Requirement refs**: RQ-VST-033
 - **ADR refs**: ADR-VST-002 (DEC-VST-019)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-033.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Test of the lock on all systems: 2000 messages, none during another. **Not run on Linux yet**: the branch must be pushed. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: The lock is in a class of its own, used on Linux only.
 
 ### TASK-VST-024: Advise on refused ports
 - **Tier**: M

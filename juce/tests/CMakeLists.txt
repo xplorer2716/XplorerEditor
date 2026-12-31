@@ -14,6 +14,7 @@ catch_discover_tests(xpl_tests_smoke)
 add_executable(xpl_tests_midi
     midi/MidiMessageTests.cpp
     midi/MockMidiBackendTests.cpp
+    midi/SerializedOutputPortTests.cpp
     midi/SysexStreamIteratorTests.cpp)
 target_compile_definitions(xpl_tests_midi PRIVATE
     XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
