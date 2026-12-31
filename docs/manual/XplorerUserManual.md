@@ -334,6 +334,8 @@ Xplorer is an editor: it does not guarantee real-time control of the sound durin
 
 To change the sound while you play, use the modulations of the synthesizer, which are made for this: in the Modulation Matrix, assign a source such as a lever, a pedal, the pressure or an LFO to the parameter, VCF Freq for example. The synthesizer then changes the sound by itself, without any SysEx message.
 
+If you prefer to automate the controls of Xplorer from your DAW rather than use the modulations, and you hear notes coming late, reduce the number of messages your automation sends: use fewer automation points, slower or shorter movements, steps instead of continuous curves, and avoid automating several parameters at the same time.
+
 If you still need to move knobs over fast notes, a higher [SysEx Delay](#sysex-delay) sends fewer messages, but the knob movement is then followed less closely.
 
 ### Default patch number
