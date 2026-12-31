@@ -15,6 +15,11 @@
 
 namespace xplorer::app
 {
+    /// What the VFD says while a bank is exchanged with the synth, on lines of
+    /// `width` characters: the count, a bar, and the advice to wait.
+    /// [RQ-GUI-084]
+    [[nodiscard]] juce::StringArray transferLines(const juce::String& transfer, int done, int total, int width);
+
     class VfdDisplayHelper
     {
     public:
@@ -26,6 +31,9 @@ namespace xplorer::app
         /// A control was tweaked: "NAME:value" (+ MIDI CC line), value already
         /// formatted per control type by the caller.
         void showControlEdit(const std::string& parameterName, const std::string& valueText);
+
+        /// A bank is being exchanged with the synth. [RQ-GUI-084]
+        void showTransfer(const juce::String& transfer, int done, int total);
 
         /// A modulation matrix entry changed: "SRC TO DEST:" / "AMNT:.. QTZ:..",
         /// or the max-source-reached notice.

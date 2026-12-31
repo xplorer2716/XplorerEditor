@@ -23,6 +23,9 @@ inputs:
   archive-name:
     description: 'Asset name on the release page — unique across the publishing workflows.'
     required: true
+  manual:
+    description: 'Path of the PDF of the manual, for the one workflow that adds it alone (RQ-DOC-003).'
+    default: ''
   version-display:
     description: 'Display version form, e.g. 2026.08.19-1740.'
     required: true
@@ -44,6 +47,7 @@ runs:
         GH_TOKEN: ${{ inputs.token }}
         ARCHIVE: ${{ inputs.archive }}
         ASSET_NAME: ${{ inputs.archive-name }}
+        MANUAL: ${{ inputs.manual }}
         DISPLAY: ${{ inputs.version-display }}
         TAG: ${{ inputs.version-full }}
         STAGE: ${{ inputs.stage }}
@@ -127,4 +131,6 @@ runs:
         # makes the six assets of one deployment coexist without colliding.
         # (`file#label` would set a DISPLAY LABEL and leave the asset named after
         # the file anyway — the rename it looks like is not one.)
-        gh release upload "$TAG" "$ARCHIVE" --clobber
+        files=("$ARCHIVE")
+        if [ -n "$MANUAL" ]; then files+=("$MANUAL"); fi
+        gh release upload "$TAG" "${files[@]}" --clobber

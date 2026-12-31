@@ -12,8 +12,12 @@
 #include "xplorer/model/XpanderToneIO.hpp"
 #include "xplorer/settings/SettingsService.hpp"
 
+#include <condition_variable>
 #include <functional>
 #include <memory>
+#include <mutex>
+#include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -42,6 +46,9 @@ namespace xplorer::controller
         /// synth; stop sends smart all-notes-off when enabled.
         void start() override;
         void stop() override;
+        /// start() without the program change and the patch request, for a
+        /// sound that belongs to a project. [RQ-VST-012]
+        void startWithoutSynchronizing();
 
         // --- patch operations [RQ-CTL-001..008] -----------------------------
         /// Xplorer-level load, symmetric with `saveXplorerTone`: picks the
@@ -103,6 +110,45 @@ namespace xplorer::controller
         [[nodiscard]] std::vector<model::EnumModulationDestinations>
         getAvailableModulationDestinationsForEntry(int entryNumber) const;
         [[nodiscard]] const model::ModulationMatrixEntry& getModulationEntryByNumber(int number) const;
+
+        // --- automation by a plugin host [RQ-VST-024, RQ-VST-028] ------------
+        /// Sends a note or a controller of the host on the channel of the
+        /// settings, at once. [RQ-VST-016]
+        void playFromHost(common::midi::ChannelCommand command, int data1, int data2);
+        /// Called on the sending thread at each tick, before the changed
+        /// parameters enter the transmit queue. Must be set before start().
+        /// Unset in the application, whose transmission is unchanged.
+        void setTickHandler(std::function<void()> handler);
+        /// Both change the model as an edit of the user does, then inform the
+        /// window. They return false when an exchange with the synth forbids
+        /// any edit at that moment: the caller has to try again later.
+        bool automateParameter(const std::string& parameterName, int value);
+        /// False while a patch is being exchanged, thus half read. [RQ-VST-007]
+        [[nodiscard]] bool acceptsEdits() const { return isSetParameterEnabled(); }
+        /// Does nothing on a line without a source. [RQ-VST-008]
+        bool automateModulationAmount(int entryNumber, int amount);
+
+        // --- project of a plugin host [RQ-VST-009, RQ-VST-013] ---------------
+        /// The whole patch, as the synth receives it.
+        [[nodiscard]] std::vector<std::uint8_t> patchBytes() const;
+        /// Replaces the patch without a message to the synth. Throws, before
+        /// any change, when `bytes` are not a patch.
+        void restorePatch(std::span<const std::uint8_t> bytes, int programNumber);
+        [[nodiscard]] bool hasSynthOutput() const { return verifySynthOutputDevice(); }
+        /// Called on the thread of the MIDI input for a patch that cannot be read,
+        /// which is then ignored. Unset, as in the application, the exception goes
+        /// through. Before start(). [RQ-VST-032]
+        void setUnreadablePatchHandler(std::function<void()> handler) { _unreadablePatchHandler = std::move(handler); }
+        [[nodiscard]] bool hasSynthInput() const { return verifySynthInputDevice(); }
+        /// Selects a program of the synth and reads its patch, which is given
+        /// here instead of replacing the edited one. Waits for the answer, 2 s
+        /// at most or until `isGivenUp`: not for the message thread.
+        /// [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+        [[nodiscard]] std::optional<std::vector<std::uint8_t>> readPatchApart(int programNumber,
+                                                                              const std::function<bool()>& isGivenUp);
+        /// Sends the edited patch to a program of the synth, WHOSE MEMORY IT
+        /// OVERWRITES, and selects it. [RQ-VST-011]
+        void overwriteProgram(int programNumber);
 
         // --- clipboard (page families) [RQ-CTL-040] --------------------------
         [[nodiscard]] const std::string& clipboardSource() const { return _clipboardSource; }
@@ -200,6 +246,29 @@ namespace xplorer::controller
                                               EnumModulationParameter parameter);
         void notifyAllDataDumpRequestProgressionEvent();
         void notifyMidiDataSendReceiveEvent(EnumMidiDevice device);
+
+        // Held during each edit of the matrix image: without it, an automated
+        // amount could enter the queue between two commands of one edit.
+        // Never held while the worker is being stopped, which would wait for
+        // ever. [RQ-VST-028, ADR-VST-001 (DEC-VST-005)]
+        std::mutex _modulationMatrixMutex;
+
+        /// The answer readPatchApart() waits for. [RQ-VST-011]
+        struct PatchRead
+        {
+            int programNumber = 0;
+            std::vector<std::uint8_t> bytes; // empty until it comes
+        };
+        [[nodiscard]] bool takePatchRead(const common::midi::MidiMessage& message);
+        [[nodiscard]] static bool isReadablePatch(const common::midi::MidiMessage& message);
+        [[nodiscard]] bool refuseUnreadablePatch(const common::midi::MidiMessage& message) const;
+        std::function<void()> _unreadablePatchHandler;
+        std::mutex _patchReadMutex;
+        std::condition_variable _patchReadArrived;
+        std::optional<PatchRead> _patchRead;
+        std::optional<int> _lateProgram; ///< its answer did not come in time [RQ-VST-035]
+
+        std::function<void()> _tickHandler;
 
         settings::ISettingsService& _settingsService;
         std::string _productNameAndVersion;

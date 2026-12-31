@@ -73,6 +73,9 @@ GENERATED_HEADER = """# ========================================================
 def paths_filter(name: str) -> str:
     return ("    paths:\n"
             "      - 'juce/**'\n"
+            # The manual is delivered, with the pictures it shows. [RQ-DOC-003]
+            "      - 'docs/manual/**'\n"
+            "      - 'docs/assets/**'\n"
             f"      - '.github/workflows/{name}.yml'\n"
             "      - '.github/actions/**'\n")
 
@@ -115,6 +118,14 @@ CHECKOUT = """
       - id: version
         uses: ./.github/actions/resolve-version
 
+      # Before the build, which is much longer: a manual that cannot be made
+      # stops the run at once. [RQ-DOC-003, ADR-DOC-001 (DEC-DOC-003)]
+      - id: manual
+        uses: ./.github/actions/make-manual
+        with:
+          version-display: ${{{{ steps.version.outputs.display }}}}
+          version-full: ${{{{ steps.version.outputs.full }}}}
+
       - id: build
         uses: ./.github/actions/build-app
         with:
@@ -123,6 +134,13 @@ CHECKOUT = """
           version-numeric: ${{{{ steps.version.outputs.numeric }}}}
           version-full: ${{{{ steps.version.outputs.full }}}}
           version-timestamp: ${{{{ steps.version.outputs.timestamp }}}}
+
+      - name: Put the manual beside the products
+        shell: bash
+        env:
+          MANUAL: ${{{{ steps.manual.outputs.manual }}}}
+          PRODUCTS_DIR: ${{{{ steps.build.outputs.products-dir }}}}
+        run: cp "$MANUAL" "$PRODUCTS_DIR/"
 """
 
 TAG_GUARD = """
@@ -147,7 +165,7 @@ PUBLISH = """
         if: github.event_name == 'push'
         uses: ./.github/actions/package-deployment
         with:
-          artefact-dir: ${{{{ steps.build.outputs.artefact-dir }}}}
+          products-dir: ${{{{ steps.build.outputs.products-dir }}}}
           version: ${{{{ steps.version.outputs.display }}}}
           os: {os}
           arch: {arch}
@@ -170,11 +188,15 @@ PUBLISH = """
         with:
           archive: ${{{{ steps.package.outputs.archive }}}}
           archive-name: ${{{{ steps.package.outputs.archive-name }}}}
-          version-display: ${{{{ steps.version.outputs.display }}}}
+{manual_input}          version-display: ${{{{ steps.version.outputs.display }}}}
           version-full: ${{{{ steps.version.outputs.full }}}}
           stage: ${{{{ steps.version.outputs.stage }}}}
           token: ${{{{ secrets.GITHUB_TOKEN }}}}
 """
+
+# One workflow only adds the manual alone to the release, so that the same name
+# is written once. [RQ-DOC-003, ADR-DOC-001 (DEC-DOC-003)]
+MANUAL_INPUT = "          manual: ${{ steps.manual.outputs.manual }}\n"
 
 CANARY_UPLOAD = """
       # Canary builds publish NO deployment (RQ-BLD-019). The binary stays
@@ -183,7 +205,7 @@ CANARY_UPLOAD = """
       - uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{{{ steps.version.outputs.full }}}}-{os}-{arch}-{config}
-          path: ${{{{ steps.build.outputs.artefact-dir }}}}
+          path: ${{{{ steps.build.outputs.products-dir }}}}
           if-no-files-found: error
 """
 
@@ -220,7 +242,7 @@ PREPROD_PR_UPLOAD = """
         uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{{{ steps.version.outputs.full }}}}-{os}-{arch}-{config}
-          path: ${{{{ steps.build.outputs.artefact-dir }}}}
+          path: ${{{{ steps.build.outputs.products-dir }}}}
           if-no-files-found: error
 """
 
@@ -247,7 +269,8 @@ def workflow(os_name: str, arch: str, runner: str, config: str, stage: str) -> t
           f"    name: {os_name} {arch} {config.capitalize()} ({human})\n"
           f"    runs-on: {runner}\n"
         + CHECKOUT.format(os=os_name, config=config)
-        + tail.format(os=os_name, arch=arch, config=config)
+        + tail.format(os=os_name, arch=arch, config=config,
+                      manual_input=MANUAL_INPUT if (os_name, config) == ("linux", "release") else "")
     )
     return name, body
 

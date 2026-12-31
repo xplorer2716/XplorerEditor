@@ -46,6 +46,7 @@ namespace xplorer::app
         /// one place all display content passes through before rendering.
         /// [RQ-GUI-049, PLAN-GUI-015]
         void setLines(juce::StringArray lines);
+        [[nodiscard]] const juce::StringArray& lines() const { return _lines; }
 
         void paint(juce::Graphics& g) override;
 

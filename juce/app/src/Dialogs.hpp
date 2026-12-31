@@ -15,21 +15,9 @@
 
 namespace xplorer::app
 {
-    /// Applies the persisted MIDI settings to the controller (device
-    /// assignment, channel, transmit delay). Called at startup and after the
-    /// settings dialog is accepted.
-    void applyMidiSettings(controller::XpanderController& controller,
-                           settings::ISettingsService& settingsService,
-                           common::midi::MidiBackend& backend);
-
     /// Extract-single-tones dialog: bank sysex file + destination folder, then
     /// runs the extraction and reports the file count. [RQ-GUI-025]
     void showExtractSingleTonesDialog(controller::XpanderController& controller);
-
-    /// Runs the (blocking) all-data-dump restore off the message thread with a
-    /// modal progress window; reports any error. [RQ-GUI-026]
-    void runRestoreAllDataWithProgress(controller::XpanderController& controller,
-                                       const std::string& fileName);
 
     /// Program-number chooser; `title` is "Go to patch" or "Store". Calls
     /// `onAccept(programNumber)`.

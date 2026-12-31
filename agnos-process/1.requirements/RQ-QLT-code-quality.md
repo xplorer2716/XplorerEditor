@@ -414,6 +414,24 @@ Origin: SonarCloud scan of branch `dev`, analysis 2026-10-09 — 324 OPEN issues
   - **And** the test suite passes with no test modified to force a pass
 - **Dependencies**: RQ-QLT-016, RQ-QLT-018, RQ-TST-*
 
+### RQ-QLT-020: Source structure extraction from syntax trees
+
+- **Category**: Non-Functional
+- **NFR Type**: Maintainability
+- **EARS Type**: Ubiquitous
+- **Statement**: The repository SHALL provide a command that lists, from the
+  syntax tree of the C++ sources Git knows, the types, their relations, the
+  uses of a name with their enclosing function, the mutable shared variables
+  and the includes, for this project or another one.
+- **Metric**: 5 kinds of answer; 0 file of a build folder read
+- **Measurement Method**: `python -m unittest discover .claude/skills/code-model/tests`
+- **Priority**: Should
+- **Acceptance Criteria**:
+  - **Given** a Git repository with a tracked and an ignored C++ file
+  - **When** the command reads it
+  - **Then** the five kinds of answer describe the tracked file only
+- **Dependencies**: None
+
 ### Triage record for PLAN-QLT-003 (RQ-QLT-016)
 
 Policy: an issue located in a **test file** is accepted, not fixed — the tests
@@ -480,3 +498,18 @@ comment carries the task id.
   plan: `cpp:S5443` (`FileUtilsTests.cpp:22`, temp directory) and `S2245`
   (`XpanderToneTests.cpp:164`, fixed-seed PRNG), the two that failed the gate,
   plus `S3230`, `S134` and `S6197`.
+
+### Triage record for TASK-QLT-024, pull request #94 (RQ-QLT-016)
+
+303 new issues, analysis of 2027-01-01.
+
+- **Excluded from the analysis** (owner, 2027-01-01): `juce/tools/prototypes/**`, 98 issues and all the duplication. Measuring programs kept as evidence of
+  `KB-VST-transmit-queue-report.md`, not delivered. See `.sonarcloud.properties`.
+- **Accepted, tests, Python and shell** (standing policy): 155 issues.
+- **Fixed in production**: S8417, S1048, S3608, S1188, S112, S6004, S6003, S5421, S7035, S5025, S2156, S1181 in `ProjectState.cpp`, githubactions:S131.
+- **Accepted in production**:
+  - S8467, `CommandThread.hpp`, `HostPlaying.hpp`: only `condition_variable_any` waits with a `stop_token`.
+  - S5951, `Application.hpp`, `Processor.cpp`; S5008, `Processor.cpp`: signatures imposed by JUCE.
+  - S1181, `Session.cpp`: borders where any error must become a message for the user (RQ-VST-032).
+  - S5213, `HostMailbox.cpp`, `HostPlaying.cpp`, `XpanderController.cpp`: as `restoreAllDataDumpToSynth` in TASK-QLT-014.
+  - S1448, S1820, `MainComponent.hpp`, `SettingsDialog.cpp`: a split is a work of its own, out of proportion here.

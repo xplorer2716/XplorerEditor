@@ -239,7 +239,8 @@ namespace xplorer::controller
             // being collected, so handleAllDataDumpRequest consumes it and
             // returns true. Outside a dump it is the reply to a single-patch
             // request, and replaces the editing buffer wholesale.
-            if (!handleAllDataDumpRequest(message, true))
+            // A patch read apart, for a comparison, stops here. [RQ-VST-011]
+            if (!takePatchRead(message) && !handleAllDataDumpRequest(message, true) && !refuseUnreadablePatch(message))
             {
                 // Live reload of the edited tone from the synth. [RQ-CTL-021]
                 // Full bracket: the worker is stopped so it cannot transmit
@@ -426,6 +427,7 @@ namespace xplorer::controller
                     + ", cmd=" + std::to_string(xpl::util::toUnderlying(command))
                     + ", idSource=" + std::to_string(modulationSourceNumber)
                     + ", value=" + std::to_string(value));
+        const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
         auto& xTone = xpanderTone();
         const auto destination = model::modulationDestinationForPageSubPage(page, subPage);
 

@@ -20,12 +20,16 @@ on:
     branches: [dev]
     paths:
       - 'juce/**'
+      - 'docs/manual/**'
+      - 'docs/assets/**'
       - '.github/workflows/windows-x64-release-preprod.yml'
       - '.github/actions/**'
   pull_request:
     branches: [dev]
     paths:
       - 'juce/**'
+      - 'docs/manual/**'
+      - 'docs/assets/**'
       - '.github/workflows/windows-x64-release-preprod.yml'
       - '.github/actions/**'
 
@@ -51,6 +55,14 @@ jobs:
       - id: version
         uses: ./.github/actions/resolve-version
 
+      # Before the build, which is much longer: a manual that cannot be made
+      # stops the run at once. [RQ-DOC-003, ADR-DOC-001 (DEC-DOC-003)]
+      - id: manual
+        uses: ./.github/actions/make-manual
+        with:
+          version-display: ${{ steps.version.outputs.display }}
+          version-full: ${{ steps.version.outputs.full }}
+
       - id: build
         uses: ./.github/actions/build-app
         with:
@@ -60,6 +72,13 @@ jobs:
           version-full: ${{ steps.version.outputs.full }}
           version-timestamp: ${{ steps.version.outputs.timestamp }}
 
+      - name: Put the manual beside the products
+        shell: bash
+        env:
+          MANUAL: ${{ steps.manual.outputs.manual }}
+          PRODUCTS_DIR: ${{ steps.build.outputs.products-dir }}
+        run: cp "$MANUAL" "$PRODUCTS_DIR/"
+
       # Runs on push only. For prod the only trigger IS a tag push, so this
       # never excludes anything there; for preprod it is what keeps a pull
       # request that targets dev from publishing a pre-release before the
@@ -68,7 +87,7 @@ jobs:
         if: github.event_name == 'push'
         uses: ./.github/actions/package-deployment
         with:
-          artefact-dir: ${{ steps.build.outputs.artefact-dir }}
+          products-dir: ${{ steps.build.outputs.products-dir }}
           version: ${{ steps.version.outputs.display }}
           os: windows
           arch: x64
@@ -105,5 +124,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Xplorer-${{ steps.version.outputs.full }}-windows-x64-release
-          path: ${{ steps.build.outputs.artefact-dir }}
+          path: ${{ steps.build.outputs.products-dir }}
           if-no-files-found: error

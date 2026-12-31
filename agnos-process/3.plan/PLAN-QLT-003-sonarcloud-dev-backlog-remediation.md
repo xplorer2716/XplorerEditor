@@ -188,3 +188,15 @@ Issue list: `sonar list issues -p xplorer2716_XplorerEditor --branch dev`
 1. Touched C++ targets build with no new diagnostic, warnings-as-errors on.
 2. Full test suite passes; no test modified except syntax-only (e.g. S134 helper extraction in test files), no assertion changed.
 3. After merge to `dev`, a new SonarCloud analysis confirms the phase's severity count; each task is committed separately (`commit-task`).
+
+### TASK-QLT-024: Clear the quality gate of PR #94
+- **Tier**: M
+- **Status**: Done
+- **Description**: Fix or accept the new issues of the pull request, and leave the prototypes out of the analysis.
+- **Requirement refs**: RQ-QLT-016, RQ-QLT-017, RQ-QLT-018, RQ-QLT-019
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the pull request, When SonarCloud analyses it again, Then no issue is open, or each one has its reason in the triage record And the test suite passes without a changed test.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 260 of 260 tests passed on Windows (Debug), none skipped, no test changed. The new analysis comes after the push.
+- **Assumptions**: The atomics take the default order, stronger than before, thus with the same meaning.

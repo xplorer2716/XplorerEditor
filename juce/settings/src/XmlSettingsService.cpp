@@ -316,9 +316,9 @@ namespace xplorer::settings
     //
     // The whole settings file is cached in memory after the first read. Reads
     // are frequent (the controller consults settings on nearly every MIDI
-    // operation) and the file is only ever written by this process, so a
-    // re-read per access would be pure cost. The cache is refreshed on save and
-    // dropped on reset.
+    // operation), so a re-read per access would be pure cost. The plugins and
+    // the application can each write the file: it is read again on save only.
+    // The cache is refreshed on save and dropped on reset. [RQ-VST-038]
     struct XmlSettingsService::Impl
     {
         juce::File file;
@@ -401,9 +401,21 @@ namespace xplorer::settings
     // written. Deliberate: a re-read would be slower and would silently mask a
     // failed write by leaving the previous values in place, where this way the
     // caller's own values are what everyone subsequently sees.
+    //
+    // Only the values changed since the cache go to the file, which another
+    // product can have written. [RQ-VST-038, ADR-VST-002 (DEC-VST-020)]
     void XmlSettingsService::saveSettings(const AllUsersSettings& settings)
     {
-        _impl->save(settings);
+        auto written = settings;
+        if (_impl->cache.has_value())
+        {
+            if (auto onDisk = _impl->load(); onDisk.has_value())
+            {
+                applyChanges(*onDisk, *_impl->cache, settings);
+                written = std::move(*onDisk);
+            }
+        }
+        _impl->save(written);
         _impl->cache = settings;
     }
 

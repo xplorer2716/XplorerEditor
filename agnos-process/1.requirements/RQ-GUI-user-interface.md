@@ -147,6 +147,58 @@ The UI shall provide the reference dialog workflows: settings (MIDI / UI / rando
 ### RQ-GUI-026: Long operations off the message thread
 
 Long operations (all-data dump backup/restore, get-all-patches) shall run off the message thread with progression display and shall keep the UI responsive (no event pumping); cancellation where the reference offers it.
+- *Amended 2026-12-30 (owner decision, session VST):* the progression is shown on the VFD, no longer in a window, in the application and in the plugin alike: RQ-GUI-084.
+
+### RQ-GUI-084: Transfer progress on the VFD
+
+- **Category**: Functional
+- **EARS Type**: State-driven
+- **Statement**: WHILE a bank is exchanged with the synthesizer, the application and the plugin SHALL show its progress on the VFD, without any progress window.
+- **Products and transfers**:
+
+| Transfer | Application | Plugin | First line of the VFD | Total |
+|---|---|---|---|---|
+| Restore a bank to the synthesizer | yes | yes, by loading a bank file | `SENDING BANK n/total` | messages of the file |
+| Back up all data | yes | no | `RECEIVING BANK n/total` | single and multi patches |
+| Get all single patches | yes | no | `RECEIVING n/total` | single patches |
+
+- **Content**, on the five lines of 22 characters:
+  1. the transfer, the number done and the total;
+  2. a bar over the whole width, `=` for the part done, `-` for the rest;
+  3. empty;
+  4. and 5. `PLEASE WAIT UNTIL THE` / `END BEFORE EDITING`.
+- **Edits**:
+  - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window can still be moved, resized and minimised, but not closed (RQ-GUI-085). The former window of the application, modal, blocked them already; that of a reception did not.
+  - WHILE a bank is **received**, edits stay possible, as today: the synthesizer can stop answering, and a blocked panel would then stay so. Only the advice is shown.
+- **End**: WHEN the transfer ends, the VFD SHALL show the program and the name of the patch again. IF it fails, THEN the reason SHALL be shown in a message, as today.
+- **Cancellation**: none, as today.
+- **Rationale**: owner decision of 2026-12-30: one display for both products, and no window over that of a host.
+- **Priority**: Should
+- **Acceptance Criteria**:
+  - Given a bank file of three patches, When its restoration is confirmed in the application, then in the plugin, Then each one shows 1/3, 2/3 and 3/3 on its VFD, opens no window, and shows the patch again at the end.
+  - Given a restoration in progress, When the user clicks a knob or uses a menu key, Then nothing changes.
+  - Given a reception in progress, When the synthesizer stops answering, Then the panel can still be used.
+  - Given any count from 0 to the total, When the lines are made, Then each one holds in 22 characters.
+- **Dependencies**: RQ-GUI-020, RQ-GUI-026, RQ-GUI-049, RQ-DSN-* (VFD, ADR-JUC-023), RQ-VST-025; ADR-VST-001 (DEC-VST-014)
+
+### RQ-GUI-085: Closing refused while a bank is sent
+
+- **Category**: Functional
+- **EARS Type**: Unwanted-behavior
+- **Statement**: IF the user asks to close the application while a bank is sent to the synthesizer, THEN the application SHALL stay open, continue the transfer, and bring its window to the front.
+- **Requests concerned**: the close button of the window, its key (Alt+F4, Cmd+Q), File > Exit, and a request of the system.
+- **Information of the user**: the VFD, brought to the front, already shows the progress and the advice to wait (RQ-GUI-084); no message box.
+- **After the transfer**: the application stays open; the user closes it as usual.
+- **Not concerned**:
+  - a reception: the synthesizer can stop answering, and its memory is not changed;
+  - the plugin: closing its window does not stop the transfer, and a host that removes the plugin cannot be refused, so the transfer is then interrupted.
+- **Rationale**: an interrupted restoration leaves the memory of the synthesizer half replaced; decision of the owner, 2026-12-30.
+- **Priority**: Must
+- **Acceptance Criteria**:
+  - Given a bank being sent by the application, When a close is asked, Then the application does not quit and all the patches of the bank are sent.
+  - Given the transfer has ended, When a close is asked, Then the application quits.
+  - Given a reception in progress, When a close is asked, Then the application quits.
+- **Dependencies**: RQ-GUI-026, RQ-GUI-084
 
 ### RQ-GUI-027: Copy and paste of page-family instances
 
@@ -175,6 +227,8 @@ WHEN the user opens the save-patch dialog (File → Save, or the "save patch" sh
 
 ### RQ-GUI-078: Progress bar fill in the LED colour
 
+*Retired 2026-12-30 by RQ-GUI-084: no progress bar remains.*
+
 *(specified 2026-08-26, session GUI — owner report)* — **A progress bar's fill colour SHALL be the LookAndFeel's `ledColour()`, like every other accent-coloured control.** **Category:** Functional. **EARS type:** Ubiquitous. Every progress bar shown by a RQ-GUI-026 long-operation display — the event-driven `ProgressWindow` (backup, get-all-single-patches) and the blocking-loop `juce::ThreadWithProgressWindow` (restore) alike — SHALL render its value/fill in `XplorerLookAndFeel::ledColour()`, the same runtime-owned accent the rotary knobs, tick boxes and radio buttons already use (ADR-JUC-011), not an untokenised `LookAndFeel_V4` default.
 - *Rationale:* neither progress bar had a `juce::ProgressBar` colour set anywhere, so both fell back to `LookAndFeel_V4`'s own default fill — the one remaining accent-bearing control that did not follow a user re-theme (ADR-JUC-020). The colour is read live via the LookAndFeel rather than baked as a design-system token, for the same reason RQ-GUI-067 gives for the shortcut-button hover: `ledColour` is the single runtime source of truth and the user can change it.
 - *Both progress bars are fixed by one change, not two.* `XplorerLookAndFeel` is installed as the JUCE-wide default LookAndFeel (`juce::LookAndFeel::setDefaultLookAndFeel`, `MainComponent`), and both `juce::ProgressBar` instances — `ProgressWindow`'s own and the one `juce::ThreadWithProgressWindow` builds internally — resolve their unset colour IDs against it. Setting `juce::ProgressBar::foregroundColourId` from `XplorerLookAndFeel::setLedColour()` (already the seeding point for every other colour ID baked from the accent, e.g. `PopupMenu::highlightedBackgroundColourId`) colours both, and keeps a live re-theme in sync the same way.
@@ -183,6 +237,13 @@ WHEN the user opens the save-patch dialog (File → Save, or the "save patch" sh
 - *Amended 2026-08-26 (owner report, session GUI, TASK-GUI-045): colouring the fill from `ledColour()` exposed a legibility defect neither progress bar had before — `LookAndFeel_V4::drawLinearProgressBar`'s own percentage-label colour, `Colour::contrasting(background, foreground)`, picks ONE colour compromised between the track and the (now bright, user-tunable) fill, which reads as near-invisible once the fill passes under the label. Closed by overriding `XplorerLookAndFeel::drawProgressBar`: the track/fill are still drawn by the base class unchanged (called explicitly with an empty label so it skips its own text draw), then the label is drawn twice — once clipped to the unfilled region and contrasted against `background` alone, once clipped to the filled region and contrasted against `foreground` (`ledColour()`) alone — so the label stays legible in whichever region it sits over. The label's font-height ratio (height * 0.6, JUCE's own value, needed here because taking over the text draw means re-specifying it) is promoted to `tokens::semantic::progressBarLabelFontRatio` (`design-tokens.yaml`) rather than left as a bare literal in this new code.*
 - **Acceptance (Gherkin), contrast:** *Given* a progress bar with a light/bright `ledColour()`, *When* the fill has advanced far enough to pass under the percentage label, *Then* the label digits remain readable (not blended into the fill). *Given* the same bar, *When* part of the label sits over the unfilled track and part over the fill, *Then* each part is coloured for contrast against its own region. *Given* a live re-theme while a progress bar showing a mid-fill percentage is visible, *When* the accent colour changes, *Then* the label's contrast against the fill updates with it, matching the fill colour itself (RQ-GUI-078's original acceptance).
 
+### RQ-GUI-086: Default patch number in the MIDI settings
+
+**Category:** Functional. **EARS type: State-driven.** WHILE it runs as an application, Xplorer SHALL offer a field `Default patch number`, from 0 to 99, in the MIDI page of its settings, and place there the patch of New, Open and Randomize, and the one read at startup.
+- *Plugin:* no field; its number is that of the project (owner, 2026-12-31).
+- *Empty field:* the former number is kept.
+- *Rationale:* the reference had it (RQ-SET-002); here the number was in the settings file only. Such a patch replaces that program in the synthesizer. **Priority:** Should. **Dependencies:** RQ-SET-002, RQ-VST-020, RQ-DSN-021; ADR-JUC-014.
+- **Acceptance (Gherkin):** *Given* the settings of the application, *When* the user types 41 and accepts, *Then* 41 is saved and the next random patch is sent to program 41. *Given* an emptied field, *When* the user accepts, *Then* the number does not change. *Given* a plugin, *When* its settings open, *Then* the field is not there.
 ## Controls & look
 
 ### RQ-GUI-030: Standard JUCE controls in the initial phase

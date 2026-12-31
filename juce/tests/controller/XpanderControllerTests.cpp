@@ -63,6 +63,27 @@ namespace
             return false;
         }
 
+        /// A page select, shorter, can come before the parameter. [RQ-CTL-020, RQ-VST-037]
+        bool waitForParameterValue(int value)
+        {
+            constexpr std::size_t OPCODE_INDEX = 3;
+            constexpr std::size_t VALUE_INDEX = 9;
+            constexpr int PARAMETER_EDIT = 0x0A;
+            constexpr int ATTEMPTS = 5000;
+            for (int i = 0; i < ATTEMPTS; ++i)
+            {
+                const auto sent = backend.sentMessages(SYNTH_OUT);
+                if (std::ranges::any_of(sent, [&](const auto& message)
+                                        { return message.size() > VALUE_INDEX && message[OPCODE_INDEX] == PARAMETER_EDIT
+                                                 && message[VALUE_INDEX] == value; }))
+                {
+                    return true;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            return false;
+        }
+
         MockMidiBackend backend;
         settings::InMemorySettingsService settingsService;
         XpanderController controller{backend, settingsService, nullptr, "XPLORER TEST 1.0"};
@@ -146,6 +167,41 @@ SCENARIO("Selecting a page directly sends and tracks that page, not a stale one"
                 CHECK(sent[0][4] == xpl::util::toUnderlying(model::EnumPages::ENV_3));
             }
         }
+    }
+}
+
+SCENARIO("A patch file that cannot be read leaves the editor working", "[RQ-VST-037]")
+{
+    GIVEN("a started controller and a truncated patch file")
+    {
+        constexpr int CUTOFF = 42;
+        constexpr int NEXT_CUTOFF = 43;
+        constexpr std::size_t TRUNCATED_LENGTH = 200;
+        const auto path = std::filesystem::temp_directory_path() / "xpl_truncated_patch.syx";
+        auto bytes = fixturePatchDump();
+        bytes.resize(TRUNCATED_LENGTH);
+        bytes.back() = 0xF7;
+        std::ofstream(path, std::ios::binary)
+            .write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        Fixture f;
+        f.controller.start();
+        REQUIRE(f.controller.setParameter("VCF_FREQ", CUTOFF));
+        REQUIRE(f.waitForSentCount(2));
+
+        WHEN("the user opens it")
+        {
+            CHECK_THROWS(f.controller.loadXplorerTone(path.string()));
+            f.backend.clearSentMessages();
+
+            THEN("the sound stays and the next edit is sent")
+            {
+                CHECK(f.controller.getParameter("VCF_FREQ")->value() == CUTOFF);
+                CHECK(f.controller.isRunning());
+                CHECK(f.controller.setParameter("VCF_FREQ", NEXT_CUTOFF));
+                CHECK(f.waitForParameterValue(NEXT_CUTOFF));
+            }
+        }
+        std::filesystem::remove(path);
     }
 }
 

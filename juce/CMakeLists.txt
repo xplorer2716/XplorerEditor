@@ -71,6 +71,8 @@ endif()
 # non-UI layers and their tests always build, headless. [RQ-BLD-002]
 option(XPL_BUILD_APP "Build the Xplorer JUCE GUI application" OFF)
 option(XPL_BUILD_TESTS "Build the test suites" ON)
+# Never part of the suites: it talks to the instrument of whoever runs it. [RQ-TST-009]
+option(XPL_BUILD_HARDWARE_VALIDATION "Build the validation on a real Xpander" OFF)
 
 # --- Third-party dependencies (pinned) [RQ-BLD-001] ---
 include(FetchContent)
@@ -87,6 +89,7 @@ endif()
 # literal -- it is the thing being declared.
 set(XPL_JUCE_VERSION 8.0.9)
 set(XPL_CATCH2_VERSION 3.9.1)
+set(XPL_VST3_VALIDATOR_VERSION v3.8.0_build_66)
 
 FetchContent_Declare(JUCE
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -103,6 +106,20 @@ if(XPL_BUILD_TESTS)
     list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
     include(CTest)
     include(Catch)
+
+    # Only its sources, for its program `validator`, a test that is not
+    # delivered. The folder named by SOURCE_SUBDIR does not exist, so that its
+    # build files, which change global settings, are not read here.
+    # [RQ-VST-026, ADR-VST-001 (DEC-VST-003)]
+    if(XPL_BUILD_APP)
+        FetchContent_Declare(VST3Validator
+            GIT_REPOSITORY https://github.com/steinbergmedia/vst3sdk.git
+            GIT_TAG ${XPL_VST3_VALIDATOR_VERSION}
+            GIT_SHALLOW TRUE
+            GIT_SUBMODULES base cmake pluginterfaces public.sdk
+            SOURCE_SUBDIR xpl-none)
+        FetchContent_MakeAvailable(VST3Validator)
+    endif()
 endif()
 
 # --- Strict warnings for project code only (not JUCE module sources) [RQ-BLD-003] ---

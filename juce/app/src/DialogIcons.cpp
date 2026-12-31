@@ -89,6 +89,10 @@ namespace xplorer::app
 
     void applyDialogTitleBarIcon(juce::DocumentWindow& window, DialogIcon icon)
     {
+        // The window of a host is not ours: without this, a click on it hides the
+        // dialog behind. [RQ-VST-018]
+        window.setAlwaysOnTop(!juce::JUCEApplicationBase::isStandaloneApp());
+
         const auto image = dialogTitleBarIcon(icon, tokens::component::dialogIconSize);
 
         // The JUCE-drawn title bar. Inert while useNativeTitleBar is on, kept so
