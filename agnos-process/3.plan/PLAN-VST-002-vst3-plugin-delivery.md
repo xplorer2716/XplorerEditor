@@ -166,3 +166,15 @@ Implements FTR-VST-001. The behaviour of the application does not change; its po
 - **Assignee**: AI; V7 heard by a human
 - **Verification**: V1 to V6 right on 2026-12-30 (`KB-VST-hardware-validation.md`); V7 right for the notes, the pedal sent but not heard; V8, V10 and V11 right; V9 right from 50 ms, wrong at 20 and 30 ms (pages not followed), probably because the computer is a virtual machine. Memory at the end: 0 byte of 52200 differs
 - **Assumptions**: None
+
+### TASK-VST-028: Test the automation of the filter mode
+- **Tier**: M
+- **Status**: Done
+- **Description**: The owner asked whether the list of the filter mode can be automated. It can: a test keeps it so, through the real window.
+- **Requirement refs**: RQ-VST-004, RQ-VST-007
+- **ADR refs**: ADR-VST-001
+- **Acceptance Criteria**: Given a plugin window, When the user chooses a filter mode, Then the host is given it in one gesture And a mode given by the host reaches the model.
+- **Dependencies**: TASK-VST-008
+- **Assignee**: AI
+- **Verification**: `xpl_tests_plugin` passed whole, none skipped but the hidden pictures of the manual. No code of the product changed. The owner confirmed it on 2027-01-01.
+- **Assumptions**: None

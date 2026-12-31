@@ -135,6 +135,70 @@ SCENARIO("A movement of the user is one gesture for the host, without echo", "[R
     }
 }
 
+SCENARIO("The filter mode is automated by its list", "[RQ-VST-004][RQ-VST-007]")
+{
+    GIVEN("a plugin window, and a host that listens to the filter mode")
+    {
+        constexpr auto MODE = "VCF_MODE";
+        constexpr int MODE_COUNT = 15;
+        constexpr int CHOSEN = 7;
+        Fixture f;
+        auto& parameters = f.processor->hostParameters();
+        auto& controller = f.processor->session().controller();
+        const std::unique_ptr<juce::AudioProcessorEditor> window(f.processor->createEditor());
+        juce::ComboBox* combo = nullptr;
+        const std::function<void(juce::Component&)> search = [&](juce::Component& component)
+        {
+            for (auto* child : component.getChildren())
+            {
+                if (auto* found = dynamic_cast<juce::ComboBox*>(child); found != nullptr && found->getNumItems() == MODE_COUNT)
+                {
+                    combo = found;
+                }
+                search(*child);
+            }
+        };
+        search(*window);
+        REQUIRE(combo != nullptr);
+        auto& mode = parameters.hosted(indexOf(parameters, MODE));
+        Listener host;
+        mode.addListener(&host);
+        parameters.reportModelChanges();
+
+        THEN("the host sees an automatable list of the same texts")
+        {
+            CHECK(mode.isAutomatable());
+            CHECK(mode.isDiscrete());
+            REQUIRE(mode.getAllValueStrings().size() == MODE_COUNT);
+            for (int i = 0; i < MODE_COUNT; ++i)
+            {
+                CHECK(mode.getAllValueStrings()[i] == combo->getItemText(i));
+            }
+        }
+        WHEN("the user chooses another mode")
+        {
+            combo->setSelectedItemIndex(CHOSEN, juce::sendNotificationSync);
+            parameters.reportModelChanges();
+            THEN("the host is given it, in a gesture")
+            {
+                CHECK(controller.getParameter(MODE)->value() == CHOSEN);
+                CHECK(host.starts == 1);
+                CHECK(host.values == 1);
+                CHECK(juce::roundToInt(mode.convertFrom0to1(mode.getValue())) == CHOSEN);
+            }
+        }
+        WHEN("the host changes the mode")
+        {
+            automate(parameters, MODE, CHOSEN);
+            THEN("the model follows")
+            {
+                CHECK(waitUntil([&] { return controller.getParameter(MODE)->value() == CHOSEN; }));
+            }
+        }
+        mode.removeListener(&host);
+    }
+}
+
 SCENARIO("The amount of a matrix line is automated only with a source", "[RQ-VST-008]")
 {
     GIVEN("a source on line 1 only")
