@@ -283,6 +283,8 @@ namespace xplorer::app
                 {
                     return;
                 }
+                addLabelledEditor(_defaultPatch, _defaultPatchLabel, "Default patch number",
+                                  juce::String(midi.editingProgramNumber), DEFAULT_PATCH_MAX_DIGITS); // [RQ-GUI-086]
                 // CC automation table editor. [RQ-GUI-036]
                 for (const auto& entry : midi.automationTable)
                 {
@@ -341,6 +343,10 @@ namespace xplorer::app
                 {
                     return;
                 }
+                if (_defaultPatch.getText().isNotEmpty()) // else the former number stays [RQ-GUI-086]
+                {
+                    midi.editingProgramNumber = _defaultPatch.getText().getIntValue();
+                }
                 midi.automationInputDeviceName = text(_autoIn).toStdString();
                 // Persist the automation rows as "NAME;CC" (reference format).
                 midi.automationTable.clear();
@@ -361,6 +367,10 @@ namespace xplorer::app
                     }
                 }
                 place(_delay, rowBounds(area));
+                if (_hasControllers)
+                {
+                    place(_defaultPatch, rowBounds(area)); // [RQ-GUI-086]
+                }
                 _smartNotesOff.setBounds(area.removeFromTop(ROW_HEIGHT).withTrimmedLeft(LABEL_WIDTH));
 
                 area.removeFromTop(MARGIN);
@@ -453,17 +463,20 @@ namespace xplorer::app
             }
 
             void addLabelledEditor(juce::TextEditor& editor, juce::Label& label, const juce::String& caption,
-                                   const juce::String& value)
+                                   const juce::String& value, int maxDigits = DELAY_MAX_DIGITS)
             {
                 label.setText(caption, juce::dontSendNotification);
                 label.attachToComponent(&editor, true);
                 label.setJustificationType(juce::Justification::centredRight);
                 label.setFont(dialogControlFont());
                 editor.setText(value);
-                editor.setInputRestrictions(6, "0123456789");
+                editor.setInputRestrictions(maxDigits, "0123456789");
                 addAndMakeVisible(label);
                 addAndMakeVisible(editor);
             }
+
+            static constexpr int DELAY_MAX_DIGITS = 6;
+            static constexpr int DEFAULT_PATCH_MAX_DIGITS = 2; // 0 to 99 [RQ-GUI-086]
 
             const bool _hasControllers;
             juce::ComboBox _synthOut;
@@ -478,6 +491,8 @@ namespace xplorer::app
             juce::Label _synthTypeLabel;
             juce::Label _delayLabel;
             juce::TextEditor _delay;
+            juce::Label _defaultPatchLabel;
+            juce::TextEditor _defaultPatch;
             juce::ToggleButton _smartNotesOff;
             juce::Label _automationLabel;
             AutomationTableModel _automationModel; // declared before the table it backs

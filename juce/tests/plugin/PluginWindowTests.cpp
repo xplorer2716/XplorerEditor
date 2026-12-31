@@ -173,6 +173,88 @@ SCENARIO("The settings of a plugin have neither automation input nor CC table", 
     }
 }
 
+SCENARIO("The default patch number is chosen in the settings of the application", "[RQ-GUI-086]")
+{
+    constexpr auto CAPTION = "Default patch number";
+
+    GIVEN("the settings window of an application")
+    {
+        constexpr std::size_t PATCH_DUMP_MIN_SIZE = 100;
+        constexpr std::size_t PROGRAM_BYTE = 5;
+        const juce::ScopedJuceInitialiser_GUI juceInit;
+        auto ports = std::make_unique<common::midi::MockMidiBackend>();
+        auto& backend = *ports;
+        backend.addOutputDevice(SYNTH_OUT);
+        auto service = std::make_unique<settings::InMemorySettingsService>();
+        auto chosen = service->allUsersSettings();
+        chosen.midiConfig.synthOutputDeviceName = SYNTH_OUT;
+        chosen.midiConfig.editingProgramNumber = 12;
+        service->saveSettings(chosen);
+        app::Session session(std::move(ports), std::move(service), nullptr, "TEST");
+        std::unique_ptr<juce::DialogWindow> window(app::showSettingsDialog(session, {}, {}));
+
+        const auto acceptWith = [&](const juce::String& typed)
+        {
+            juce::TextEditor* field = nullptr;
+            visit<juce::Label>(*window,
+                               [&](const juce::Label& label)
+                               {
+                                   if (label.getText() == CAPTION)
+                                   {
+                                       field = dynamic_cast<juce::TextEditor*>(label.getAttachedComponent());
+                                   }
+                               });
+            REQUIRE(field != nullptr);
+            CHECK(field->getText() == "12");
+            field->setText(typed);
+            visit<juce::TextButton>(*window,
+                                    [](juce::TextButton& button)
+                                    {
+                                        if (button.getButtonText() == "OK")
+                                        {
+                                            button.onClick();
+                                        }
+                                    });
+            window.reset();
+        };
+
+        WHEN("41 is typed and accepted")
+        {
+            acceptWith("41");
+            THEN("it is saved, and a random patch goes to program 41")
+            {
+                CHECK(session.settingsService().allUsersSettings().midiConfig.editingProgramNumber == 41);
+                session.controller().randomizeTone({});
+                int dumps = 0;
+                for (const auto& message : backend.sentMessages(SYNTH_OUT))
+                {
+                    if (message.bytes().size() > PATCH_DUMP_MIN_SIZE)
+                    {
+                        ++dumps;
+                        CHECK(message[PROGRAM_BYTE] == 41);
+                    }
+                }
+                CHECK(dumps == 1);
+            }
+        }
+
+        WHEN("the field is emptied and accepted")
+        {
+            acceptWith({});
+            THEN("the number does not change")
+            {
+                CHECK(session.settingsService().allUsersSettings().midiConfig.editingProgramNumber == 12);
+            }
+        }
+    }
+
+    GIVEN("the settings window of a plugin")
+    {
+        Fixture plugin;
+        const std::unique_ptr<juce::DialogWindow> window(app::showSettingsDialog(plugin.processor->session(), {}, {}));
+        THEN("the field is not there") { CHECK_FALSE(hasText(*window, CAPTION)); }
+    }
+}
 SCENARIO("A plugin removed while its settings are open closes them", "[RQ-VST-003]")
 {
     GIVEN("a plugin window with its settings open")
