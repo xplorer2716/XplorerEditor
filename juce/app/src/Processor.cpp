@@ -212,16 +212,11 @@ namespace xplorer::app
         _session->whenIdle(
             [this, state = *state]
             {
-                auto settings = _session->settingsService().allUsersSettings();
-                settings.midiConfig = state.midi;
-                _session->settingsService().saveSettings(settings);
-                _session->applySettings();
-                _session->controller().restorePatch(state.patch, state.programNumber);
+                _session->openProject(state.midi, state.patch, state.programNumber);
                 _hostParameters->adoptModel();
                 _windowWidth = state.windowWidth;
                 // A host gives states again later, on undo for example: only
                 // the editor follows. [RQ-VST-011]
-                _session->forgetDifference();
                 if (!std::exchange(_isProjectOpened, true))
                 {
                     _session->compareWithSynth();

@@ -13,15 +13,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-017: Restore a state with the sending stopped
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Stop the controller around the change of ports of a restoration; close the settings window first.
 - **Requirement refs**: RQ-VST-029
 - **ADR refs**: ADR-VST-002 (DEC-VST-016)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-029.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: the output closed during a 200 ms message, and the settings window stayed open. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: The held notes end just after the sending has stopped, still before the port closes. An action waiting for the end of a command now waits again if the one before starts another command.
 
 ### TASK-VST-018: Keep the accepted state until applied
 - **Tier**: L

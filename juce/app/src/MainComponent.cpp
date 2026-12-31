@@ -344,6 +344,12 @@ namespace xplorer::app
         juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Xplorer", text);
     }
 
+    // As Cancel does: the ports it shows are those of the former project. [RQ-VST-029]
+    void MainComponent::onProjectReplaced()
+    {
+        _settingsDialog.deleteAndZero();
+    }
+
     // Closing the question, or the window, answers "Later". [RQ-VST-011]
     void MainComponent::onProjectSoundDiffers(int programNumber)
     {

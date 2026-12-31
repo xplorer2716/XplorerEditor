@@ -160,6 +160,25 @@ namespace xplorer::app
         }
     }
 
+    // The base class stops: no all-notes-off, no request. It waits for the SysEx
+    // being sent. restorePatch() starts the controller again.
+    // [RQ-VST-029, ADR-VST-002 (DEC-VST-016)]
+    void Session::openProject(const settings::AllUsersSettings::MidiConfiguration& midi,
+                              std::span<const std::uint8_t> patch, int programNumber)
+    {
+        if (_audience->listener != nullptr)
+        {
+            _audience->listener->onProjectReplaced(); // its settings window starts the controller as it closes
+        }
+        _controller.AbstractController::stop();
+        auto settings = _settingsService->allUsersSettings();
+        settings.midiConfig = midi;
+        _settingsService->saveSettings(settings);
+        applySettings();
+        _controller.restorePatch(patch, programNumber);
+        forgetDifference();
+    }
+
     // [RQ-VST-013, RQ-VST-015]
     void Session::reportClosedOutput()
     {
@@ -379,8 +398,11 @@ namespace xplorer::app
         {
             audience.listener->onBusyChanged(false);
         }
-        for (const auto& action : std::exchange(audience.idleActions, {}))
+        // One of them can start a command: the next ones then wait again. [RQ-VST-029]
+        while (audience.pendingCommands == 0 && !audience.idleActions.empty())
         {
+            const auto action = std::move(audience.idleActions.front());
+            audience.idleActions.erase(audience.idleActions.begin());
             action();
         }
     }

@@ -98,6 +98,7 @@ namespace xplorer::app
         void onMidiActivity(controller::EnumMidiDevice device) override;
         void onBusyChanged(bool isBusy) override;
         void onNotice(const std::string& text) override;
+        void onProjectReplaced() override;
         void onSendingProgress(int done, int total) override;
         void onProjectSoundDiffers(int programNumber) override;
 

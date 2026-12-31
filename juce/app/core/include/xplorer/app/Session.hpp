@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -54,6 +55,9 @@ namespace xplorer::app
         /// window asks, then calls useSynthSound(), sendProjectSound() or
         /// nothing. Never called in the application. [RQ-VST-011]
         virtual void onProjectSoundDiffers(int programNumber) = 0;
+        /// The ports and the sound are about to be replaced: what would put the
+        /// former ones back must close. Never called in the application. [RQ-VST-029]
+        virtual void onProjectReplaced() {/* only a window with dialogs has something to close */}
     };
 
     /// Applies the persisted MIDI settings to the controller (device
@@ -80,6 +84,11 @@ namespace xplorer::app
         /// Opens the ports and sets the channel of the present settings. In a
         /// plugin, the notes held by the host are ended first. [RQ-VST-017]
         void applySettings();
+        /// Replaces the ports and the sound by those of a project, nothing being
+        /// sent meanwhile but the end of the held notes. Not during a command.
+        /// [RQ-VST-029, ADR-VST-002 (DEC-VST-016)]
+        void openProject(const settings::AllUsersSettings::MidiConfiguration& midi,
+                         std::span<const std::uint8_t> patch, int programNumber);
         /// Balances start(); a second call does nothing.
         void stop();
 
