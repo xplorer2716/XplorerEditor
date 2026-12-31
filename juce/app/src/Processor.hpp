@@ -12,6 +12,9 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include <mutex>
+#include <optional>
+
 namespace xplorer::app
 {
     class Processor final : public juce::AudioProcessor
@@ -54,7 +57,7 @@ namespace xplorer::app
         bool isBusesLayoutSupported(const BusesLayout& layout) const override;
 
     private:
-        void restore(const juce::String& text);
+        void applyWaitingState(bool isHostToTell);
 
         juce::SharedResourcePointer<ProcessLog> _log;
         // Before the session, whose sending thread uses them: destroyed after it.
@@ -62,6 +65,15 @@ namespace xplorer::app
         std::unique_ptr<Session> _session;
         std::unique_ptr<HostPlaying> _hostPlaying; // ends its notes while the output is open
         std::atomic<int> _windowWidth{0};
+        /// Given by the host and not applied yet. [RQ-VST-030]
+        struct WaitingState
+        {
+            ProjectState state;
+            int number = 0; ///< tells it from a later one
+        };
+        mutable std::mutex _waitingMutex;
+        std::optional<WaitingState> _waiting;
+        int _givenStates = 0;
         bool _isProjectOpened = false; // the first state was given [RQ-VST-011]
 
         JUCE_DECLARE_WEAK_REFERENCEABLE(Processor)

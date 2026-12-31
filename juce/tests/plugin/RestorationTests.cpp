@@ -222,3 +222,52 @@ SCENARIO("A state closes the settings window without applying it", "[RQ-VST-029]
         }
     }
 }
+
+SCENARIO("A state that waits is the one saved", "[RQ-VST-030]")
+{
+    GIVEN("a plugin busy with a command, and a host that knows its parameters")
+    {
+        Fixture f;
+        Gate gate;
+        auto& session = f.processor->session();
+        session.run([&gate] { gate.wait(); });
+
+        WHEN("the host gives two states, saves, then the command ends")
+        {
+            give(*f.processor, stateWith(CUTOFF + 1));
+            give(*f.processor, stateWith(CUTOFF));
+            const auto meanwhile = saved(*f.processor);
+            const int before = session.controller().getParameter("VCF_FREQ")->value();
+            juce::AudioProcessorParameter* cutoff = nullptr;
+            for (auto* parameter : f.processor->getParameters())
+            {
+                if (parameter->getName(100) == "VCF FREQ")
+                {
+                    cutoff = parameter;
+                }
+            }
+            REQUIRE(cutoff != nullptr);
+            struct Host final : juce::AudioProcessorParameter::Listener
+            {
+                void parameterValueChanged(int, float value) override { last = value; }
+                void parameterGestureChanged(int, bool) override {}
+                float last = -1.0F;
+            } host;
+            cutoff->addListener(&host);
+            gate.open();
+            f.loop->deliverUntilIdle(session);
+            cutoff->removeListener(&host);
+
+            THEN("the last state was saved, then applied, and the host told")
+            {
+                CHECK(before == 0);
+                CHECK(meanwhile.patch == stateWith(CUTOFF).patch);
+                CHECK(meanwhile.midi.synthOutputDeviceName == SECOND);
+                CHECK(session.controller().getParameter("VCF_FREQ")->value() == CUTOFF);
+                CHECK(cutoff->getText(host.last, 10).getIntValue() == CUTOFF);
+                CHECK(saved(*f.processor).patch == stateWith(CUTOFF).patch);
+            }
+        }
+        gate.open();
+    }
+}

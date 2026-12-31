@@ -157,6 +157,19 @@ namespace xplorer::app
     // [RQ-VST-009]
     void Processor::getStateInformation(juce::MemoryBlock& data)
     {
+        const auto write = [&data](const ProjectState& saved)
+        {
+            const auto text = toText(saved);
+            data.replaceAll(text.toRawUTF8(), text.getNumBytesAsUTF8());
+        };
+        {
+            const std::lock_guard lock(_waitingMutex);
+            if (_waiting.has_value())
+            {
+                write(_waiting->state); // the sound of the project is this one [RQ-VST-030]
+                return;
+            }
+        }
         auto& controller = _session->controller();
         ProjectState state;
         // A patch that is being received is half read for a few milliseconds:
@@ -174,47 +187,82 @@ namespace xplorer::app
         state.programNumber = controller.currentProgramNumber();
         state.midi = _session->settingsService().allUsersSettings().midiConfig;
         state.windowWidth = _windowWidth;
-        const auto text = toText(state);
-        data.replaceAll(text.toRawUTF8(), text.getNumBytesAsUTF8());
+        write(state);
     }
 
-    // [RQ-VST-009]
+    // The text is read whole before any change. Ports are opened on the message
+    // thread only. [RQ-VST-009, RQ-VST-014, RQ-VST-030, ADR-VST-002 (DEC-VST-017)]
     void Processor::setStateInformation(const void* data, int size)
     {
-        const auto text = juce::String::fromUTF8(static_cast<const char*>(data), size);
+        std::string fault;
+        auto state = readProjectState(juce::String::fromUTF8(static_cast<const char*>(data), size), fault);
+        const bool isReadable = state.has_value();
+        if (isReadable)
+        {
+            const std::lock_guard lock(_waitingMutex);
+            _waiting = WaitingState{std::move(*state), ++_givenStates};
+        }
+        const auto finish = [isReadable, fault](Processor& plugin, bool isLater)
+        {
+            if (isReadable)
+            {
+                plugin.applyWaitingState(isLater);
+            }
+            else
+            {
+                plugin._session->notify("The sound of the project was not restored: " + fault + ".");
+            }
+        };
         if (juce::MessageManager::existsAndIsCurrentThread())
         {
-            restore(text);
+            finish(*this, _session->isBusy());
             return;
         }
-        // Ports are opened on the message thread only.
         juce::MessageManager::callAsync(
-            [plugin = juce::WeakReference<Processor>(this), text]
+            [plugin = juce::WeakReference<Processor>(this), finish]
             {
                 if (plugin != nullptr)
                 {
-                    plugin->restore(text);
+                    finish(*plugin, true);
                 }
             });
     }
 
-    // The text is read whole before any change. The synth gets no patch: it is
-    // read, then the user decides. [RQ-VST-009, RQ-VST-011, RQ-VST-010, RQ-VST-013, RQ-VST-014]
-    void Processor::restore(const juce::String& text)
+    // The synth gets no patch: it is read, then the user decides. A host reads
+    // the parameters right after it has given a state; if that was too early,
+    // they are given to it. [RQ-VST-009, RQ-VST-010, RQ-VST-011, RQ-VST-013, RQ-VST-030]
+    void Processor::applyWaitingState(bool isHostToTell)
     {
-        std::string fault;
-        const auto state = readProjectState(text, fault);
-        if (!state.has_value())
-        {
-            _session->notify("The sound of the project was not restored: " + fault + ".");
-            return;
-        }
         _session->whenIdle(
-            [this, state = *state]
+            [this, isHostToTell]
             {
+                std::optional<WaitingState> taken;
+                {
+                    const std::lock_guard lock(_waitingMutex);
+                    taken = _waiting;
+                }
+                if (!taken.has_value())
+                {
+                    return; // applied with an earlier call
+                }
+                const auto& state = taken->state;
                 _session->openProject(state.midi, state.patch, state.programNumber);
-                _hostParameters->adoptModel();
+                if (isHostToTell)
+                {
+                    _hostParameters->reportModelChanges();
+                }
+                else
+                {
+                    _hostParameters->adoptModel();
+                }
                 _windowWidth = state.windowWidth;
+                {
+                    const std::lock_guard lock(_waitingMutex);
+                    if (_waiting.has_value() && _waiting->number == taken->number)
+                    {
+                        _waiting.reset();
+                    }
+                }
                 // A host gives states again later, on undo for example: only
                 // the editor follows. [RQ-VST-011]
                 if (!std::exchange(_isProjectOpened, true))

@@ -1121,7 +1121,7 @@ TASK-VST-016|158-168|Done|Validate on a real Xpander
 @agnos-process/3.plan/PLAN-VST-003-plugin-robustness.md
 PLAN-VST-003|1-108||Plugin robustness
 TASK-VST-017|14-25|Done|Restore a state with the sending stopped
-TASK-VST-018|26-37|Not Started|Keep the accepted state until applied
+TASK-VST-018|26-37|Done|Keep the accepted state until applied
 TASK-VST-019|38-49|Not Started|End the notes on bypass
 TASK-VST-020|50-61|Not Started|Contain the errors of files and answers
 TASK-VST-021|62-73|Not Started|Ignore late answers

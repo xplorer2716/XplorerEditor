@@ -25,15 +25,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-018: Keep the accepted state until applied
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Give the waiting state back to a host that saves, then tell the host the new values.
 - **Requirement refs**: RQ-VST-030
 - **ADR refs**: ADR-VST-002 (DEC-VST-017)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-030.
 - **Dependencies**: TASK-VST-017
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: the saved state was the former one and the host was not told. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: A state applied later is told to the host as a movement of the user, thus with gestures.
 
 ### TASK-VST-019: End the notes on bypass
 - **Tier**: M
