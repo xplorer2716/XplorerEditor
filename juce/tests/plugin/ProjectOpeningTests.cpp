@@ -443,3 +443,27 @@ SCENARIO("A patch that cannot be written is told", "[RQ-VST-032]")
         }
     }
 }
+
+SCENARIO("An answer that comes too late is ignored", "[RQ-VST-035]")
+{
+    GIVEN("a project opened with a synth that did not answer")
+    {
+        Fixture f(SYNTH_CUTOFF);
+        f.synth->isAnswering = false;
+        f.open(PROJECT_CUTOFF);
+
+        WHEN("the answer comes")
+        {
+            f.synth->answer(PROGRAM);
+            f.loop->deliver();
+            THEN("the sound of the project stays") { CHECK(f.cutoff() == PROJECT_CUTOFF); }
+        }
+        WHEN("the user synchronizes afterwards")
+        {
+            f.synth->isAnswering = true;
+            f.processor->session().controller().sendProgramChangeAndGetSinglePatchFromSynth(PROGRAM);
+            f.loop->deliver();
+            THEN("the sound of the synth is loaded") { CHECK(f.cutoff() == SYNTH_CUTOFF); }
+        }
+    }
+}

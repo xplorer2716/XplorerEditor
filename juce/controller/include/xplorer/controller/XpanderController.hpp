@@ -266,6 +266,7 @@ namespace xplorer::controller
         std::mutex _patchReadMutex;
         std::condition_variable _patchReadArrived;
         std::optional<PatchRead> _patchRead;
+        std::optional<int> _lateProgram; ///< its answer did not come in time [RQ-VST-035]
 
         std::function<void()> _tickHandler;
 

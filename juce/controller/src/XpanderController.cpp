@@ -820,6 +820,10 @@ namespace xplorer::controller
 
     void XpanderController::sendProgramDumpRequestToSynth(int programNumber)
     {
+        {
+            const std::lock_guard lock(_patchReadMutex);
+            _lateProgram.reset(); // from here, an answer is wanted [RQ-VST-035]
+        }
         if (verifySynthOutputDevice())
         {
             const std::vector<std::uint8_t> programDumpRequest{
@@ -966,6 +970,10 @@ namespace xplorer::controller
         }
         auto bytes = std::move(_patchRead->bytes);
         _patchRead.reset();
+        if (bytes.empty())
+        {
+            _lateProgram = programNumber;
+        }
         return bytes.empty() ? std::nullopt : std::optional(std::move(bytes));
     }
 
@@ -994,8 +1002,8 @@ namespace xplorer::controller
         return true;
     }
 
-    // Tells whether readPatchApart() was waiting for this patch, which must then
-    // not replace the edited one. [RQ-VST-011]
+    // Tells whether readPatchApart() was waiting for this patch, or has waited in
+    // vain, which must then not replace the edited one. [RQ-VST-011, RQ-VST-035]
     bool XpanderController::takePatchRead(const MidiMessage& message)
     {
         constexpr std::size_t PROGRAM_INDEX = 5;
@@ -1006,7 +1014,7 @@ namespace xplorer::controller
         const std::lock_guard lock(_patchReadMutex);
         if (!_patchRead.has_value() || message[PROGRAM_INDEX] != _patchRead->programNumber)
         {
-            return false;
+            return std::exchange(_lateProgram, std::nullopt) == static_cast<int>(message[PROGRAM_INDEX]);
         }
         if (!isReadablePatch(message))
         {

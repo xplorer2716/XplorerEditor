@@ -1124,7 +1124,7 @@ TASK-VST-017|14-25|Done|Restore a state with the sending stopped
 TASK-VST-018|26-37|Done|Keep the accepted state until applied
 TASK-VST-019|38-49|Done|End the notes on bypass
 TASK-VST-020|50-61|Done|Contain the errors of files and answers
-TASK-VST-021|62-73|Not Started|Ignore late answers
+TASK-VST-021|62-73|Done|Ignore late answers
 TASK-VST-022|74-85|Not Started|Separate host values from echoes
 TASK-VST-023|86-97|Not Started|Protect the Linux output
 TASK-VST-024|98-108|Not Started|Advise on refused ports

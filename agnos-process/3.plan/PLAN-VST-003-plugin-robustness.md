@@ -61,15 +61,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-021: Ignore late answers
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Keep a late answer to a comparison out of the editor until the next request.
 - **Requirement refs**: RQ-VST-035
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-035.
 - **Dependencies**: TASK-VST-020
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: the cutoff of the synthesizer replaced that of the project. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: A late answer is ignored until the next request of the editor.
 
 ### TASK-VST-022: Separate host values from echoes
 - **Tier**: M
