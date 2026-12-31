@@ -330,7 +330,7 @@ On the Xpander, the default 30 ms should be fine. On the Matrix-12, you may need
 
 ### Moving a knob while notes are playing
 
-Xplorer is an editor: it does not guarantee real-time control of the sound during a performance. Each knob movement is sent as a series of SysEx messages, and the synthesizer has to process them while it plays. When notes follow each other very quickly (a fast arpeggio, for example), some of them may sound late while a knob moves, or while your DAW automates a parameter.
+Xplorer is an editor: it does not guarantee real-time control of the sound during a performance. Each knob movement is sent as a series of SysEx messages, and the synthesizer has to process them while it plays. When notes follow each other very quickly (a fast arpeggio, for example), some of them may sound late while a knob moves, or while your DAW automates a parameter. The further and faster the knob moves, the more messages are sent: a slow movement disturbs the notes less.
 
 To change the sound while you play, use the modulations of the synthesizer, which are made for this: in the Modulation Matrix, assign a source such as a lever, a pedal, the pressure or an LFO to the parameter, VCF Freq for example. The synthesizer then changes the sound by itself, without any SysEx message.
 
