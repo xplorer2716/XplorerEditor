@@ -58,3 +58,15 @@ New manual for both products, its PDF, its delivery, and the setting that the ea
 - **Assignee**: AI
 - **Verification**: Tests seen failing, then passed, none skipped: generator 5, archives of the three systems 0 failure. Action make-manual run on Windows, publication run with a false gh. Not seen yet: the workflows on GitHub, macOS and Linux included, and a release.
 - **Assumptions**: The version is also in the name of the PDF inside the archives. The canary artifacts hold the PDF too.
+
+### TASK-DOC-005: Update the README
+- **Tier**: M
+- **Status**: Done
+- **Description**: The plugin, the manual, the platforms and the recent functions, without repeating the manual.
+- **Requirement refs**: RQ-DOC-001, RQ-VST-001
+- **ADR refs**: ADR-DOC-001
+- **Acceptance Criteria**: Given the README, When its local links are followed, Then each file and chapter exists And it tells what the plugin does.
+- **Dependencies**: TASK-DOC-002
+- **Assignee**: AI
+- **Verification**: Links to files and chapters checked by a script: none missing. No code, thus no unit test.
+- **Assumptions**: None
