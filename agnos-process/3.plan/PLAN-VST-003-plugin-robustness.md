@@ -1,0 +1,108 @@
+# PLAN-VST-003: Plugin robustness
+
+## Overview
+Implements FTR-VST-002. Each task starts with a test that fails. The whole suite, the Steinberg validator and an unchanged `juce/framework` close each one.
+
+## References
+- **Requirements**: RQ-VST-029 to RQ-VST-036
+- **ADRs**: ADR-VST-002, ADR-VST-001
+
+---
+
+## Tasks
+
+### TASK-VST-017: Restore a state with the sending stopped
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Stop the controller around the change of ports of a restoration; close the settings window first.
+- **Requirement refs**: RQ-VST-029
+- **ADR refs**: ADR-VST-002 (DEC-VST-016)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-029.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-018: Keep the accepted state until applied
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Give the waiting state back to a host that saves, then tell the host the new values.
+- **Requirement refs**: RQ-VST-030
+- **ADR refs**: ADR-VST-002 (DEC-VST-017)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-030.
+- **Dependencies**: TASK-VST-017
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-019: End the notes on bypass
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Write the bypassed block of the processor.
+- **Requirement refs**: RQ-VST-031
+- **ADR refs**: ADR-VST-002 (DEC-VST-018)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-031.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-020: Contain the errors of files and answers
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Report a patch not written and a truncated answer instead of letting the exception through, in the plugin only.
+- **Requirement refs**: RQ-VST-032
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-032.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-021: Ignore late answers
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Keep a late answer to a comparison out of the editor until the next request.
+- **Requirement refs**: RQ-VST-035
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-035.
+- **Dependencies**: TASK-VST-020
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-022: Separate host values from echoes
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Forget the values given once the host gives one of its own, and after 1 s.
+- **Requirement refs**: RQ-VST-034
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-034.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-023: Protect the Linux output
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Lock the output port around each message, on Linux only.
+- **Requirement refs**: RQ-VST-033
+- **ADR refs**: ADR-VST-002 (DEC-VST-019)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-033.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
+
+### TASK-VST-024: Advise on refused ports
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Report a refused input, and add the advice to both texts.
+- **Requirement refs**: RQ-VST-036
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-036.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: 
+- **Assumptions**: 
