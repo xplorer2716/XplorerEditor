@@ -41,7 +41,7 @@ Limits of this measure:
 | Host gives the values back, which doubles the SysEx | 228 SysEx for 206 values, no backlog after the movement (2 ms). The worker sends one message for each delay at most, so counts alone cannot exclude it | **Not excluded**, content not recorded; step 6 |
 | Finer Windows timer in a host makes SysEx faster | Wait of 30 ms: 30.9 ms with the 1 ms timer, 31.9 ms without; JUCE asks for 1 ms in both products | Refuted at 30 ms |
 | Position of the note in the block ignored | About 12 ms of irregularity, still as well as moving; not audible as a lag (owner) | Real defect, not the cause |
-| SysEx delay differs between the two products | The plugin starts at 30 ms whatever the application has | **Open** |
+| SysEx delay differs between the two products | The application of the owner is at 30 ms too | Refuted |
 | Driver, or notes and SysEx sent on one handle by two threads | Seen only up to the return of the call | **Open** |
 | Synthesizer busy with SysEx | A frame lasts 3.8 ms on the cable; nothing measured inside the synthesizer. V9 (`KB-VST-hardware-validation.md`): pages wrong at 20 and 30 ms, right from 50 ms | **Open** |
 | Sound heard as late: editor not synchronized, first touch sets the cutoff near 0 | Values given to the host start at 1, 2, 1, 2, 3, and take 7 s to reach 43. The plugin does not read the patch of the synthesizer at start, the application does (`Session::start`) | **Open** |
@@ -84,7 +84,26 @@ Nothing is fixed before one single variable makes the lag come and go, twice eac
 
 | Step | Date | Result |
 |---|---|---|
-| 0 | | |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 0 | 2026-12-31 | Application at 30 ms, as the plugin |
+| 1 | | To do |
+| 2, 3 | 2026-12-31 | Replaced by the automatic sequence below: no lag heard at 30 nor at 100 ms, in the application nor in the plugin |
+
+## Automatic sequence, 2026-12-31, real computer, real Xpander
+
+A build of both products plays the same notes (every 125 ms) and moves a knob by itself: 6 cases of 8 s. The plugin ran in FL Studio.
+**The owner heard no lag in either product.**
+
+| Case | Application: longest wait of a note; SysEx; answers of the Xpander (median / longest) | Plugin: the same |
+|---|---|---|
+| still, 30 ms | 0.5 ms; 0; - | 2.3 ms; 0; - |
+| cutoff 40-120, 30 ms | 0.3 ms; 258; 219 (19.7 / 58 ms) | 3.2 ms; 259; 221 (20.2 / 69 ms) |
+| LFO 5 speed, 30 ms | 0.2 ms; 259; 258 (19.7 / 35 ms) | 2.3 ms; 255; 252 (17.9 / 33 ms) |
+| still, 100 ms | 0.3 ms; 0; - | 3.2 ms; 0; - |
+| cutoff 40-120, 100 ms | 0.4 ms; 80; 79 (14.7 / 25 ms) | 3.2 ms; 80; 79 (15.0 / 22 ms) |
+| LFO 5 speed, 100 ms | 0.3 ms; 80; 79 (13.6 / 26 ms) | 2.3 ms; 80; 79 (14.2 / 26 ms) |
+
+- Both products send the same kinds of messages at the same pace, and the Xpander answers both in the same way.
+- About 15 % of the cutoff messages at 30 ms get no answer of their own, in both products: the Xpander is near its limit there.
+- **Difference found: the cutoff of the editor was 127 in the application, which had read the patch, and 0 in the plugin, which had not.**
+- Not covered by the sequence, and present when the lag was heard: a knob moved by the mouse from the value of the editor (0, then up slowly),
+  and notes played by FL Studio. In that run the notes reached the driver on time.
