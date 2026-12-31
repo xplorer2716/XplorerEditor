@@ -2,7 +2,7 @@
 
 ## Overview
 Corrections of the plugin asked after the review of 2026-12-31 (`KB-VST-code-review.md`). The application keeps its behaviour, except RQ-VST-033
-on Linux. The transmit queue does not change.
+on Linux, RQ-VST-037 and RQ-VST-038. The transmit queue does not change.
 
 ## Stakeholders
 - **Owner**: owner of the project
@@ -102,3 +102,26 @@ on Linux. The transmit queue does not change.
 - **Priority**: Should
 - **Acceptance Criteria**: Given an input that cannot be opened, When a project is opened, Then its text appears and the sound of the project is kept.
 - **Dependencies**: RQ-VST-013, RQ-VST-015
+
+### RQ-VST-037: Sending after an unreadable patch file
+- **Category**: Functional
+- **EARS Type**: Unwanted-behavior
+- **Statement**: IF a patch file cannot be read, THEN Xplorer SHALL keep the edited patch, tell the user and go on sending the edits.
+- **Scope**: both products, since they share this code.
+- **Rationale**: The editor sent nothing any more until the next whole patch, without a sign of it.
+- **Priority**: Must
+- **Acceptance Criteria**: Given a truncated patch file, When the user opens it, Then the sound does not change And the next edit reaches the synthesizer.
+- **Dependencies**: RQ-CTL-001
+
+### RQ-VST-038: Preferences changed by several instances
+- **Category**: Functional
+- **EARS Type**: Event-driven
+- **Statement**: WHEN a product saves its settings, Xplorer SHALL write to the settings file only the values this product has changed.
+- **Scope**: both products.
+- **Rationale**: Each one wrote all its values, thus put back the former ones over the changes of the others.
+- **Known limit**: a product already open shows the changes of the others at its next start only.
+- **Priority**: Should
+- **Acceptance Criteria**:
+  - Given two plugins open, When one changes a colour and the other the randomizer, Then the file holds both changes.
+  - Given the application and a plugin open, When the plugin changes a colour and the application its port, Then the file holds both changes.
+- **Dependencies**: RQ-VST-021, RQ-SET-001

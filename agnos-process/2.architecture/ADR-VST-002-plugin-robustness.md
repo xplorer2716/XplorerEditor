@@ -5,7 +5,7 @@ Accepted
 
 ## Context
 The review of the VST3 code (`KB-VST-code-review.md`) shows cases where a host can meet a crash, a lost sound or a hanging note: RQ-VST-029 to
-RQ-VST-036. The transmit queue and the behaviour of the application must not change.
+RQ-VST-038. The transmit queue must not change, nor the behaviour of the application beyond the scope of these requirements.
 
 ## Decision
 
@@ -25,6 +25,10 @@ RQ-VST-036. The transmit queue and the behaviour of the application must not cha
 - **Statement**: The JUCE output port SHALL take a lock around each message on Linux only, for sending it whole (RQ-VST-033).
 - **Rationale**: On Windows a note would wait for the SysEx being sent; WinMM needs no lock.
 
+### DEC-VST-020: Changed values merged into the settings file
+- **Statement**: The settings services SHALL read the file again when they save and put there only the values that differ from those they had, for keeping the changes of the other products (RQ-VST-038).
+- **Rationale**: One function compares value by value. The format of the file does not change. Two saves at the very same moment can still lose one: a user does not do it by hand.
+
 ## Consequences
 - **Easier**: a state can come at any moment.
 - **Harder**: a restoration waits for the SysEx in progress, a few milliseconds.
@@ -33,6 +37,7 @@ RQ-VST-036. The transmit queue and the behaviour of the application must not cha
 ## Alternatives Considered
 - **Lock around the output port on all systems**: rejected, it delays the notes on Windows.
 - **Refuse a state while busy**: rejected, the host would lose its undo.
+- **Watch the settings file**: rejected, the colours of an open window would change by themselves.
 
 ## Diagram
 
@@ -44,6 +49,10 @@ classDiagram
     Session *-- XpanderController
     XpanderController *-- MidiOutputPort
     HostPlaying ..> XpanderController : notes
+    Session *-- ISettingsService
+    ISettingsService <|-- ProjectSettingsService
+    ISettingsService <|-- XmlSettingsService
+    ProjectSettingsService ..> XmlSettingsService : changed values
 ```
 
 ```mermaid

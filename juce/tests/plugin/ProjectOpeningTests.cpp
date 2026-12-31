@@ -155,6 +155,71 @@ namespace
         std::unique_ptr<app::Processor> processor;
     };
 
+    /// What a failure of the CI on another system needs.
+    std::string describeWindows()
+    {
+        std::string text = "foreground " + std::to_string(juce::Process::isForegroundProcess()) + ", modal "
+                           + std::to_string(juce::ModalComponentManager::getInstance()->getNumModalComponents());
+        for (int i = 0; i < juce::TopLevelWindow::getNumTopLevelWindows(); ++i)
+        {
+            const auto* window = juce::TopLevelWindow::getTopLevelWindow(i);
+            const auto* peer = window->getPeer();
+            text += "; \"" + window->getName().toStdString() + "\" visible " + std::to_string(window->isVisible())
+                    + " showing " + std::to_string(window->isShowing()) + " peer " + std::to_string(peer != nullptr)
+                    + " minimised " + std::to_string(peer != nullptr && peer->isMinimised()) + " modal "
+                    + std::to_string(window->isCurrentlyModal(false));
+        }
+        return text;
+    }
+
+    /// The user: waits for the question, clicks, then lets the answer act.
+    class Clicker final : juce::Timer
+    {
+    public:
+        explicit Clicker(juce::String button) : _button(std::move(button)) { startTimer(PERIOD_MILLISECONDS); }
+        juce::String title;
+        int buttonCount = 0;
+        std::string history;
+
+    private:
+        static constexpr int PERIOD_MILLISECONDS = 50;
+        static constexpr int LONGEST_WAIT_MILLISECONDS = 5000;
+        static constexpr int ANSWERED_AFTER_MILLISECONDS = 600;
+
+        void timerCallback() override
+        {
+            _waited += PERIOD_MILLISECONDS;
+            if (_isLeaving)
+            {
+                juce::MessageManager::getInstance()->stopDispatchLoop();
+                stopTimer();
+                return;
+            }
+            if (const auto windows = describeWindows(); windows != _lastWindows)
+            {
+                _lastWindows = windows;
+                history += "\n" + std::to_string(_waited) + " ms: " + windows;
+            }
+            auto* modal = juce::ModalComponentManager::getInstance()->getModalComponent(0);
+            auto* question = dynamic_cast<juce::AlertWindow*>(modal);
+            if (question != nullptr)
+            {
+                title = question->getName();
+                buttonCount = question->getNumButtons();
+                question->triggerButtonClick(_button);
+            }
+            if (question != nullptr || _waited >= LONGEST_WAIT_MILLISECONDS)
+            {
+                _isLeaving = true;
+                startTimer(ANSWERED_AFTER_MILLISECONDS);
+            }
+        }
+        const juce::String _button;
+        std::string _lastWindows;
+        int _waited = 0;
+        bool _isLeaving = false;
+    };
+
     struct Window final : app::SessionListener
     {
         void onParameterChanged(const std::string&, int) override {}
@@ -330,39 +395,21 @@ SCENARIO("Each button of the question does what it says", "[RQ-VST-011]")
     {
         GIVEN(std::string("a project that differs from the synth, and the button ") + expected.button)
         {
-            constexpr int SHOWN_AFTER_MILLISECONDS = 400;
-            constexpr int ANSWERED_AFTER_MILLISECONDS = 600;
             Fixture f(SYNTH_CUTOFF);
             f.open(PROJECT_CUTOFF);
             const auto window = std::unique_ptr<juce::AudioProcessorEditor>(f.processor->createEditor());
 
             WHEN("the window of the plugin has opened and the button is clicked")
             {
-                juce::String title;
-                int buttonCount = 0;
-                juce::Timer::callAfterDelay(
-                    SHOWN_AFTER_MILLISECONDS,
-                    [&]
-                    {
-                        auto* modal = juce::ModalComponentManager::getInstance()->getModalComponent(0);
-                        if (auto* question = dynamic_cast<juce::AlertWindow*>(modal))
-                        {
-                            title = question->getName();
-                            buttonCount = question->getNumButtons();
-                            question->triggerButtonClick(expected.button);
-                        }
-                        // From here, not from the start: the first drawing is slow.
-                        juce::Timer::callAfterDelay(
-                            ANSWERED_AFTER_MILLISECONDS,
-                            [] { juce::MessageManager::getInstance()->stopDispatchLoop(); });
-                    });
+                Clicker user(expected.button);
                 juce::MessageManager::getInstance()->runDispatchLoop();
                 f.loop->deliverUntilIdle(f.processor->session());
 
                 THEN("the editor and the synth hold what the user chose")
                 {
-                    CHECK(title == "Project sound");
-                    CHECK(buttonCount == 3);
+                    INFO(user.history);
+                    CHECK(user.title == "Project sound");
+                    CHECK(user.buttonCount == 3);
                     CHECK(f.cutoff() == expected.cutoff);
                     CHECK(f.synth->patches() == expected.patches);
                     CHECK(juce::ModalComponentManager::getInstance()->getNumModalComponents() == 0);

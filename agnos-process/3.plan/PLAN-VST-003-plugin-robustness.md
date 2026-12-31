@@ -4,7 +4,7 @@
 Implements FTR-VST-002. Each task starts with a test that fails. The whole suite, the Steinberg validator and an unchanged `juce/framework` close each one.
 
 ## References
-- **Requirements**: RQ-VST-029 to RQ-VST-036
+- **Requirements**: RQ-VST-029 to RQ-VST-038, RQ-VST-011
 - **ADRs**: ADR-VST-002, ADR-VST-001
 
 ---
@@ -106,3 +106,39 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 - **Assignee**: AI
 - **Verification**: Before: no text for the input, no advice for the output. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
 - **Assumptions**: The README tells the prerequisite; the user manual gets a separate pass (owner).
+
+### TASK-VST-025: Correct the project question on macOS
+- **Tier**: M
+- **Status**: In Progress
+- **Description**: Find why the question of RQ-VST-011 is not seen by its test on macOS, then correct the cause.
+- **Requirement refs**: RQ-VST-011
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-011; the whole suite passes on the macOS CI.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: Pending
+
+### TASK-VST-026: Restart the sending after an unreadable file
+- **Tier**: M
+- **Status**: In Progress
+- **Description**: Release the sending and the edits when the reading of a patch file fails.
+- **Requirement refs**: RQ-VST-037
+- **ADR refs**: None
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-037.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: Pending
+
+### TASK-VST-027: Merge the changed preferences
+- **Tier**: L
+- **Status**: In Progress
+- **Description**: Write only the values changed by the product that saves.
+- **Requirement refs**: RQ-VST-038
+- **ADR refs**: ADR-VST-002 (DEC-VST-020)
+- **Acceptance Criteria** (Gherkin): those of RQ-VST-038.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: Pending
+- **Assumptions**: Pending
