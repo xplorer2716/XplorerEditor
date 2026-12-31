@@ -57,7 +57,7 @@ runs:
           libxcomposite-dev libxext-dev \
           libfreetype6-dev libfontconfig1-dev \
           libasound2-dev libgl1-mesa-dev \
-          xvfb
+          xvfb openbox
 
     - id: configure
       shell: bash
@@ -123,13 +123,18 @@ runs:
       env:
         OS: ${{ inputs.os }}
         CMAKE_CONFIG: ${{ steps.configure.outputs.cmake-config }}
-      # Some tests open real windows, and a Linux runner has no display.
+      # Some tests open real windows. A Linux runner has no display, and JUCE
+      # needs the names (WM_PROTOCOLS...) that a window manager creates: without
+      # one, the first window ends the program with BadAtom.
       # [RQ-VST-026, RQ-GUI-085]
       run: |
         set -euo pipefail
-        display=()
-        [ "$OS" != linux ] || display=(xvfb-run -a)
-        ${display[@]+"${display[@]}"} ctest --test-dir juce/build --build-config "$CMAKE_CONFIG" --output-on-failure
+        tests=(ctest --test-dir juce/build --build-config "$CMAKE_CONFIG" --output-on-failure)
+        if [ "$OS" = linux ]; then
+          xvfb-run -a bash -c 'openbox >/dev/null 2>&1 & sleep 2; exec "$@"' tests "${tests[@]}"
+        else
+          "${tests[@]}"
+        fi
 
     - id: locate
       shell: bash
