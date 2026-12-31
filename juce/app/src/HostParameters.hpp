@@ -43,6 +43,13 @@ namespace xplorer::app
         /// itself after it has given a project back. [RQ-VST-009]
         void adoptModel();
 
+        /// How many values given to the host can still come back. [RQ-VST-034]
+        [[nodiscard]] std::size_t keptValues(std::size_t index)
+        {
+            const std::lock_guard lock(_mutex);
+            return _slots[index].given.size();
+        }
+
     private:
         /// A value given to the host, which can bring it back a little later.
         struct Given
@@ -79,6 +86,7 @@ namespace xplorer::app
         [[nodiscard]] int modelValue(std::size_t index) const;
         [[nodiscard]] Structure structure() const;
         [[nodiscard]] static bool takeEcho(Slot& slot, int value);
+        static void forgetOldValues(Slot& slot, juce::uint32 now);
         void give(Slot& slot, int value, juce::uint32 now);
 
         controller::XpanderController& _controller;

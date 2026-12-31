@@ -73,15 +73,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-022: Separate host values from echoes
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Forget the values given once the host gives one of its own, and after 1 s.
 - **Requirement refs**: RQ-VST-034
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-034.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: the value 40 was never applied. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: None
 
 ### TASK-VST-023: Protect the Linux output
 - **Tier**: M

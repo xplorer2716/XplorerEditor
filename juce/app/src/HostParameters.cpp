@@ -132,15 +132,21 @@ namespace xplorer::app
             });
     }
 
-    // The values given before the one that comes back will not come any more.
-    // [RQ-VST-007]
+    // [RQ-VST-034]
+    void HostParameters::forgetOldValues(Slot& slot, juce::uint32 now)
+    {
+        std::erase_if(slot.given, [now](const Given& given) { return now - given.at > ECHO_MILLISECONDS; });
+    }
+
+    // The values given before the one that comes back will not come any more, and
+    // none does once the host has given a value of its own. [RQ-VST-007, RQ-VST-034]
     bool HostParameters::takeEcho(Slot& slot, int value)
     {
-        const auto now = juce::Time::getMillisecondCounter();
-        std::erase_if(slot.given, [now](const Given& given) { return now - given.at > ECHO_MILLISECONDS; });
+        forgetOldValues(slot, juce::Time::getMillisecondCounter());
         const auto found = std::ranges::find(slot.given, value, &Given::value);
         if (found == slot.given.end())
         {
+            slot.given.clear();
             return false;
         }
         slot.given.erase(slot.given.begin(), found + 1);
@@ -175,6 +181,10 @@ namespace xplorer::app
         std::vector<std::pair<std::size_t, int>> changes;
         {
             const std::lock_guard lock(_mutex);
+            for (auto& slot : _slots)
+            {
+                forgetOldValues(slot, now);
+            }
             if (!_controller.acceptsEdits())
             {
                 return;

@@ -196,3 +196,34 @@ SCENARIO("The numbers that VST3 derives from the identifiers differ", "[RQ-VST-0
         THEN("no two are equal") { CHECK(numbers.size() == list.size()); }
     }
 }
+
+SCENARIO("The host has the last word after a movement of the user", "[RQ-VST-034]")
+{
+    GIVEN("a knob turned to 40, which the host did not send back")
+    {
+        Fixture f;
+        auto& parameters = f.processor->hostParameters();
+        auto& controller = f.processor->session().controller();
+        parameters.reportModelChanges();
+        controller.setParameter("VCF_FREQ", 40);
+        parameters.reportModelChanges();
+
+        WHEN("the host gives 60, then 40")
+        {
+            automate(parameters, "VCF_FREQ", 60);
+            CHECK(waitUntil([&] { return controller.getParameter("VCF_FREQ")->value() == 60; }));
+            automate(parameters, "VCF_FREQ", 40);
+            THEN("both are applied")
+            {
+                CHECK(waitUntil([&] { return controller.getParameter("VCF_FREQ")->value() == 40; }));
+            }
+        }
+        WHEN("more than a second has passed")
+        {
+            CHECK(parameters.keptValues(indexOf(parameters, "VCF_FREQ")) == 1);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1100));
+            parameters.reportModelChanges();
+            THEN("nothing is kept") { CHECK(parameters.keptValues(indexOf(parameters, "VCF_FREQ")) == 0); }
+        }
+    }
+}
