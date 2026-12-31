@@ -239,6 +239,8 @@ if(XPL_BUILD_APP)
         plugin/HostParametersTests.cpp
         plugin/ProjectStateTests.cpp
         plugin/PluginWindowTests.cpp
+        # Hidden: draws the pictures of the user manual. [RQ-DOC-001]
+        plugin/ManualPictures.cpp
         plugin/TransferProgressTests.cpp
         plugin/ProjectOpeningTests.cpp
         plugin/RestorationTests.cpp

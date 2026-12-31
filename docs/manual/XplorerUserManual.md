@@ -1,443 +1,654 @@
-# Xplorer – A realtime editor for the Xpander / Matrix-12
+<!-- RQ-DOC-001, ADR-DOC-001 (DEC-DOC-001). Source of the PDF: change this file, then run docs/manual/tools/build_manual.py -->
 
-![Xplorer UI](/docs/assets/README.XplorerFullScreen.jpg)
+# Xplorer User Manual
 
-## Table of contents
+## Xplorer in short
 
-- [Release history](#release-history)
-- [Notice](#notice)
-- [License](#license)
-- [System requirements](#system-requirements)
-  - [Computer](#computer)
-  - [MIDI interface](#midi-interface)
-  - [Synthesizer](#synthesizer)
-- [Introduction](#introduction)
-- [Installation](#installation)
-- [Overview](#overview)
-  - [Menus](#menus)
-    - [File](#file)
-    - [Patch](#patch)
-    - [Tools](#tools)
-    - [Help](#help)
-  - [The Quick Buttons](#the-quick-buttons)
-- [Settings](#settings)
-  - [MIDI page](#midi-page)
-  - [MIDI Ports](#midi-ports)
-    - [Output port to synthesizer](#output-port-to-synthesizer)
-    - [Input port from synthesizer](#input-port-from-synthesizer)
-    - [Controller or DAW input port](#controller-or-daw-input-port)
-    - [Connecting a hardware controller to Xplorer](#connecting-a-hardware-controller-to-xplorer)
-    - [Connecting a DAW to Xplorer](#connecting-a-daw-to-xplorer)
-    - [Using a hardware controller and a DAW](#using-a-hardware-controller-and-a-daw)
-  - [MIDI communication](#midi-communication)
-    - [Output MIDI channel](#output-midi-channel)
-    - [Smart “all notes off”](#smart-all-notes-off)
-    - [SysEx Delay](#sysex-delay)
-    - [Moving a knob while notes are playing](#moving-a-knob-while-notes-are-playing)
-    - [Default patch number](#default-patch-number)
-    - [Synthesizer type](#synthesizer-type)
-  - [MIDI Automation](#midi-automation)
-    - [Understanding Xpander/Matrix-12 parameter pages](#understanding-xpandermatrix-12-parameter-pages)
-  - [User interface page](#user-interface-page)
-  - [Randomizer page](#randomizer-page)
+Xplorer is an editor for the Oberheim Xpander and Matrix-12. It shows a whole single patch in one window. You turn a knob with the mouse, and the
+synthesizer follows. You change something on the synthesizer, and the window follows.
 
+<img alt="The window of Xplorer: the signal path on the left, the modulation matrix on the right, the display at the top" src="../assets/README.XplorerFullScreen.jpg" width="720">
 
-# Notice
+With Xplorer, you can:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+- see and change all the parameters of a single patch, and its whole modulation matrix;
+- open and save patches as files on your computer, and back up the whole memory of the synthesizer;
+- copy an envelope, an LFO, a ramp or a track to another one;
+- make new sounds at random;
+- move the parameters with the knobs of a MIDI controller;
+- in a music program, also called a DAW: play the synthesizer from a track, automate its parameters, and find its sound again with your project.
 
-You agree that any and all claims, suits or other disputes arising from your use of the software shall be determined in accordance with the laws of France, in the event the author is made a party thereto.
+**Xplorer makes no sound itself.** The synthesizer plays, and its audio outputs give the sound, as always. Xplorer only exchanges MIDI
+messages with it.
 
-# License
+## What you need
 
-This software is released under **GNU Affero General Public License v3.0**
+- **An Oberheim Xpander or Matrix-12.**
+- **A MIDI interface** with at least one input and one output, connected to your computer. Many audio interfaces have both.
+- **Two MIDI cables**, one for each direction. With one cable only, Xplorer can speak to the synthesizer but not hear it, or the reverse.
+- **A computer**: Windows on a 64-bit PC, a Mac with Apple silicon, or Linux on a 64-bit PC. A screen of 1920 x 1080 or more is better.
+- **For the plugin**: a DAW that accepts VST3 instruments.
 
-https://github.com/xplorer2716/XplorerEditor/blob/dev/LICENSE
+Xplorer was tried with a real Xpander, as an application and as a plugin in FL Studio and in Cubase. It is made for the Matrix-12 too, but its
+author does not own one, so it was not tried there. The versions for macOS and Linux are built and checked by automatic tests: **macOS is still experimental**.
+Please report what does not work.
 
-Permissions of this strongest copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights. When a modified version is used to provide a service over a network, the complete source code of the modified version must be made available.
+## Application or plugin?
 
-# System requirements
+Xplorer comes in two forms. They have the same panel and edit the same sounds.
 
-Xplorer is a native application based on the JUCE framework.
+- **The application** starts by itself, like any other program.
+- **The plugin** lives inside your DAW, on a track, like a virtual instrument.
 
-Supported platforms
+| You want to... | Use |
+|--------|---|
+| Make or change sounds, without any other music program | Application |
+| Back up the synthesizer, or get all its patches as files | Application |
+| Play from another keyboard, or move the parameters with the knobs of a controller, without a DAW | Application |
+| Record notes on a track and have the synthesizer play them | Plugin |
+| Automate the filter or any other parameter in a song | Plugin |
+| Find the sound of the synthesizer again when you open a song | Plugin |
 
-| Operating system | Architecture | What you download |
-| --- | --- | --- |
-| Windows | 64-bit (x64) | Executable |
-| Linux | 64-bit (x64) | AppImage |
-| macOS | Apple Silicon (arm64) | Application bundle (.app) |
+**Use one at a time.** On Windows, a MIDI port usually belongs to one program at a time. If the application is open, the plugin may not
+reach the synthesizer, and the reverse.
 
-**Note on macOS:** the macOS build is currently considered **experimental**, because it has not yet been tested on real hardware. Please report anything that does not work as expected on the project's GitHub page.
+## Installation
 
-## Computer
+Download Xplorer from its [releases page](https://github.com/xplorer2716/XplorerEditor/releases/latest). Take the file for your computer whose
+name ends in `release.zip`:
 
-* Processor: any 64-bit processor from the last ten years is largely sufficient
-* Display: Xplorer draws its interface with vector graphics, so it stays sharp on high-resolution and scaled displays. You can choose the window size from the View menu. 1920 x 1080 or higher is recommended.
+| Your computer | File |
+|---|---|
+| Windows | `windows-x64-release` |
+| Mac with Apple silicon | `macos-arm64-release` |
+| Linux | `linux-x64-release` |
 
-## MIDI interface
+Open the `.zip` file and copy its content to a folder of your choice. It holds the application, the plugin `Xplorer.vst3` and this manual.
 
-Minimum:
-* A MIDI interface with at least one MIDI OUT port
+Xplorer is free and does not have a paid certificate. Your system therefore shows a warning at the first start. This is expected.
 
-Recommended:
-* A MIDI interface with one MIDI OUT and one MIDI IN, plus a virtual MIDI cable so you can also use Xplorer with a DAW:
-  * Windows: LoopBe1 (<http://www.nerds.de/en/loopbe1.html>) or loopMIDI (<https://www.tobias-erichsen.de/software/loopmidi.html>)
-  * macOS: no extra software needed - use the IAC Driver built into Audio MIDI Setup
-  * Linux: no extra software needed - use the ALSA virtual MIDI ports
+### Windows
 
-## Synthesizer
+- **Application**: double-click `Xplorer.exe`. If you see *Windows protected your PC*, click **More info**, then **Run anyway**.
+- **Plugin**: copy `Xplorer.vst3` into `C:\Program Files\Common Files\VST3`. Then ask your DAW to scan its plugins again.
 
-* Oberheim Xpander or Matrix-12 synthesizer
+### macOS
 
-# Introduction
+- **Application**: open `Xplorer.app`. macOS blocks it. Open **System Settings > Privacy & Security**, go to the bottom, and click
+  **Open Anyway**.
+- **Plugin**: copy `Xplorer.vst3` into the folder `Library/Audio/Plug-Ins/VST3` of your home folder. macOS also blocks it, without asking.
+  Open the program **Terminal**, paste this line, and press Enter:
 
-Xplorer is a real-time and bi-directional software editor for the Oberheim Matrix-12 and Xpander synthesizers.
-
-“Real-time and bi-directional” means that every change you make in Xplorer is reflected into the synthesizer memory with minimal latency, and vice-versa. Whether you change the sound parameters on the synthesizer, in Xplorer, or with a MIDI controller, the software and the synthesizer will simultaneously update the parameters of the sound, without needing to reload the patch into the synthesizer memory.
-
-The main features of Xplorer are:
-
-* Single patch tone file load/save on disk
-* Modification of the 226 parameters of a single patch
-* Real-time MIDI automation for all parameters with freely assignable control changes, even for filter modes (except Modulation Matrix)
-* Copy/paste page for TRACK, ENV, LFO, and RAMP pages (e.g., you can copy all ENV1 page parameters and paste them to ENV3)
-* Rename patch, go to patch, store patch, save patch to disk
-* Real-time update of all parameters when the user tweaks the synthesizer knobs (dual editing can be done without needing to reload the patch and resynchronize the synthesizer and the PC as most editors need to do)
-* Patch randomizer (generates a new patch from random values)
-* An on-screen piano keyboard to play the patch you are editing
-* A resizable, vector-drawn interface that stays sharp at any size, with colours you can set yourself
-* …and more to come in the next releases.
-
-
-# Installation
-
-1. Download latest release from https://github.com/xplorer2716/XplorerEditor/releases/latest
-2. Unzip the archive
-3. launch the executable/app/AppImage depending on your OS.
-
-These binaries are not signed. Xplorer is an AGPL project and carries no paid publisher
-certificate, so each operating system will ask you to confirm - once.
-
-**Windows** - SmartScreen shows "Windows protected your PC".
-Click More info, then Run anyway.
-
-**macOS** - the app is blocked with "Apple could not verify it is free of malware".
-Open System Settings → Privacy & Security, scroll to the bottom, and click Open Anyway.
-Since macOS 15 the old Control-click → Open shortcut no longer works; the Settings route is the
-only one.
-
-**Linux** - make the AppImage executable, then run it:
 ```
-chmod +x Xplorer-*.AppImage && ./Xplorer-*.AppImage
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Xplorer.vst3
 ```
 
-If nothing happens, your distribution does not ship FUSE 2:
-```
-./Xplorer-*.AppImage --appimage-extract-and-run
-```
+Then ask your DAW to scan its plugins again.
 
+### Linux
 
-# Overview
+- **Application**: allow the file `Xplorer-...-x86_64.AppImage` to be run as a program, in its properties, then double-click it. If nothing
+  appears, start it from a terminal with the option `--appimage-extract-and-run`.
+- **Plugin**: copy `Xplorer.vst3` into the folder `.vst3` of your home folder. Then ask your DAW to scan its plugins again.
 
-![Xplorer UI](/docs/assets/README.XplorerFullScreen.jpg)
+## Prepare the synthesizer
 
-Xplorer is not just another generic synthesizer editor with ranges of slider controls that are all the same and don’t really tell you what you are doing.
+### Connect the cables
 
-Xplorer was developed by an Xpander owner for use by Xpander and Matrix-12 owners. With Xplorer you quickly get an overview of all parameters of a single patch, including an overview of the Modulation Matrix. Each functional block of the signal path - VCO, VCF, ENV, LFO, RAMP, LAG, TRACK and the Modulation Matrix - has its own colour, so you can find your way around the panel at a glance.
+![Cable 1 goes from the MIDI OUT of the synthesizer to the IN of the interface, cable 2 from the OUT of the interface to the MIDI IN of the synthesizer](images/cables.svg)
 
-With Xplorer you can tweak the sound simultaneously using a computer mouse, a hardware MIDI controller, your DAW software, or directly on your Xpander or Matrix-12.
+The rule is simple: **an OUT always goes to an IN**.
 
-Use the method you prefer to change the sound. Xplorer’s display shows you in real time which parameter is currently being modified.
+- **Cable 1**: from **MIDI OUT** of the synthesizer to an **IN** of your interface. The synthesizer speaks.
+- **Cable 2**: from an **OUT** of your interface to **MIDI IN** of the synthesizer. The synthesizer listens.
 
-## Menus
+### Check the MIDI settings of the synthesizer
 
-Most menu commands have a keyboard shortcut, so you can keep your hands off the mouse whenever possible.
+On the synthesizer, go to **MASTER PAGE / MIDI**:
+
+| Page | Setting | Value |
+|---|---|--------|
+| ENABLES | SYSTEMX | Selected: Xplorer uses these messages for everything |
+| ENABLES | PATCH | Selected: Xplorer can change the patch |
+| ENABLES | ECHO | Not selected |
+| CHANNEL | | A channel from 1 to 16, for example 1. Choose the same one in Xplorer |
+
+A switch at the back of the synthesizer protects its memory. Turn the protection off when you want to store or restore sounds.
+
+### Back up your sounds first
+
+**Several commands of Xplorer replace a patch in the memory of the synthesizer**: see [What replaces a patch](#what-replaces-a-patch). Before your
+first tries, set up the application as explained below, then choose **Tools > Backup/Restore... > Backup all data**. You get a file with
+all your single and multi patches. Keep it.
+
+## Understand the MIDI ports
+
+This is the part where most people get lost. Take two minutes to read it: the rest is easy afterwards.
+
+### What is a port?
+
+A **MIDI port** is a door of your computer. MIDI messages come in or go out through it. An **input port** only lets messages in, and an
+**output port** only lets them out. Your MIDI interface adds its own ports to your computer, often with the name of its brand.
+
+A MIDI message is a small order, such as "play this note" or "open the filter". It is never a sound.
+
+### Input for whom?
+
+The words IN and OUT depend on who is speaking. Xplorer speaks **from the point of view of the computer**:
+
+- **Synth output** is the way *out* of the computer. It leads to the **MIDI IN** of the synthesizer.
+- **Synth input** is the way *into* the computer. It comes from the **MIDI OUT** of the synthesizer.
+
+So the word changes at each end of the same cable. This is normal.
+
+### The three ports of Xplorer
+
+| In Xplorer | What it does | Connected to | Where |
+|---|---|---|---|
+| **Synth output** | Xplorer speaks to the synthesizer | MIDI IN of the synthesizer | Application and plugin |
+| **Synth input** | Xplorer listens to the synthesizer | MIDI OUT of the synthesizer | Application and plugin |
+| **Automation input** | Xplorer listens to you | Your keyboard or controller | Application only |
+
+**You need both Synth output and Synth input.** Without the first one, nothing that you do reaches the synthesizer. Without the second one, Xplorer sees
+neither the sound of the synthesizer nor what you change on its panel. They can be on two different MIDI interfaces.
+
+**The Automation input is optional.** Use it to play the synthesizer from another keyboard, or to move the parameters with a controller.
+Otherwise, leave it on "(none)".
+
+The plugin has no Automation input: your DAW already receives your keyboard and gives its notes to the plugin.
+
+### Which name is which?
+
+Your computer gives a name to each port. Here is an example with a MIDI interface, the MIDISPORT 2x4, and a keyboard connected by USB, the
+Keystation 61. **Your names will be different**, but you will find the same kinds:
+
+| Name in the list | What it is | Choose it for |
+|---|---|---|
+| MIDISPORT 2x4 Out A | The MIDI OUT socket of the interface, where cable 2 is | Synth output |
+| MIDISPORT 2x4 In A | The MIDI IN socket of the interface, where cable 1 is | Synth input |
+| MIDISPORT 2x4 Out B, In B... | The other sockets of the interface | Nothing |
+| Keystation 61 | The keyboard, by its USB cable | Automation input |
+| Microsoft GS Wavetable Synth | A small synthesizer inside Windows | Nothing |
+
+If you do not know which name is the right one, unplug the USB cable of the device and look at the list again: its names are gone.
+
+### The channel
+
+Several instruments can share one cable. Each message therefore has a **channel**, a number from 1 to 16, like the channel of a television. The
+**MIDI channel** of Xplorer must be the same as the one of the synthesizer.
+
+## Set up the application
+
+![In the application, your keyboard goes to the Automation input, and the Synth output and the Synth input go to the synthesizer](images/ports-application.svg)
+
+1. Close your DAW and any other program that uses MIDI.
+2. Start Xplorer.
+3. Open **Tools > Settings**, or press Ctrl+G. The page **MIDI** is shown.
+4. In **Synth output**, choose the port that leads to the synthesizer.
+5. In **Synth input**, choose the port that comes from the synthesizer.
+6. Choose the **MIDI channel** and the **Synth type**, Xpander or Matrix-12.
+7. Click **OK**.
+
+<img alt="The MIDI settings of the application, with a keyboard as Automation input" src="images/settings-application.png" width="420">
+
+Xplorer now selects, on the synthesizer, the patch whose number is on its own display, 99 the first time. It reads this patch, and the window
+shows its sound. Xplorer remembers your choices for the next start.
+
+To check that Xplorer speaks to the synthesizer, open **Help > About...**: a message appears on the display of the synthesizer.
+
+### The three lights
+
+Three small lights are at the right, under the display. One brightens each time a message passes:
+
+| Light | Port |
+|---|---|
+| Green, on the left | Automation input |
+| Blue, in the middle | Synth input |
+| Red, on the right | Synth output |
+
+### Play from another keyboard
+
+1. Open the settings again.
+2. In **Automation input**, choose the port of your keyboard.
+3. Click **OK**, then play: the synthesizer sounds.
+
+If you have no keyboard at hand, use **Tools > Piano keyboard**.
+
+### Move the parameters with a controller
+
+If your controller has knobs, the **MIDI automation table** of the same page links each parameter to a knob. On the line of the parameter, choose
+the number that the knob sends, called CC. For example: VCF FREQ with CC 1, VCF RES with CC 2.
+
+- To remove a link, choose **None**: press the key N in the list to reach it quickly.
+- **Reset all to unassigned** removes all the links.
+- **Export as HTML** writes the table to a page that you can print, for a concert for example.
+- All the parameters can be moved this way, except the modulation matrix.
+- One CC can move several parameters. Avoid it for parameters that are on different pages of the synthesizer: see
+  [The pages of the synthesizer](#the-pages-of-the-synthesizer).
+
+### Another way: a DAW with the application
+
+The plugin is the simple way to use Xplorer with a DAW. If yours does not accept VST3 plugins, you can link it to the application with a **virtual MIDI
+cable**: a small program that gives your computer an output port and an input port, joined together.
+
+- **Windows**: install [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) or [LoopBe1](http://www.nerds.de/en/loopbe1.html).
+- **macOS**: turn on the IAC Driver in Audio MIDI Setup.
+- **Linux**: use the virtual MIDI ports of ALSA.
+
+In your DAW, choose this cable as the MIDI output of the track. In Xplorer, choose the same cable as **Automation input**. The notes of the track
+play the synthesizer, and its CC move the parameters of the automation table.
+
+## Set up the plugin
+
+![In a DAW, the track gives its notes to Xplorer, which opens the ports of the synthesizer itself](images/ports-plugin.svg)
+
+The plugin is an instrument: you put it on a track, as you would do with a virtual synthesizer. But the sound comes from the Xpander, not from the
+DAW. To hear it in your mix, connect the audio outputs of the synthesizer to your audio interface, and record them on an audio track.
+
+**The plugin opens the MIDI ports of the synthesizer itself.** It does not go through the MIDI settings of your DAW. The DAW must therefore leave
+these two ports alone. If it uses them, Xplorer tells you that a port "is not available".
+
+### In every DAW
+
+1. In the MIDI settings of the DAW, turn off the input and the output that are connected to the synthesizer. Keep your other keyboards on.
+2. Add Xplorer to a track, as an instrument, and open its window.
+3. Click the last button under the display, the round MIDI plug: the settings open.
+4. Choose the **Synth output**, the **Synth input**, the **MIDI channel** and the **Synth type**, then click **OK**.
+5. Go to a patch, with the arrows for example: Xplorer reads it from the synthesizer.
+6. Play on the track: the synthesizer sounds.
+
+<img alt="The MIDI settings of the plugin: there is no Automation input" src="images/settings-plugin.png" width="420">
+
+These settings are saved with your project, together with the whole sound.
+
+### FL Studio
+
+1. Open **Options > MIDI Settings**.
+2. In the list **Input**, select the port of the synthesizer and turn off **Enable**.
+3. In the list **Output**, leave the port of the synthesizer without a port number.
+4. Open **Options > Manage plugins**, click **Find installed plugins**, then add Xplorer to the **Channel rack**.
+
+### Cubase
+
+1. Open **Studio > Studio Setup > MIDI Port Setup**.
+2. Deactivate the input and the output of the synthesizer.
+3. Add an instrument track, and choose Xplorer as its instrument.
+
+The names of the menus can differ with the version of your DAW.
+
+### When you open a project
+
+Your project holds its own sound. The synthesizer may have changed since. So Xplorer reads, from the synthesizer, the patch with the number of the
+project, and compares both. If they are the same, you see nothing. If they differ, Xplorer asks:
+
+| Button | What happens |
+|---|-------|
+| **Use the synthesizer's** | The sound of the synthesizer replaces that of the project |
+| **Send the project's** | The sound of the project goes to the synthesizer, **and replaces this patch in its memory** |
+| **Later** | Nothing changes. The window shows the sound of the project, the synthesizer keeps its own |
+
+Xplorer never sends the sound of the project without asking. A sound that you were editing on the synthesizer and did not store is lost, since the
+synthesizer changes its patch.
+
+### Play, record and automate
+
+- **Notes**: Xplorer sends the notes, the pitch bend, the pressure and the controllers of the track to the synthesizer, on its own MIDI channel.
+- **Automation**: turn a knob in the window of Xplorer while the DAW records its automation. The DAW finds 207 parameters, with the names of
+  the display: each envelope, LFO, ramp and track has its own, whatever the window shows, and so has the amount of each line of the matrix.
+- **Go easy**: automate few parameters at the same time. See [Notes that sound late](#notes-that-sound-late).
+- **Export**: the synthesizer plays in real time. Record its audio on a track before you export your song: a fast export cannot play it.
+- **One plugin for one synthesizer**: a second Xplorer on the same output says that it is already used, and sends nothing.
+
+### What differs from the application
+
+The plugin has no menus: the buttons under the display do the work. It has no backup and no piano keyboard: use the application for them.
+
+- **Size**: drag the corner of the window. It comes back with the project.
+- **Name**: double-click the display to rename the patch.
+- **About**: right-click the background of the panel.
+- **Colours and randomizer**: shared with the application.
+
+## First steps
+
+### Find your way in the window
+
+The window follows the path of the sound, and each block has its own colour:
+
+- **VCO1, VCO2 and FM**: the two oscillators and the way one moves the other;
+- **VCF/VCA**: the filter and its 15 modes, then the volumes;
+- **ENV, LFO, RAMP and TRACK**: the envelopes, the slow oscillators, the ramps and the tracking generators. There are several of each: click **ENV 3**, for
+  example, to show the third envelope;
+- **LAG**: the glide;
+- **MOD MATRIX**: the 20 modulations. Each line says which source moves which destination, and how much. A destination accepts 6 sources at most.
+
+Leave the mouse on a knob or on a button such as LFO 2: the lines of the matrix that concern it light up.
+
+The green display shows the number and the name of the patch, then the last parameter that you moved.
+
+### The buttons under the display
+
+![The buttons under the display, here in the plugin](images/buttons-plugin.png)
+
+From left to right:
+
+| Button | What it does |
+|-----|------|
+| Arrow to the left, arrow to the right | Previous patch, next patch |
+| Arrow to a line | Go to a patch: type its number |
+| Dice | Make a random patch |
+| Folder | Open a file |
+| White disk | Save the patch as a file on your computer |
+| **Red disk** | Store the patch **in the memory of the synthesizer** |
+| Two turning arrows, in the plugin only | Read the patch of this number from the synthesizer again |
+| MIDI plug | Settings |
+
+### Choose a sound
+
+Use the arrows, or go to a patch by its number, from 0 to 99. You can also choose it on the synthesizer.
+
+**Xplorer does not ask before it leaves a patch.** If you have changed the sound and want to keep it, store it or save it first.
+
+### Change a sound
+
+- Drag a knob up or down.
+- Double-click a knob to type an exact value.
+- Leave the mouse on a knob and press a key of the number row: the knob jumps to a preset value. See [Preset values](#preset-values-from-the-number-row).
+- To copy an envelope, an LFO, a ramp or a track, right-click its button, such as **ENV 1**, and choose **Copy Page**. Then right-click another one
+  and choose **Paste Page**. Ctrl+C and Ctrl+V do the same.
+- Double-click the display to change the name of the patch.
+
+### Keep your sound
+
+What you change is **temporary** until you store it. There are two places, and they are not the same:
+
+- **In the synthesizer**: click the red disk, or press F10, and choose the number. The patch in that place is replaced.
+- **On your computer**: click the white disk, or press Ctrl+S. You get a file that you can open later.
+
+In a DAW, the sound is also saved with your project.
+
+### What replaces a patch
+
+The synthesizer cannot receive a whole patch without writing it into its memory. These commands therefore **replace a patch that you may want to keep**:
+
+| Command | Replaced patch, in the application | Replaced patch, in the plugin |
+|---|---|---|
+| **New** | The default patch number, 99 | Not in the plugin |
+| **Open** a file, **Randomize** | The default patch number, 99 | 99 in a new plugin. Once a project is reopened: the number of the project |
+| **Rename** | 99 | 99 |
+| **Store** | The number that you choose | The number that you choose |
+| **Send the project's** | Not in the application | The number of the project |
+| **Restore all data**, or **Open** with a bank file | All of them | All of them |
+
+The good habit: **keep the patch 99 as a scratch patch**, never put there a sound that you like, and store your good sounds elsewhere. In the application, you can choose another
+number with **Default patch number**, in the settings. In the plugin, store your sound at 99 before you save the project: the project then uses this number.
+
+## The menus of the application
+
+Most commands have a key. On a Mac, use Cmd in place of Ctrl.
 
 ### File
 
-These commands are straightforward. With Open and Save you can manage your single-patch SysEx files on your hard disk.
+| Command | Key | What it does |
+|------|---|-------------|
+| New | Ctrl+N | Loads a simple sound, the basic patch "Oberheim", to start from |
+| Open | Ctrl+O | Opens a SysEx file. With a bank, Xplorer asks before it sends it to the synthesizer |
+| Save | Ctrl+S | Saves the patch as a file |
+| Exit | | Closes Xplorer |
 
-Please note that you can simply drag and drop a SysEx file onto Xplorer. If the SysEx file contains a single patch, it will be loaded directly. If the SysEx file is a bank of patches, Xplorer will ask you to confirm the import of the whole bank in the synth.
-
-The “New” (Ctrl-N) command is a bit different. It will load the default “Oberheim“ patch into the current memory location of your synthesizer, as described in the synthesizer owner’s manual. In short, Ctrl-N in Xplorer will give you the same result as using Clear+Store on the synthesizer.
+You can also drag a file from your computer and drop it on the window.
 
 ### Patch
 
-* Previous (F5): same as using "-" on the synthesizer
+| Command | Key | What it does |
+|------|---|-------------|
+| Previous, Next | F5, F6 | Same as - and + on the synthesizer |
+| Go to patch... | F7 | Asks for a number and goes there |
+| Randomize | F8 | Makes a new patch at random, named RANDOM. The [randomizer page](#the-randomizer-page) says what may change |
+| Rename | F9 | Changes the name of the patch, not that of the file |
+| Store | F10 | Writes the patch into the memory of the synthesizer |
+| Synchronize | F12 | Reads the patch of this number from the synthesizer again, for example after a cable was unplugged. Your changes that are not stored are lost |
 
-* Next (F6): same as using "+" on the synthesizer
+### View
 
-* Go to patch (F7): Opens a dialog asking for a patch number, and switches to that patch when you press Enter.
-
-* Randomize (F8): Randomizes all the parameters of the patch to create a new one, named “Random”. The settings/randomizer dialog enable to define which parameters are impacted.
-
-* Rename (F9): Opens a dialog to set the patch name. Please keep in mind that this is the *patch* name, not the *file* name on your computer.
-
-* Store (F10): Stores the current patch *into the synthesizer memory* at the current memory location. Please keep in mind that this command is not the same as saving the SysEx file on your hard disk.
-
-* Synchronize (F12): In case of communication errors between the synthesizer and Xplorer (such as an unplugged MIDI cable), you can use this command to get the current synthesizer patch into Xplorer. Any changes made in Xplorer will be overwritten by the values of the synthesizer’s current patch.
+Five sizes, from **1x** to **2x**, and **Full screen**. The panel stays sharp at any size.
 
 ### Tools
 
+| Command | Key | What it does |
+|------|---|-------------|
+| Settings | Ctrl+G | Opens the [settings](#the-settings) |
+| Single patches... | | Gets all the single patches, from the synthesizer or from a bank file, and writes one file for each into a folder |
+| Backup/Restore... | | Saves the whole memory of the synthesizer, single and multi patches, into a file, or sends it back |
+| Tune Request | F4 | Asks the synthesizer to tune itself |
+| Piano keyboard | | Opens a small keyboard. Play with the mouse, or with the keys of your computer that are printed on it |
+| Test display | | Shows all the characters of the display |
 
-* Settings (Ctrl-G): Opens the Settings window (see next chapter).
-
-* Tune request (F4): Sends a tune request to the synthesizer.
-
-* Piano keyboard: Opens a small on-screen keyboard that plays your synthesizer, so you can hear the patch you are editing without reaching for a MIDI keyboard. You can play it in two ways: with the mouse, by clicking on the keys, or with your computer keyboard - each playable key shows, printed on it, the character that plays it. Those characters are worked out from your own keyboard layout, so the keys shown are the ones actually under your fingers, whether you use a QWERTY, AZERTY or any other layout. The notes are sent to your synthesizer on the output MIDI channel set in the Settings window, so the MIDI output port must be configured for the keyboard to make any sound.
-
-* Single patches:
-  - Get all single patches from synth: Gets all single patches from the synthesizer and stores them in a folder of your choice
-  - Extract all single patches from file: Extracts all single patches from a SysEx file (an “all data dump”) and stores them in a folder of your choice.
-
-* Backup/Restore:
-  - Backup all data: Saves all synthesizer data (single and multi patches) into a SysEx file on disk.
-  - Restore all data: Restores a previously saved backup file into the synthesizer’s memory.
+A whole bank takes about half a minute to send. The display counts the patches; wait for the end before you go on.
 
 ### Help
 
-* Xplorer help (F1): Opens this manual in your web browser.
-
-* Check for new releases and Go to website open the corresponding page in your web browser.
-
-* About: Shows the “About” window. When it opens, Xplorer also sends a message to the synthesizer’s display - a quick way to check that MIDI communication towards the synthesizer is working.
-
-![The Quick Buttons](/docs/assets/xplorerabout.jpg)
-
-
-## The Quick Buttons
-
-![The Quick Buttons](/docs/assets/quickbuttons.jpg)
-
-The quick buttons sit under the display. They give you direct access to the most-used menu commands, without opening a menu: previous and next patch, randomizer, save patch as file, store patch, midi settings.
-
-
-## Shortcuts
-
-Also please note that a few shortcuts are worth knowing:
-
-* double-click a knob to type an exact value instead of dialling it;
-* double-click the display to rename the current patch;
-* hover a knob and press a key on the number row to jump straight to a preset value.
+| Command | Key | What it does |
+|------|---|-------------|
+| Xplorer help | F1 | Opens this manual in your web browser |
+| Check for new releases, Go to website | | Open these pages in your web browser |
+| About... | | Shows the version, and sends a message to the display of the synthesizer |
 
 ### Preset values from the number row
 
-Put the mouse pointer over any knob - don't click, just hover - and press one of the keys along the top number row. The knob jumps to that value at once. It works on every knob, including the modulation matrix amounts.
+Put the mouse on a knob, without a click, and press a key of the number row, at the top of your keyboard. This works in the plugin too, if your DAW
+lets the keys through.
 
-The keys step through the knob's range from left to right, so the leftmost key is the minimum and the rightmost is the maximum. On a knob that goes both ways (the detune knobs, the modulation amounts), one extra key is used so that the middle key lands exactly on zero - handy for cancelling a modulation or zeroing a detune without hunting for it.
+The leftmost key is the minimum, and the last one the maximum. On a knob that goes both ways, such as a detune or a modulation amount, one more key is used and the middle
+key gives exactly zero.
 
-The two oscillator **FREQ** knobs are the interesting ones. There, the keys don't step evenly: they follow musical intervals, so you can tune an oscillator by ear-friendly steps rather than by numbers:
+The **FREQUENCY** knobs of the two oscillators follow musical intervals:
 
-| Key (1st to 10th) | Interval | Semitones |
+| Key | Interval | Semitones |
 |---|---|---|
-| 1st | root | 0 |
-| 2nd | major third | 4 |
-| 3rd | fifth | 7 |
-| 4th | octave | 12 |
-| 5th, 6th, 7th | octave + third, + fifth, two octaves | 16, 19, 24 |
-| 8th, 9th, 10th | two octaves + third, + fifth, three octaves | 28, 31, 36 |
+| 1st | Root | 0 |
+| 2nd | Major third | 4 |
+| 3rd | Fifth | 7 |
+| 4th | Octave | 12 |
+| 5th, 6th, 7th | Octave and third, octave and fifth, two octaves | 16, 19, 24 |
+| 8th, 9th, 10th | Two octaves and third, two octaves and fifth, three octaves | 28, 31, 36 |
 
-So hovering VCO2 FREQ and pressing the 3rd key sets it a fifth above VCO1 - a classic starting point. Higher settings are still available by dialling the knob as usual.
+So, with VCO1 on its root, the 3rd key on the frequency of VCO2 sets it a fifth above: a classic start.
 
-One note if your keyboard is not a US one: what matters is *where* the key sits, not what is printed on it. On a French AZERTY keyboard the number row types `& é " ' ( - è _ ç à`, and those are the keys to use - the leftmost is still the first preset. Xplorer works this out from your keyboard layout when it starts.
+What counts is the place of the key, not what is printed on it. On a French keyboard, the keys are `& é " ' ( - è _ ç à`.
 
-# Settings
+## The settings
 
-The Settings window is available from Xplorer’s Tools menu, or with the Ctrl-G keyboard shortcut.
+Open them with **Tools > Settings**, with Ctrl+G, or with the MIDI plug under the display. **OK** keeps your changes, **Cancel** drops them.
 
-## MIDI page
+### The MIDI page
 
-![settings/midi](/docs/assets/settings.midi.jpg)
+The ports and the channel are explained in [Understand the MIDI ports](#understand-the-midi-ports), and the automation table in
+[Move the parameters with a controller](#move-the-parameters-with-a-controller).
 
-The first thing is to set up your synthesizer MIDI configuration to enable communication with Xplorer. Please check your synthesizer's manual:
+- **Synth type**: Xpander or Matrix-12.
+- **SysEx transmit delay (ms)**: the time between two messages, in thousandths of a second. Keep 30 as long as everything works. On a Matrix-12, you may
+  need more, up to 100. Below 10, the synthesizer can hang, because it receives more than it can handle.
+- **Default patch number**, in the application only: the patch that Xplorer reads when it starts, and the one that New, Open and Randomize replace. 99 is
+  a good choice.
+- **Smart all notes off**: ends the notes before a change of patch, so that none stays stuck.
 
-**Enable MIDI system exclusive messages**: go to MASTER PAGE/MIDI/ENABLES and select SYSTEMX.
+### The user interface page
 
-**Disable MIDI echo**: go to MASTER PAGE/MIDI/ENABLES and unselect ECHO.
+<img alt="The colours in the settings" src="images/settings-colours.png" width="420">
 
-**Enable Patch change**: go to MASTER PAGE/MIDI/ENABLES and select PATCH.
+Choose the colour of the knobs, tick boxes and other controls, with **Knob LED colour**, and the colour of each of the eight blocks. The panel changes at once behind
+the window, so that you can judge. **Reset to defaults** brings back the first colours.
 
-**Set up MIDI channel**: see below.
+### The randomizer page
 
-**Set up Memory Protection**: see the switch at the back of your synth.
+<img alt="The randomizer in the settings" src="images/settings-randomizer.png" width="420">
 
-## MIDI Ports
+A patch made fully at random is often silent. This page keeps some parts under control. **Free** means "at random, without a limit".
 
-Depending on your MIDI setup and how you want to use Xplorer, you can define the settings in different ways.
+**VCO frequency**: the interval between both oscillators.
 
-### Output port to synthesizer
+- **SameNote**: both on the same note.
+- **Third, Fifth, Seventh, Octave, Ninth, Eleventh...**: VCO2 is this interval above VCO1.
 
-This is the OUTPUT port of your MIDI interface, which should be connected to the MIDI IN port of your synthesizer.
+**VCO detune**: **Digital** is very slight, for a clean sound. **Analog** is wider, for a thick one.
 
-### Input port from synthesizer
+**VCA2 envelope**: the shape of the volume. This is what makes a random patch playable.
 
-This is the INPUT port of your MIDI interface, which should be connected to the MIDI OUT port of your synthesizer. Please note that the INPUT port and OUTPUT port configuration in Xplorer do not need to be on the same MIDI interface.
+- **Organ**: starts and stops with the key.
+- **Strings**: slow start and slow end.
+- **Percusive**: a short sound, which stops with the key.
+- **Percusive with release**: the same, but it rings after the key.
 
-### Controller or DAW input port
+**VCO2 random**: tick **FM**, **Noise** and **Sync** to allow them. Remove the ticks if the results are too harsh.
 
-This port is the port of your MIDI Keyboard or the MIDI Controller you want to use to control your synthesizer. If you are using a DAW MIDI output as the input port, this is the port of a virtual MIDI cable that connects the DAW to Xplorer. Both configurations are described in detail below.
+**Matrix random**: tick what may change in the modulation matrix: **Amount**, **Quantize**, and **source & dest.** Without the last one, your
+modulations stay in place and only their strength changes.
 
-### Connecting a hardware controller to Xplorer
+**Randomize all** sets everything on this page back to random. It does not make a patch: use the dice, or F8.
 
-The figure below describes how to connect an external hardware MIDI controller to Xplorer. The MIDI interfaces in the picture below could be external MIDI interfaces, sound card MIDI interfaces, or a mix of both.
+### The logging page
 
-### Connecting a DAW to Xplorer
+Xplorer can write what it does to a file, to help find a fault. Leave **Log severity** on **Off** in normal use. If we ask you for a log, choose
+**Verbose**, tick **Log MIDI I/O**, do what goes wrong, then send the file. **Browse...** chooses its folder.
 
-To use Xplorer in conjunction with a DAW (Digital Audio Workstation) you need a virtual MIDI cable.
+## The pages of the synthesizer
 
-A **virtual MIDI cable** is software that emulates a MIDI interface. It uses one or more virtual MIDI ports to allow communication of MIDI data between applications. One application is sending MIDI data to the virtual MIDI output port, and the other one is listening to the virtual MIDI input port.
+This chapter explains why the Xpander and the Matrix-12 cannot follow everything at once. Read it if you automate parameters.
 
-You may ask: why is a virtual MIDI cable needed? It’s because Xplorer is not based on proprietary technologies like VST. This guarantees that it will be still usable and maintainable years from now.
+### Pages and sub-pages
 
-On macOS and Linux you already have one: use the IAC Driver in Audio MIDI Setup on macOS, or the ALSA virtual MIDI ports on Linux. On Windows you need to install one - LoopBe1 (<http://www.nerds.de/en/loopbe1.html>) and loopMIDI (<https://www.tobias-erichsen.de/software/loopmidi.html>) are both free.
+The synthesizer sorts its parameters into **pages**, and some pages into **sub-pages**. On its panel, you change the page with the buttons
+**PATCH PAGE SELECT**, and the sub-page with the buttons **PAGE 2**.
 
-Once the virtual MIDI cable software is installed (please follow the installation guidelines), you should see the virtual MIDI ports in your DAW. As an example, here's how loopMIDI can be used in a MIDI track in Cubase.
+Xplorer must do the same. To change a parameter, it first asks the synthesizer for the right page, then sends the value. This happens each time, whether you
+turn a knob with the mouse, with a controller or by automation.
 
-![virtual midi cable](/docs/assets/virtualmidicable.jpg)
+An example. You move the frequency of the filter, then the delay of ENV 1. They are not on the same page. So Xplorer sends:
 
-**Using the virtual MIDI cable in Xplorer**
+1. the page of the filter;
+2. the frequency;
+3. the page of ENV 1, first sub-page;
+4. the delay.
 
-Select as “Controller or DAW input port” the same port you use in your DAW. Following the previous example, we use here loopMidi. Now the connection between Cubase and Xplorer is functionnal.
+As long as you stay on the same page, the messages 1 and 3 are not needed.
 
-![virtual midi cable](/docs/assets/virtualmidicablexplorer.jpg)
+### Why it matters
 
-You’re done!
+**The synthesizer changes its page slowly**, and Xplorer cannot make it faster. If it receives too many changes of page in a short time, it may miss some of
+them. A value can then land on the wrong page, thus on another parameter.
 
-If the other ports of Xplorer are configured (MIDI Out to synthesizer and MIDI IN from synthesizer), you should hear your synthesizer by playing the MIDI OUT keyboard into your DAW.
+This mostly happens when two parameters of **different pages** move at the same time. So:
 
-### Using a hardware controller and a DAW
+- do not give the same CC to parameters of different pages;
+- in a DAW, do not automate many parameters of different pages together;
+- if values go wrong, choose a longer **SysEx transmit delay (ms)**, then synchronize.
 
-The diagram below summarizes the whole process.
+### Notes that sound late
 
-![virtual midi cable](/docs/assets/virtualmidicablefullsetup.jpg)
+Xplorer is an editor. It does not promise to follow your hand during a concert. Each move of a knob is sent as a series of messages, and the
+synthesizer handles them while it plays. If notes follow each other very quickly, as in a fast arpeggio, some may sound late while a knob moves. The
+further and the faster it moves, the more messages there are.
 
+**To change the sound while you play, use the modulations of the synthesizer.** They are made for this. In the matrix, give the parameter a source such as
+a lever, a pedal, the pressure or an LFO. The synthesizer then does it by itself, without any message.
 
-## MIDI communication
+If you prefer automation, send less: fewer points, slower or shorter moves, steps rather than curves, and few parameters at the same time. A longer
+transmit delay also sends fewer messages, but the sound then follows the knob less closely.
 
-### Output MIDI channel
+## Something does not work
 
-This is the channel number used on the output MIDI port to communicate with your synthesizer. You must ensure that the channel you set in Xplorer is the same as the channel set on your synthesizer. Go to MASTER PAGE/MIDI/CHANNEL to set this up on your synthesizer.
+### I turn a knob, and the synthesizer does not change
 
-### Smart “all notes off”
+1. Is the **Synth output** chosen, and does the red light brighten when you turn the knob?
+2. Does cable 2 go from the OUT of the interface to the MIDI IN of the synthesizer?
+3. Is SYSTEMX selected on the synthesizer?
 
-When this option is activated, an “all notes off” MIDI message is sent to the synthesizer just before a patch change, to avoid notes that stay stuck on.
+### I change something on the synthesizer, and Xplorer does not follow
 
-### SysEx Delay
+1. Is the **Synth input** chosen, and does the blue light brighten?
+2. Does cable 1 go from the MIDI OUT of the synthesizer to the IN of the interface?
+3. Is SYSTEMX selected on the synthesizer?
 
-This is the delay in milliseconds used between each SysEx message sent to the synthesizer. Keep the default value (30 ms) as long as communication between Xplorer and the synthesizer works fine. If it does not, try increasing it.
-On the Xpander, the default 30 ms should be fine. On the Matrix-12, you may need to increase it, up to 100 ms. Values below 10 ms may hang the synthesizer, because it then receives data faster than it can handle.
+If neither direction works, the two cables or the two ports are probably exchanged.
 
-### Moving a knob while notes are playing
+### The patch does not change when I choose it
 
-Xplorer is an editor: it does not guarantee real-time control of the sound during a performance. Each knob movement is sent as a series of SysEx messages, and the synthesizer has to process them while it plays. When notes follow each other very quickly (a fast arpeggio, for example), some of them may sound late while a knob moves, or while your DAW automates a parameter. The further and faster the knob moves, the more messages are sent: a slow movement disturbs the notes less.
+Check that PATCH is selected on the synthesizer, and that the MIDI channel is the same on both sides.
 
-To change the sound while you play, use the modulations of the synthesizer, which are made for this: in the Modulation Matrix, assign a source such as a lever, a pedal, the pressure or an LFO to the parameter, VCF Freq for example. The synthesizer then changes the sound by itself, without any SysEx message.
+### The window and the synthesizer do not have the same sound
 
-If you prefer to automate the controls of Xplorer from your DAW rather than use the modulations, and you hear notes coming late, reduce the number of messages your automation sends: use fewer automation points, slower or shorter movements, steps instead of continuous curves, and avoid automating several parameters at the same time.
+Choose **Patch > Synchronize**, or click the two turning arrows in the plugin. If it comes back, choose a longer **SysEx transmit delay (ms)**.
 
-If you still need to move knobs over fast notes, a higher [SysEx Delay](#sysex-delay) sends fewer messages, but the knob movement is then followed less closely.
+### The plugin says that a port "is not available"
 
-### Default patch number
+Another program uses this port, most often the DAW itself, or the interface is not connected. Turn the port off in the MIDI settings of the DAW, close the
+application Xplorer, check the interface, then choose the port again in the settings of the plugin.
 
-This is the patch number the editor uses when you start Xplorer or generate a random patch. A good practice is to set it to 99 and keep patch 99 as your “scratch” patch, so you never overwrite a patch you wanted to keep.
+### The plugin says that an output "is already used by another Xplorer plugin"
 
-### Synthesizer type
+There are two Xplorer in your project for one synthesizer. Remove one of them.
 
-This is the type of synthesizer you have: an Xpander or a Matrix-12. Please set it up accordingly.
+### The plugin says that "The synthesizer did not answer"
 
-## MIDI Automation
+Your project is open and its sound is safe. Check that the synthesizer is on, and both cables. Then synchronize, or send the sound with the red disk.
 
-This is the table where you can set up MIDI control change messages to automate the parameters (e.g., automate VCF Freq with CC #1, VCF Resonance with CC #2, and so on). To remove a control change assignment, select “None” at the end of the list (you can press “N” on your keyboard to quickly set this value).
+### The notes of my track do not sound
 
-The same control change number can be used to automate more than one parameter at a time, although this is not recommended for parameters that are on different pages or subpages (see below, “Understanding Xpander/Matrix-12 parameter pages”).
+1. Is the **Synth output** chosen in the settings of the plugin?
+2. Is the **MIDI channel** that of the synthesizer?
+3. Is the volume of the synthesizer up, and are its audio outputs connected?
 
-Please keep in mind that MIDI control change messages are received by the Controller/DAW Input port. If this port is not defined, the MIDI automation feature will not work.
+### A sound was replaced in the synthesizer
 
-The table can be exported as an HTML file, so you can keep a record of your assignments for live performances.
+See [What replaces a patch](#what-replaces-a-patch). If you have a backup, **Extract all single patches from file** takes out each patch, and you can open the one
+that you lost.
 
-### Understanding Xpander/Matrix-12 parameter pages
+### I still need help
 
-Xpander and Matrix-12 synthesizer parameters are organized into pages and subpages. On the synthesizer itself, the pages are changed by pressing the PATCH PAGE SELECT buttons and the sub-pages with the PAGE 2 buttons.
+Look at the [questions and problems already reported](https://github.com/xplorer2716/XplorerEditor/issues), or write a new one. Give your system, your DAW, your
+synthesizer, and the version of Xplorer: you find it in the window About. News are on the
+[website of Xplorer](https://xplorer2716.github.io/XplorerEditor.site/).
 
-When Xplorer needs to change the value of a parameter, it has to change the current page and subpage depending on the parameter, whether the parameter is changed with the mouse on the user interface of Xplorer or by MIDI automation.
+## Glossary
 
-An example: let’s say we are changing the VCF Freq value, and then we want to change the ENV1 Delay value. Xplorer must first change the page/subpage to page ENV1, subpage 1, because VCF Freq is not on the same page/subpage as ENV1 Delay.
+**Automation**
+: Movements of a control that the DAW records and plays again with the song, or that a controller sends.
 
-Page and subpage changes are handled slowly by the synthesizer, and there is nothing Xplorer can do to speed them up.
+**Bank**
+: File with all the patches of the synthesizer.
 
-If the synthesizer receives a lot of page/subpage messages in a short amount of time, it may stop handling some of them. This can mainly happen when two parameters in different page/subpages are automated with CC messages and a lot of those messages are received in a short amount of time by Xplorer, resulting in a lot of page/subpage messages sent to the synthesizer. So, again, it’s not recommended to use the same CC to change parameters that appear in different pages/subpages.
+**CC**
+: Control change: the MIDI message of a knob, a wheel or a pedal. Each one has a number.
 
-## User interface page
+**Channel**
+: Number from 1 to 16 in a MIDI message. An instrument only listens to its own channel.
 
-![settings/user interface](/docs/assets/settings.ui.jpg)
+**DAW**
+: Music program that records and arranges, such as FL Studio or Cubase.
 
-**Colours**
+**MIDI**
+: Language of electronic instruments. It carries orders, such as notes, but no sound.
 
-Knob LED colour: The colour used by all knobs, tick boxes and radio buttons.
+**Modulation matrix**
+: List of the sources that move the parameters by themselves, inside the synthesizer.
 
-Block colours: Each of the eight functional blocks - VCO, LAG, TRACK, VCF, ENV, LFO, RAMP and MODULATION MATRIX - has its own colour, and you can set each one separately. Changing a block’s colour recolours everything that belongs to it: its frame, its background, its section heading and its page selector buttons.
+**Page**
+: Group of parameters of the synthesizer. It handles one page at a time.
 
-The colours are what let you read the panel at a glance, so being able to retune them matters: screens, lighting and eyesight all differ, and a set of colours that works well for one person may not for another.
+**Plugin**
+: Program that works inside a DAW. VST3 is the kind of plugin that Xplorer is.
 
-Every colour change is previewed **live**: while the colour picker is open, the panel behind it updates immediately, so you can judge the result on the real interface before deciding. Nothing is committed until you click OK - clicking Cancel restores the colours that were in use before you opened the window.
+**Port**
+: Door of the computer for MIDI messages, in one direction only.
 
-Reset to defaults: Restores all eight block colours **and** the knob LED colour to the original values, with the same live preview.
+**Single patch**
+: One sound of the synthesizer. There are 100, from 0 to 99. Xplorer edits single patches; it only backs up the multi patches, which combine them.
 
-## Randomizer page
+**SysEx**
+: System exclusive: messages that only one model of instrument understands. Xplorer uses them for everything that belongs to the synthesizer.
 
-![settings/randomizer](/docs/assets/settings.randomizer.jpg)
+---
 
-This page decides what the Randomize command (F8, or the dice quick button) is allowed to change. On the Xpander and the Matrix-12, a completely random patch is often silent or unusable, so these settings let you keep a few key elements under control while everything else is drawn at random.
-
-Each setting can be left on **Free**, which means “randomize this too, with no constraint”.
-
-**VCO frequency**
-
-Sets the musical interval between the two oscillators instead of leaving their pitches to chance:
-
-* Free: both pitches are random.
-* Same note: both oscillators are tuned to the same note.
-* Third, Fifth, Seventh, Ninth, Eleventh, Thirteenth: VCO2 is tuned that interval above VCO1.
-* Octave: VCO2 is tuned one octave above VCO1.
-
-**VCO detune**
-
-Sets how far the two oscillators are detuned from each other:
-
-* Free: the detune amount is random.
-* Digital: a very slight detune, for a clean, precise sound.
-* Analog: a wider detune, for the thicker, drifting sound of an analogue oscillator pair.
-
-**VCA2 envelope**
-
-Gives the patch a usable volume shape, which is what most often makes the difference between a random patch you can play and one you cannot hear:
-
-* Free: the envelope is random.
-* Organ: instant attack, full sustain, instant release - the note lasts exactly as long as you hold the key.
-* Strings: slow attack and slow release.
-* Percusive: instant attack then a short decay, with no release.
-* Percusive with release: the same, but the sound rings on after you let go of the key.
-
-**VCO2 random**
-
-Three tick boxes - FM, Noise and Sync - deciding whether those features of VCO2 may be switched on at random. Clear them if you find the results too aggressive.
-
-**Matrix random**
-
-Three tick boxes deciding how much of the Modulation Matrix is randomized:
-
-* Amount: the modulation amounts.
-* Quantize: the quantize flag of each entry.
-* source & dest.: the modulation sources and destinations themselves.
-
-Clearing “source & dest.” is a good way to keep a modulation routing you like while still shaking up the rest of the patch.
-
-**Randomize all**
-
-Sets every option on this page back to “randomize everything, with no constraint”. Note that this button changes the settings on the page - it does not generate a patch. Use Randomize (F8) in the Patch menu for that.
-
-
-# Website
-
-Go to the website https://xplorer2716.github.io/XplorerEditor.site/ for news, resources and more.
+Xplorer is free software under the [GNU AGPL version 3](https://github.com/xplorer2716/XplorerEditor/blob/main/LICENSE). It is provided "as is", without
+warranty of any kind. In no event shall the authors be liable for any claim or damage that comes from its use. Any dispute in which the author
+is a party is settled under the laws of France. Oberheim and the other names belong to their owners; Xplorer is not made by Oberheim.

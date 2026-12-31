@@ -25,15 +25,15 @@ New manual for both products, its PDF, its delivery, and the setting that the ea
 
 ### TASK-DOC-002: Write the manual
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Text and three drawings, checked by a test against the source code.
 - **Requirement refs**: RQ-DOC-001
 - **ADR refs**: ADR-DOC-001
 - **Acceptance Criteria**: those of RQ-DOC-001
 - **Dependencies**: TASK-DOC-001
 - **Assignee**: AI
-- **Verification**:
-- **Assumptions**:
+- **Verification**: test_build_manual.py, 9 tests passed, none skipped: 80 texts of the interface found in the source code, links and pictures present. Pages looked at.
+- **Assumptions**: The pictures are drawn by the windows themselves (ManualPictures.cpp), rather than captured by the owner. The menus of FL Studio and Cubase are those of the manual of SuperJX.
 
 ### TASK-DOC-003: Produce the PDF
 - **Tier**: L
