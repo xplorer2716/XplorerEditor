@@ -149,6 +149,42 @@ SCENARIO("Selecting a page directly sends and tracks that page, not a stale one"
     }
 }
 
+SCENARIO("A patch file that cannot be read leaves the editor working", "[RQ-VST-037]")
+{
+    GIVEN("a started controller and a truncated patch file")
+    {
+        constexpr int CUTOFF = 42;
+        constexpr int NEXT_CUTOFF = 43;
+        constexpr std::size_t TRUNCATED_LENGTH = 200;
+        const auto path = std::filesystem::temp_directory_path() / "xpl_truncated_patch.syx";
+        auto bytes = fixturePatchDump();
+        bytes.resize(TRUNCATED_LENGTH);
+        bytes.back() = 0xF7;
+        std::ofstream(path, std::ios::binary)
+            .write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        Fixture f;
+        f.controller.start();
+        REQUIRE(f.controller.setParameter("VCF_FREQ", CUTOFF));
+        REQUIRE(f.waitForSentCount(2));
+
+        WHEN("the user opens it")
+        {
+            CHECK_THROWS(f.controller.loadXplorerTone(path.string()));
+            f.backend.clearSentMessages();
+
+            THEN("the sound stays and the next edit is sent")
+            {
+                CHECK(f.controller.getParameter("VCF_FREQ")->value() == CUTOFF);
+                CHECK(f.controller.isRunning());
+                CHECK(f.controller.setParameter("VCF_FREQ", NEXT_CUTOFF));
+                REQUIRE(f.waitForSentCount(1));
+                CHECK(f.backend.sentMessages(SYNTH_OUT).back()[9] == NEXT_CUTOFF);
+            }
+        }
+        std::filesystem::remove(path);
+    }
+}
+
 SCENARIO("A single patch dump from the synth reloads the edited tone", "[RQ-CTL-021]")
 {
     GIVEN("a started controller and the OBERHEIM dump")

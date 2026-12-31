@@ -190,7 +190,8 @@ namespace xplorer::controller
     // sequence is the reference's: all-notes-off (if enabled) so nothing hangs
     // from the outgoing patch, worker stopped, UI-edit path suppressed, tone
     // replaced, full tone transmitted, THEN the changed flags cleared, then
-    // both brackets released. [RQ-CTL-001]
+    // both brackets released. A file that cannot be read leaves the tone as it
+    // was: both brackets are then released at once. [RQ-CTL-001, RQ-VST-037]
     void XpanderController::loadTone(const std::string& filename, midiapp::model::IToneReader& reader)
     {
         if (settings().midiConfig.smartAllNotesOff)
@@ -199,7 +200,16 @@ namespace xplorer::controller
         }
         stop();
         setSetParameterEnabled(false);
-        reader.readTone(filename, tone());
+        try
+        {
+            reader.readTone(filename, tone());
+        }
+        catch (...)
+        {
+            setSetParameterEnabled(true);
+            start();
+            throw;
+        }
         xpanderTone().setCurrentProgramNumber(xpanderTone().editingProgramNumber());
         updateUIAndSendFullToneToSynth(xpanderTone().editingProgramNumber()); // [RQ-CTL-001]
         clearAllChangedFlags();

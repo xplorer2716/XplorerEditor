@@ -121,15 +121,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-026: Restart the sending after an unreadable file
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Release the sending and the edits when the reading of a patch file fails.
 - **Requirement refs**: RQ-VST-037
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-037.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: Pending
+- **Verification**: Before: controller stopped, the next edit refused, nothing sent. Red before, green after. Whole suite 258/258 in Debug and Release on Windows, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: The edits waiting when the file fails are still sent. The error text is the existing one.
 
 ### TASK-VST-027: Merge the changed preferences
 - **Tier**: L
