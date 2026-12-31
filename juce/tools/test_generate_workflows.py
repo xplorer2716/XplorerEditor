@@ -42,5 +42,37 @@ class ScreenshotStepScopeTests(unittest.TestCase):
                         self.assertNotIn(SCREENSHOT_MARKER, body)
 
 
+class ManualTests(unittest.TestCase):
+    """RQ-DOC-003: every workflow makes the manual, one per release adds it alone."""
+
+    def combinations(self):
+        for os_name, arch, runner in gw.PLATFORMS:
+            for stage, (configs, _, _) in gw.STREAMS.items():
+                for config in configs:
+                    yield os_name, config, stage, gw.workflow(os_name, arch, runner, config, stage)[1]
+
+    def test_every_workflow_makes_the_manual_before_the_build(self):
+        # Given every combination, when its body is generated
+        for os_name, config, stage, body in self.combinations():
+            with self.subTest(os=os_name, config=config, stage=stage):
+                # Then the manual comes first, and goes beside the products after
+                self.assertLess(body.index("actions/make-manual"), body.index("actions/build-app"))
+                self.assertLess(body.index("actions/build-app"), body.index("Put the manual beside the products"))
+
+    def test_only_linux_release_adds_the_manual_alone(self):
+        for os_name, config, stage, body in self.combinations():
+            with self.subTest(os=os_name, config=config, stage=stage):
+                expected = os_name == "linux" and config == "release" and stage != "canary"
+                self.assertEqual(expected, "          manual: ${{ steps.manual.outputs.manual }}" in body)
+
+    def test_a_change_of_the_manual_starts_the_branch_workflows(self):
+        for os_name, config, stage, body in self.combinations():
+            if stage == "prod":
+                continue  # started by a tag
+            with self.subTest(os=os_name, config=config, stage=stage):
+                self.assertIn("- 'docs/manual/**'", body)
+                self.assertIn("- 'docs/assets/**'", body)
+
+
 if __name__ == "__main__":
     unittest.main()

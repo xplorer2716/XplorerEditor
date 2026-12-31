@@ -7,15 +7,16 @@
 # per-platform shape (a macOS .app is a directory, an AppImage is one file with
 # its own internal layout) behind one consistent asset-naming convention.
 #
-# The archive holds the application and the VST3 plugin. oberheim.syx and the
+# The archive holds the application, the VST3 plugin and the user manual
+# (RQ-DOC-003). oberheim.syx and the
 # generated SBOM are compiled into both as BinaryData (ADR-BLD-005).
 # [RQ-BLD-021, RQ-VST-027, ADR-BLD-005, ADR-VST-001 (DEC-VST-002)]
 name: 'Package one deployment archive'
-description: 'Archives the application and the plugin for one platform and configuration.'
+description: 'Archives the application, the plugin and the manual for one platform and configuration.'
 
 inputs:
   products-dir:
-    description: 'Output products-dir of build-app: the application and the plugin.'
+    description: 'Output products-dir of build-app: the application and the plugin, with the manual put beside them.'
     required: true
   version:
     description: 'Display version form, e.g. 2026.08.19-1740.'

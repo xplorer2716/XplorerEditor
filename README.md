@@ -43,6 +43,10 @@ The main goal of Xplorer is to explore the sound capabilities of these wonderful
 
 This port also aims to demonstrate the integration of AI software development agents such as GitHub Copilot and Claude Code into the SDLC, by following a strict process and ensuring end-to-end traceability, using the AGNOS lightweight agentic development process (see the [process](process) folder).
 
+## User manual
+
+The [user manual](docs/manual/XplorerUserManual.md) explains the installation, the MIDI ports, the application and the plugin. Each release has it in PDF.
+
 ## VST3 plugin
 
 Xplorer comes as an application and as a **VST3 plugin**, for Windows, macOS and Linux. In a DAW, the plugin:

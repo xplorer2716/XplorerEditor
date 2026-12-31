@@ -42,6 +42,14 @@ jobs:
       - id: version
         uses: ./.github/actions/resolve-version
 
+      # Before the build, which is much longer: a manual that cannot be made
+      # stops the run at once. [RQ-DOC-003, ADR-DOC-001 (DEC-DOC-003)]
+      - id: manual
+        uses: ./.github/actions/make-manual
+        with:
+          version-display: ${{ steps.version.outputs.display }}
+          version-full: ${{ steps.version.outputs.full }}
+
       - id: build
         uses: ./.github/actions/build-app
         with:
@@ -50,6 +58,13 @@ jobs:
           version-numeric: ${{ steps.version.outputs.numeric }}
           version-full: ${{ steps.version.outputs.full }}
           version-timestamp: ${{ steps.version.outputs.timestamp }}
+
+      - name: Put the manual beside the products
+        shell: bash
+        env:
+          MANUAL: ${{ steps.manual.outputs.manual }}
+          PRODUCTS_DIR: ${{ steps.build.outputs.products-dir }}
+        run: cp "$MANUAL" "$PRODUCTS_DIR/"
 
       # The tag is minted by cut-deployment from this same commit, so the two
       # agree by construction. Checking says so out loud, and catches a tag
@@ -93,6 +108,7 @@ jobs:
         with:
           archive: ${{ steps.package.outputs.archive }}
           archive-name: ${{ steps.package.outputs.archive-name }}
+          manual: ${{ steps.manual.outputs.manual }}
           version-display: ${{ steps.version.outputs.display }}
           version-full: ${{ steps.version.outputs.full }}
           stage: ${{ steps.version.outputs.stage }}

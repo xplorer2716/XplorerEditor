@@ -20,6 +20,8 @@ on:
     branches-ignore: [main, dev]
     paths:
       - 'juce/**'
+      - 'docs/manual/**'
+      - 'docs/assets/**'
       - '.github/workflows/linux-x64-debug-canary.yml'
       - '.github/actions/**'
 
@@ -43,6 +45,14 @@ jobs:
       - id: version
         uses: ./.github/actions/resolve-version
 
+      # Before the build, which is much longer: a manual that cannot be made
+      # stops the run at once. [RQ-DOC-003, ADR-DOC-001 (DEC-DOC-003)]
+      - id: manual
+        uses: ./.github/actions/make-manual
+        with:
+          version-display: ${{ steps.version.outputs.display }}
+          version-full: ${{ steps.version.outputs.full }}
+
       - id: build
         uses: ./.github/actions/build-app
         with:
@@ -51,6 +61,13 @@ jobs:
           version-numeric: ${{ steps.version.outputs.numeric }}
           version-full: ${{ steps.version.outputs.full }}
           version-timestamp: ${{ steps.version.outputs.timestamp }}
+
+      - name: Put the manual beside the products
+        shell: bash
+        env:
+          MANUAL: ${{ steps.manual.outputs.manual }}
+          PRODUCTS_DIR: ${{ steps.build.outputs.products-dir }}
+        run: cp "$MANUAL" "$PRODUCTS_DIR/"
 
       # Canary builds publish NO deployment (RQ-BLD-019). The binary stays
       # downloadable from this run's own artifacts, and reports "-canary" in

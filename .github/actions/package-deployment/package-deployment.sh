@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Puts the application and the VST3 plugin of one build in one archive.
-# [RQ-BLD-021, RQ-VST-027, ADR-BLD-004 (DEC-BLD-018), ADR-VST-001 (DEC-VST-002)]
+# Puts the application, the VST3 plugin and the user manual of one build in one archive.
+# [RQ-BLD-021, RQ-VST-027, RQ-DOC-003, ADR-BLD-004 (DEC-BLD-018), ADR-VST-001 (DEC-VST-002)]
 #
 # Reads: PRODUCTS_DIR, output of build-app; VERSION; OS; ARCH; CONFIG; ICON and
 # APPIMAGETOOL, on Linux; RUNNER_TEMP and GITHUB_OUTPUT, given by GitHub.
@@ -19,6 +19,9 @@ staging="${RUNNER_TEMP}/deployment"
 rm -rf "${staging}" "${out}"
 mkdir -p "${staging}"
 require "${PRODUCTS_DIR}/Xplorer.vst3"
+manual="${PRODUCTS_DIR}/Xplorer-${VERSION}-User-Manual.pdf"
+require "${manual}"
+cp "${manual}" "${staging}/"
 
 case "$OS" in
   macos)

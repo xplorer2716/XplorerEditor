@@ -49,12 +49,12 @@ New manual for both products, its PDF, its delivery, and the setting that the ea
 
 ### TASK-DOC-004: Deliver the PDF
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Action, packaging, publication, triggers and generated workflows.
 - **Requirement refs**: RQ-DOC-003, RQ-BLD-021, RQ-BLD-023
 - **ADR refs**: ADR-DOC-001
 - **Acceptance Criteria**: those of RQ-DOC-003
 - **Dependencies**: TASK-DOC-003
 - **Assignee**: AI
-- **Verification**:
-- **Assumptions**:
+- **Verification**: Tests seen failing, then passed, none skipped: generator 5, archives of the three systems 0 failure. Action make-manual run on Windows, publication run with a false gh. Not seen yet: the workflows on GitHub, macOS and Linux included, and a release.
+- **Assumptions**: The version is also in the name of the PDF inside the archives. The canary artifacts hold the PDF too.
