@@ -1,6 +1,8 @@
 // [RQ-VST-016, RQ-VST-017, RQ-VST-023, ADR-VST-001 (DEC-VST-006)]
 #include "xplorer/app/HostPlaying.hpp"
 
+#include "midiapp/service/Logger.hpp"
+
 #include <chrono>
 #include <utility>
 
@@ -29,24 +31,32 @@ namespace xplorer::app
     // [RQ-VST-017]
     HostPlaying::~HostPlaying()
     {
-        _thread.request_stop();
-        _thread.join();
-        const std::lock_guard lock(_mutex);
-        release();
+        try
+        {
+            _thread.request_stop();
+            _thread.join();
+            const std::lock_guard lock(_mutex);
+            release();
+        }
+        catch (...) // NOSONAR: whatever it is, it would end the host
+        {
+            XPL_LOG(midiapp::service::LogDomain::Midi, midiapp::service::TraceLevel::Error,
+                    "The held notes could not be ended");
+        }
     }
 
     // A full line loses the message, thus maybe the end of a note: all the held
     // ones are then ended. [RQ-VST-017, RQ-VST-023]
     void HostPlaying::put(const PlayedMessage& message) noexcept
     {
-        const auto written = _written.load(std::memory_order_relaxed);
-        if (written - _read.load(std::memory_order_acquire) >= CAPACITY)
+        const auto written = _written.load();
+        if (written - _read.load() >= CAPACITY)
         {
             requestRelease();
             return;
         }
         _line[written % CAPACITY] = message;
-        _written.store(written + 1, std::memory_order_release);
+        _written.store(written + 1);
     }
 
     // [RQ-VST-017]
@@ -65,7 +75,7 @@ namespace xplorer::app
         std::unique_lock lock(_mutex);
         while (!stopToken.stop_requested())
         {
-            idleReadings = _isAwake.exchange(false, std::memory_order_relaxed) ? 0 : idleReadings + 1;
+            idleReadings = _isAwake.exchange(false) ? 0 : idleReadings + 1;
             sendWaiting();
             const auto period = idleReadings < READINGS_BEFORE_SLEEP ? AWAKE_PERIOD : ASLEEP_PERIOD;
             _wake.wait_for(lock, stopToken, period, [] { return false; });
@@ -75,15 +85,15 @@ namespace xplorer::app
     // [RQ-VST-016, RQ-VST-017]
     void HostPlaying::sendWaiting()
     {
-        const auto written = _written.load(std::memory_order_acquire);
-        for (auto read = _read.load(std::memory_order_relaxed); read != written; ++read)
+        const auto written = _written.load();
+        for (auto read = _read.load(); read != written; ++read)
         {
             const auto message = _line[read % CAPACITY];
-            _read.store(read + 1, std::memory_order_release);
+            _read.store(read + 1);
             follow(message);
             _send(message);
         }
-        if (_isReleaseAsked.exchange(false, std::memory_order_acquire))
+        if (_isReleaseAsked.exchange(false))
         {
             release();
         }

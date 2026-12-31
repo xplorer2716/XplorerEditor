@@ -138,7 +138,7 @@ namespace xplorer::app
     // [RQ-VST-003]
     juce::AudioProcessorEditor* Processor::createEditor()
     {
-        return new PluginWindow(*this);
+        return std::make_unique<PluginWindow>(*this).release();
     }
 
     // [RQ-VST-026]
@@ -244,43 +244,45 @@ namespace xplorer::app
     // they are given to it. [RQ-VST-009, RQ-VST-010, RQ-VST-011, RQ-VST-013, RQ-VST-030]
     void Processor::applyWaitingState(bool isHostToTell)
     {
-        _session->whenIdle(
-            [this, isHostToTell]
+        _session->whenIdle([this, isHostToTell] { applyWaitingStateNow(isHostToTell); });
+    }
+
+    // [RQ-VST-009, RQ-VST-011, RQ-VST-030]
+    void Processor::applyWaitingStateNow(bool isHostToTell)
+    {
+        std::optional<WaitingState> taken;
+        {
+            const std::lock_guard lock(_waitingMutex);
+            taken = _waiting;
+        }
+        if (!taken.has_value())
+        {
+            return; // applied with an earlier call
+        }
+        const auto& state = taken->state;
+        _session->openProject(state.midi, state.patch, state.programNumber);
+        if (isHostToTell)
+        {
+            _hostParameters->reportModelChanges();
+        }
+        else
+        {
+            _hostParameters->adoptModel();
+        }
+        _windowWidth = state.windowWidth;
+        {
+            const std::lock_guard lock(_waitingMutex);
+            if (_waiting.has_value() && _waiting->number == taken->number)
             {
-                std::optional<WaitingState> taken;
-                {
-                    const std::lock_guard lock(_waitingMutex);
-                    taken = _waiting;
-                }
-                if (!taken.has_value())
-                {
-                    return; // applied with an earlier call
-                }
-                const auto& state = taken->state;
-                _session->openProject(state.midi, state.patch, state.programNumber);
-                if (isHostToTell)
-                {
-                    _hostParameters->reportModelChanges();
-                }
-                else
-                {
-                    _hostParameters->adoptModel();
-                }
-                _windowWidth = state.windowWidth;
-                {
-                    const std::lock_guard lock(_waitingMutex);
-                    if (_waiting.has_value() && _waiting->number == taken->number)
-                    {
-                        _waiting.reset();
-                    }
-                }
-                // A host gives states again later, on undo for example: only
-                // the editor follows. [RQ-VST-011]
-                if (!std::exchange(_isProjectOpened, true))
-                {
-                    _session->compareWithSynth();
-                }
-            });
+                _waiting.reset();
+            }
+        }
+        // A host gives states again later, on undo for example: only
+        // the editor follows. [RQ-VST-011]
+        if (!std::exchange(_isProjectOpened, true))
+        {
+            _session->compareWithSynth();
+        }
     }
 }
 

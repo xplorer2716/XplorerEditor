@@ -1,6 +1,7 @@
 // [RQ-VST-009, RQ-VST-010, RQ-VST-014, ADR-VST-001 (DEC-VST-008)]
 #include "ProjectState.hpp"
 
+#include "midiapp/model/ToneIO.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 
 #include <exception>
@@ -84,7 +85,7 @@ namespace xplorer::app
         {
             model::XpanderTone().fromByteArray(state.patch);
         }
-        catch (const std::exception&)
+        catch (const midiapp::model::ToneException&)
         {
             fault = "the saved patch is damaged";
             return std::nullopt;

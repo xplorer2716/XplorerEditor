@@ -1423,26 +1423,32 @@ namespace xplorer::app
         _session.whenIdle(
             [window = juce::Component::SafePointer<MainComponent>(this)]
             {
-                if (window == nullptr || window->_settingsDialog != nullptr)
+                if (window != nullptr && window->_settingsDialog == nullptr)
                 {
-                    return;
+                    window->showSettingsWindow();
                 }
-                window->_settingsDialog =
-                    showSettingsDialog(window->_session,
-                                       [window](int argb) // [RQ-GUI-025]
-                                       {
-                                           if (window != nullptr)
-                                           {
-                                               window->updateLedColour(argb);
-                                           }
-                                       },
-                                       [window](const BlockPalette& palette) // [RQ-GUI-046]
-                                       {
-                                           if (window != nullptr)
-                                           {
-                                               window->updateBlockPalette(palette);
-                                           }
-                                       });
+            });
+    }
+
+    // [RQ-GUI-025, RQ-GUI-046]
+    void MainComponent::showSettingsWindow()
+    {
+        const auto window = juce::Component::SafePointer<MainComponent>(this);
+        _settingsDialog = showSettingsDialog(
+            _session,
+            [window](int argb) // [RQ-GUI-025]
+            {
+                if (window != nullptr)
+                {
+                    window->updateLedColour(argb);
+                }
+            },
+            [window](const BlockPalette& palette) // [RQ-GUI-046]
+            {
+                if (window != nullptr)
+                {
+                    window->updateBlockPalette(palette);
+                }
             });
     }
 

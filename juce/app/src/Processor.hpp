@@ -54,11 +54,10 @@ namespace xplorer::app
         void getStateInformation(juce::MemoryBlock& state) override;
         void setStateInformation(const void* data, int size) override;
 
-    protected:
-        bool isBusesLayoutSupported(const BusesLayout& layout) const override;
-
     private:
+        bool isBusesLayoutSupported(const BusesLayout& layout) const override;
         void applyWaitingState(bool isHostToTell);
+        void applyWaitingStateNow(bool isHostToTell);
 
         juce::SharedResourcePointer<ProcessLog> _log;
         // Before the session, whose sending thread uses them: destroyed after it.

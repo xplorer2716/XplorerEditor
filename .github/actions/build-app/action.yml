@@ -198,6 +198,8 @@ runs:
             cp -R "$plugin" "$products/"
             cp "${ARTEFACT_DIR}/Xplorer" "$products/"
             ;;
+          *)
+            echo "::error::unsupported os '${OS}'"; exit 1 ;;
         esac
         echo "products-dir=${products}" >> "$GITHUB_OUTPUT"
 

@@ -1,6 +1,8 @@
 // [RQ-VST-004..008, ADR-VST-001 (DEC-VST-004..007)]
 #include "HostParameters.hpp"
 
+#include "xpl/util/EnumUtils.hpp"
+
 #include <algorithm>
 #include <memory>
 #include <utility>
@@ -20,7 +22,11 @@ namespace xplorer::app
 
         /// The present thread is giving a value to the host, which is then not a
         /// change made by the host. [RQ-VST-007]
-        thread_local bool isGiving = false;
+        bool& isGiving()
+        {
+            static thread_local bool isGivingNow = false;
+            return isGivingNow;
+        }
 
         /// Told of a new value, on the thread of the host. [RQ-VST-023]
         using Moved = std::function<void(int)>;
@@ -88,7 +94,7 @@ namespace xplorer::app
             auto hosted = makeHosted(_descriptions[index],
                                      [this, index](int value)
                                      {
-                                         if (!isGiving)
+                                         if (!isGiving())
                                          {
                                              _mailbox.put(index, value);
                                          }
@@ -167,7 +173,7 @@ namespace xplorer::app
         for (std::size_t row = 0; row < found.lines.size(); ++row)
         {
             const auto& entry = _controller.getModulationEntryByNumber(static_cast<int>(row) + 1);
-            found.lines[row] = {static_cast<int>(entry.source), static_cast<int>(entry.destination), entry.quantize()};
+            found.lines[row] = {xpl::util::toUnderlying(entry.source), xpl::util::toUnderlying(entry.destination), entry.quantize()};
         }
         return found;
     }
@@ -238,7 +244,7 @@ namespace xplorer::app
     // [RQ-VST-009]
     void HostParameters::adoptModel()
     {
-        const juce::ScopedValueSetter<bool> giving(isGiving, true);
+        const juce::ScopedValueSetter<bool> giving(isGiving(), true);
         for (std::size_t index = 0; index < _slots.size(); ++index)
         {
             auto& slot = _slots[index];
@@ -263,7 +269,7 @@ namespace xplorer::app
             slot.hosted->beginChangeGesture();
         }
         slot.movedAt = now;
-        const juce::ScopedValueSetter<bool> giving(isGiving, true);
+        const juce::ScopedValueSetter<bool> giving(isGiving(), true);
         slot.hosted->setValueNotifyingHost(slot.hosted->convertTo0to1(static_cast<float>(value)));
     }
 }

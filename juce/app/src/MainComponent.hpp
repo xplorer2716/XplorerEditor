@@ -103,6 +103,7 @@ namespace xplorer::app
         void onProjectSoundDiffers(int programNumber) override;
 
         void openSettingsDialog();
+        void showSettingsWindow();
         void spreadShortcutButtons();
         void synchronizeWithSynth();
         void showAbout();

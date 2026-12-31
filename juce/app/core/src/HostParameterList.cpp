@@ -6,6 +6,8 @@
 #include "xplorer/model/XpanderParameter.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 
+#include <utility>
+
 namespace xplorer::app
 {
     namespace
@@ -40,9 +42,10 @@ namespace xplorer::app
             const auto& parameter = *entry.parameter;
             if (dynamic_cast<const model::XpanderModMatrixParameter*>(&parameter) == nullptr)
             {
-                list.push_back({entry.name, parameterDisplayName(entry.name), parameter.minValue(),
-                                parameter.maxValue(), parameter.value(),
-                                labelsFor(entry.name, parameter.minValue(), parameter.maxValue()), 0});
+                HostParameterDescription description{entry.name, parameterDisplayName(entry.name), parameter.minValue(),
+                                                     parameter.maxValue(), parameter.value(),
+                                                     labelsFor(entry.name, parameter.minValue(), parameter.maxValue()), 0};
+                list.push_back(std::move(description));
             }
         }
         for (int line = 1; line <= model::constants::MODENTRIES_COUNT; ++line)

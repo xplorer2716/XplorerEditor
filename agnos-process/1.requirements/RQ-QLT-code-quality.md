@@ -498,3 +498,18 @@ comment carries the task id.
   plan: `cpp:S5443` (`FileUtilsTests.cpp:22`, temp directory) and `S2245`
   (`XpanderToneTests.cpp:164`, fixed-seed PRNG), the two that failed the gate,
   plus `S3230`, `S134` and `S6197`.
+
+### Triage record for TASK-QLT-024, pull request #94 (RQ-QLT-016)
+
+303 new issues, analysis of 2027-01-01.
+
+- **Excluded from the analysis** (owner, 2027-01-01): `juce/tools/prototypes/**`, 98 issues and all the duplication. Measuring programs kept as evidence of
+  `KB-VST-transmit-queue-report.md`, not delivered. See `.sonarcloud.properties`.
+- **Accepted, tests, Python and shell** (standing policy): 155 issues.
+- **Fixed in production**: S8417, S1048, S3608, S1188, S112, S6004, S6003, S5421, S7035, S5025, S2156, S1181 in `ProjectState.cpp`, githubactions:S131.
+- **Accepted in production**:
+  - S8467, `CommandThread.hpp`, `HostPlaying.hpp`: only `condition_variable_any` waits with a `stop_token`.
+  - S5951, `Application.hpp`, `Processor.cpp`; S5008, `Processor.cpp`: signatures imposed by JUCE.
+  - S1181, `Session.cpp`: borders where any error must become a message for the user (RQ-VST-032).
+  - S5213, `HostMailbox.cpp`, `HostPlaying.cpp`, `XpanderController.cpp`: as `restoreAllDataDumpToSynth` in TASK-QLT-014.
+  - S1448, S1820, `MainComponent.hpp`, `SettingsDialog.cpp`: a split is a work of its own, out of proportion here.

@@ -66,6 +66,38 @@ namespace xplorer::app
 
     namespace
     {
+        /// The user ends the program while a bank is sent. [RQ-VST-025]
+        class TransferInterrupted final : public std::runtime_error
+        {
+        public:
+            TransferInterrupted() : std::runtime_error("The transfer was interrupted.") {}
+        };
+
+        /// The reason of the failure, or nothing. [RQ-VST-025]
+        std::string failureOf(const std::function<void()>& command)
+        {
+            try
+            {
+                command();
+            }
+            catch (const std::exception& e)
+            {
+                return e.what();
+            }
+            return {};
+        }
+
+        /// A patch in the form the editor writes, and without its program number,
+        /// which the editor keeps apart. [RQ-VST-011]
+        std::vector<std::uint8_t> soundOf(const std::vector<std::uint8_t>& bytes)
+        {
+            constexpr int NO_PROGRAM = 0;
+            model::XpanderTone tone;
+            tone.fromByteArray(bytes);
+            tone.setEditingProgramNumber(NO_PROGRAM);
+            return tone.toByteArray();
+        }
+
         constexpr auto NO_ANSWER = "The synthesizer did not answer: its sound may differ from that of the project.";
     }
 
@@ -120,22 +152,22 @@ namespace xplorer::app
         };
         _controller.setAutomationParameterChangeHandler(
             [toListener](const std::string& name, int value)
-            { toListener([&](SessionListener& listener) { listener.onParameterChanged(name, value); }); });
+            { toListener([&name, value](SessionListener& listener) { listener.onParameterChanged(name, value); }); });
         _controller.setFullToneChangeHandler(
             [toListener](const controller::FullToneChangeEvent&)
             { toListener([](SessionListener& listener) { listener.onFullToneChanged(); }); });
         _controller.setPageChangeHandler(
             [toListener](const controller::PageChangeEvent& event)
-            { toListener([&](SessionListener& listener) { listener.onPageChanged(event); }); });
+            { toListener([&event](SessionListener& listener) { listener.onPageChanged(event); }); });
         _controller.setModulationEntryChangeHandler(
             [toListener](const controller::ModulationEntryChangeEvent& event)
-            { toListener([&](SessionListener& listener) { listener.onModulationEntryChanged(event); }); });
+            { toListener([&event](SessionListener& listener) { listener.onModulationEntryChanged(event); }); });
         _controller.setAllDataDumpProgressionHandler(
             [toListener](const controller::AllDataDumpProgressionEvent& event)
-            { toListener([&](SessionListener& listener) { listener.onAllDataDumpProgression(event); }); });
+            { toListener([&event](SessionListener& listener) { listener.onAllDataDumpProgression(event); }); });
         _controller.setMidiActivityHandler(
             [toListener](controller::EnumMidiDevice device)
-            { toListener([&](SessionListener& listener) { listener.onMidiActivity(device); }); });
+            { toListener([device](SessionListener& listener) { listener.onMidiActivity(device); }); });
     }
 
     // Ports first, then the controller: start() asks the synth for its patch
@@ -288,17 +320,8 @@ namespace xplorer::app
             [command = std::move(command), onFailure = std::move(onFailure), dispatcher = _dispatcher,
              audience = std::weak_ptr(_audience)]
             {
-                std::string failure;
-                try
-                {
-                    command();
-                }
-                catch (const std::exception& e)
-                {
-                    failure = e.what();
-                }
                 dispatcher->post(
-                    [audience, failure, onFailure]
+                    [audience, failure = failureOf(command), onFailure]
                     {
                         if (const auto alive = audience.lock(); alive != nullptr)
                         {
@@ -333,20 +356,25 @@ namespace xplorer::app
                     {
                         if (_isEnding)
                         {
-                            throw std::runtime_error("The transfer was interrupted.");
+                            throw TransferInterrupted();
                         }
-                        _dispatcher->post(
-                            [audience = std::weak_ptr(_audience), done = index + 1, total]
-                            {
-                                if (const auto alive = audience.lock();
-                                    alive != nullptr && alive->listener != nullptr)
-                                {
-                                    alive->listener->onSendingProgress(done, total);
-                                }
-                            });
+                        postSendingProgress(index + 1, total);
                     });
             },
             std::move(onFailure));
+    }
+
+    // [RQ-GUI-084]
+    void Session::postSendingProgress(int done, int total)
+    {
+        _dispatcher->post(
+            [audience = std::weak_ptr(_audience), done, total]
+            {
+                if (const auto alive = audience.lock(); alive != nullptr && alive->listener != nullptr)
+                {
+                    alive->listener->onSendingProgress(done, total);
+                }
+            });
     }
 
     // [RQ-VST-032, RQ-CTL-002]
@@ -391,16 +419,6 @@ namespace xplorer::app
             notify(NO_ANSWER);
             return;
         }
-        // Both in the form the editor writes, and without the program number,
-        // which it keeps apart.
-        const auto soundOf = [](const std::vector<std::uint8_t>& bytes)
-        {
-            constexpr int NO_PROGRAM = 0;
-            model::XpanderTone tone;
-            tone.fromByteArray(bytes);
-            tone.setEditingProgramNumber(NO_PROGRAM);
-            return tone.toByteArray();
-        };
         if (soundOf(project) == soundOf(*onSynth))
         {
             return;

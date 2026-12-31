@@ -153,6 +153,7 @@ namespace xplorer::app
         void reportClosedPorts();
         void endComparison(const std::vector<std::uint8_t>& project, int programNumber,
                            const std::optional<std::vector<std::uint8_t>>& onSynth);
+        void postSendingProgress(int done, int total);
         void runOnOwnThread(std::function<void()> command, std::function<void(const std::string&)> onFailure);
         void endCommands();
 

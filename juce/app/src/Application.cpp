@@ -21,7 +21,7 @@ namespace xplorer::app
                 // resizeToFitContent = false: the window states the size and the
                 // content follows, rather than the content's constructor stating
                 // it and the window reading it back. [DEC-JUC-064]
-                setContentOwned(new ScaledCanvasComponent(session), false);
+                setContentOwned(std::make_unique<ScaledCanvasComponent>(session).release(), false);
                 session.start(); // the content is there to show what it reports [RQ-BUG-002]
                 setResizable(true, true);        // [RQ-GUI-005]
                 applyWindowScale(*this, 1.0F);   // opens at 1x [RQ-SCL-001]

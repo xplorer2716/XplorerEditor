@@ -40,8 +40,8 @@ namespace xplorer::app
         /// The three next ones neither lock, allocate nor wait; from one thread
         /// at a time, that of the audio.
         void put(const PlayedMessage& message) noexcept;
-        void keepAwake() noexcept { _isAwake.store(true, std::memory_order_relaxed); }
-        void requestRelease() noexcept { _isReleaseAsked.store(true, std::memory_order_release); }
+        void keepAwake() noexcept { _isAwake.store(true); }
+        void requestRelease() noexcept { _isReleaseAsked.store(true); }
 
         /// Ends the held notes, then runs `action` while nothing is sent: for a
         /// change of output or of channel. [RQ-VST-017]
