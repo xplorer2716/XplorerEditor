@@ -63,6 +63,27 @@ namespace
             return false;
         }
 
+        /// A page select, shorter, can come before the parameter. [RQ-CTL-020, RQ-VST-037]
+        bool waitForParameterValue(int value)
+        {
+            constexpr std::size_t OPCODE_INDEX = 3;
+            constexpr std::size_t VALUE_INDEX = 9;
+            constexpr int PARAMETER_EDIT = 0x0A;
+            constexpr int ATTEMPTS = 5000;
+            for (int i = 0; i < ATTEMPTS; ++i)
+            {
+                const auto sent = backend.sentMessages(SYNTH_OUT);
+                if (std::ranges::any_of(sent, [&](const auto& message)
+                                        { return message.size() > VALUE_INDEX && message[OPCODE_INDEX] == PARAMETER_EDIT
+                                                 && message[VALUE_INDEX] == value; }))
+                {
+                    return true;
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            return false;
+        }
+
         MockMidiBackend backend;
         settings::InMemorySettingsService settingsService;
         XpanderController controller{backend, settingsService, nullptr, "XPLORER TEST 1.0"};
@@ -177,8 +198,7 @@ SCENARIO("A patch file that cannot be read leaves the editor working", "[RQ-VST-
                 CHECK(f.controller.getParameter("VCF_FREQ")->value() == CUTOFF);
                 CHECK(f.controller.isRunning());
                 CHECK(f.controller.setParameter("VCF_FREQ", NEXT_CUTOFF));
-                REQUIRE(f.waitForSentCount(1));
-                CHECK(f.backend.sentMessages(SYNTH_OUT).back()[9] == NEXT_CUTOFF);
+                CHECK(f.waitForParameterValue(NEXT_CUTOFF));
             }
         }
         std::filesystem::remove(path);
