@@ -1,6 +1,6 @@
 # KB-VST: Notes lag while a knob moves
 
-Related: RQ-VST-007, RQ-VST-016, RQ-VST-023, RQ-VST-024, ADR-VST-001. **Status: cause not established. No fix made.**
+Related: RQ-VST-007, RQ-VST-016, RQ-VST-023, RQ-VST-024, ADR-VST-001. **Status: closed by the owner on 2026-12-31. First lag not reproduced, cause not established, no fix made.**
 
 ## Problem
 
@@ -85,7 +85,7 @@ Nothing is fixed before one single variable makes the lag come and go, twice eac
 | Step | Date | Result |
 |---|---|---|
 | 0 | 2026-12-31 | Application at 30 ms, as the plugin |
-| 1 | | To do |
+| 1 | 2026-12-31 | FL Studio, knob by the mouse: the first lag does not come back. At 240 BPM, some lag can occur around a quarter of the travel of the cutoff |
 | 2, 3 | 2026-12-31 | Replaced by the automatic sequence below: no lag heard at 30 nor at 100 ms, in the application nor in the plugin |
 
 ## Automatic sequence, 2026-12-31, real computer, real Xpander
@@ -107,3 +107,9 @@ A build of both products plays the same notes (every 125 ms) and moves a knob by
 - **Difference found: the cutoff of the editor was 127 in the application, which had read the patch, and 0 in the plugin, which had not.**
 - Not covered by the sequence, and present when the lag was heard: a knob moved by the mouse from the value of the editor (0, then up slowly),
   and notes played by FL Studio. In that run the notes reached the driver on time.
+
+## Decision of the owner, 2026-12-31
+
+Xplorer is an editor, without guarantee of real time. A player who needs it programs a modulation input of the synthesizer, as it is designed for.
+The limit is told in the user manual, "Moving a knob while notes are playing". The lag at 240 BPM was not measured, nor compared with the application.
+If the first lag comes back: note the program played, the tempo and what else runs, then measure again.

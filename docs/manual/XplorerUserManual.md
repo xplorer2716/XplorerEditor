@@ -33,6 +33,7 @@
     - [Output MIDI channel](#output-midi-channel)
     - [Smart “all notes off”](#smart-all-notes-off)
     - [SysEx Delay](#sysex-delay)
+    - [Moving a knob while notes are playing](#moving-a-knob-while-notes-are-playing)
     - [Default patch number](#default-patch-number)
     - [Synthesizer type](#synthesizer-type)
   - [MIDI Automation](#midi-automation)
@@ -326,6 +327,14 @@ When this option is activated, an “all notes off” MIDI message is sent to th
 
 This is the delay in milliseconds used between each SysEx message sent to the synthesizer. Keep the default value (30 ms) as long as communication between Xplorer and the synthesizer works fine. If it does not, try increasing it.
 On the Xpander, the default 30 ms should be fine. On the Matrix-12, you may need to increase it, up to 100 ms. Values below 10 ms may hang the synthesizer, because it then receives data faster than it can handle.
+
+### Moving a knob while notes are playing
+
+Xplorer is an editor: it does not guarantee real-time control of the sound during a performance. Each knob movement is sent as a series of SysEx messages, and the synthesizer has to process them while it plays. When notes follow each other very quickly (a fast arpeggio, for example), some of them may sound late while a knob moves, or while your DAW automates a parameter.
+
+To change the sound while you play, use the modulations of the synthesizer, which are made for this: in the Modulation Matrix, assign a source such as a lever, a pedal, the pressure or an LFO to the parameter, VCF Freq for example. The synthesizer then changes the sound by itself, without any SysEx message.
+
+If you still need to move knobs over fast notes, a higher [SysEx Delay](#sysex-delay) sends fewer messages, but the knob movement is then followed less closely.
 
 ### Default patch number
 
