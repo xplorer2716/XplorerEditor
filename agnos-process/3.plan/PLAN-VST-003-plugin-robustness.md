@@ -133,12 +133,12 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-027: Merge the changed preferences
 - **Tier**: L
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Write only the values changed by the product that saves.
 - **Requirement refs**: RQ-VST-038
 - **ADR refs**: ADR-VST-002 (DEC-VST-020)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-038.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: Pending
+- **Verification**: Before: the second save put the former values back. Red before, green after. Whole suite 258/258 in Debug and Release on Windows, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: The merge covers the MIDI section too, for two applications. A product already open keeps its own view until its next start.

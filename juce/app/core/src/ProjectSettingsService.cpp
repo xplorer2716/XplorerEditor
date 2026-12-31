@@ -33,18 +33,26 @@ namespace xplorer::app
         if (settings.uiConfig != _settings.uiConfig || settings.randomizerConfig != _settings.randomizerConfig
             || settings.loggingConfig != _settings.loggingConfig)
         {
+            // The others can have changed them meanwhile. [RQ-VST-038, ADR-VST-002 (DEC-VST-020)]
             const auto shared = _openShared();
-            auto preferences = settings;
-            preferences.midiConfig = shared->allUsersSettings().midiConfig;
+            auto preferences = shared->allUsersSettings();
+            const auto midiConfig = preferences.midiConfig;
+            settings::applyChanges(preferences, _settings, settings);
+            preferences.midiConfig = midiConfig;
             shared->saveSettings(preferences);
         }
         _settings = settings;
         _settings.midiConfig = withoutControllers(settings.midiConfig);
     }
 
-    // [RQ-SET-004]
+    // All the preferences, those changed by the others too. [RQ-SET-004, RQ-VST-038]
     void ProjectSettingsService::resetSettings()
     {
-        saveSettings(settings::defaultAllUsersSettings());
+        const auto shared = _openShared();
+        auto preferences = settings::defaultAllUsersSettings();
+        preferences.midiConfig = shared->allUsersSettings().midiConfig;
+        shared->saveSettings(preferences);
+        _settings = settings::defaultAllUsersSettings();
+        _settings.midiConfig = withoutControllers(_settings.midiConfig);
     }
 }

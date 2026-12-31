@@ -62,3 +62,55 @@ SCENARIO("A plugin shares the preferences of the application but not its ports",
         }
     }
 }
+
+SCENARIO("Each plugin writes only the preferences it has changed", "[RQ-VST-038]")
+{
+    GIVEN("two plugins open on the preferences of the user")
+    {
+        constexpr int NEW_COLOUR = 0x654321;
+        constexpr int BLOCK_COLOUR = 0x112233;
+        constexpr int LOG_LEVEL = 3;
+        auto file = settings::defaultAllUsersSettings();
+        file.midiConfig.synthOutputDeviceName = "Port of the application";
+        const auto open = [&file] { return std::make_unique<SharedFile>(file); };
+        app::ProjectSettingsService first(open);
+        app::ProjectSettingsService second(open);
+
+        WHEN("each changes other values of the same sections")
+        {
+            auto ofFirst = first.allUsersSettings();
+            ofFirst.uiConfig.knobLedBorderColor = NEW_COLOUR;
+            ofFirst.loggingConfig.severityLevel = LOG_LEVEL;
+            ofFirst.randomizerConfig.vcoFreq = model::EnumRandomVCOFreq::Octave;
+            first.saveSettings(ofFirst);
+            auto ofSecond = second.allUsersSettings();
+            ofSecond.uiConfig.blockColours[1] = BLOCK_COLOUR;
+            ofSecond.loggingConfig.midiDomainEnabled = false;
+            ofSecond.randomizerConfig.vca2Env = model::EnumRandomVCAEnv::Percusive;
+            second.saveSettings(ofSecond);
+
+            THEN("the preferences hold the changes of both")
+            {
+                CHECK(file.uiConfig.knobLedBorderColor == NEW_COLOUR);
+                CHECK(file.uiConfig.blockColours[1] == BLOCK_COLOUR);
+                CHECK(file.loggingConfig.severityLevel == LOG_LEVEL);
+                CHECK_FALSE(file.loggingConfig.midiDomainEnabled);
+                CHECK(file.randomizerConfig.vcoFreq == model::EnumRandomVCOFreq::Octave);
+                CHECK(file.randomizerConfig.vca2Env == model::EnumRandomVCAEnv::Percusive);
+            }
+        }
+        WHEN("one goes back to the defaults after a change of the other")
+        {
+            auto ofFirst = first.allUsersSettings();
+            ofFirst.uiConfig.knobLedBorderColor = NEW_COLOUR;
+            first.saveSettings(ofFirst);
+            second.resetSettings();
+
+            THEN("all the preferences are the defaults, and the port of the application stays")
+            {
+                CHECK(file.uiConfig == settings::defaultAllUsersSettings().uiConfig);
+                CHECK(file.midiConfig.synthOutputDeviceName == "Port of the application");
+            }
+        }
+    }
+}

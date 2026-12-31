@@ -84,4 +84,8 @@ namespace xplorer::settings
     /// Reference defaults (DefaultAllusersSettings). [RQ-SET-004]
     [[nodiscard]] AllUsersSettings defaultAllUsersSettings();
     [[nodiscard]] AllUsersSettings::RandomizerConfiguration defaultRandomizerConfiguration();
+
+    /// Puts into `target` the values that differ between `before` and `after`,
+    /// and leaves its other ones.
+    void applyChanges(AllUsersSettings& target, const AllUsersSettings& before, const AllUsersSettings& after);
 }

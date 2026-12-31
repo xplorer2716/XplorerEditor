@@ -54,4 +54,39 @@ namespace xplorer::settings
         settings.randomizerConfig = defaultRandomizerConfiguration();
         return settings;
     }
+
+    // Value by value: two products can change two values of one section.
+    // [RQ-VST-038, ADR-VST-002 (DEC-VST-020)]
+    void applyChanges(AllUsersSettings& target, const AllUsersSettings& before, const AllUsersSettings& after)
+    {
+        const auto apply = [&](auto section, auto... values)
+        {
+            const auto applyOne = [&](auto value)
+            {
+                if ((before.*section).*value != (after.*section).*value)
+                {
+                    (target.*section).*value = (after.*section).*value;
+                }
+            };
+            (applyOne(values), ...);
+        };
+        using Midi = AllUsersSettings::MidiConfiguration;
+        using Randomizer = AllUsersSettings::RandomizerConfiguration;
+        using Logging = AllUsersSettings::LoggingConfiguration;
+        apply(&AllUsersSettings::midiConfig, &Midi::automationInputDeviceName, &Midi::synthInputDeviceName,
+              &Midi::synthOutputDeviceName, &Midi::sysexTransmitDelay, &Midi::midiChannel, &Midi::editingProgramNumber,
+              &Midi::smartAllNotesOff, &Midi::synthTypeIsMatrix12, &Midi::automationTable);
+        apply(&AllUsersSettings::uiConfig, &AllUsersSettings::UiConfiguration::knobLedBorderColor);
+        apply(&AllUsersSettings::randomizerConfig, &Randomizer::vco2FmNoiseSync, &Randomizer::vcoFreq,
+              &Randomizer::vcoDetune, &Randomizer::vca2Env, &Randomizer::modulationMatrix);
+        apply(&AllUsersSettings::loggingConfig, &Logging::severityLevel, &Logging::midiDomainEnabled,
+              &Logging::controllerDomainEnabled, &Logging::uiDomainEnabled, &Logging::logDirectoryOverride);
+        for (std::size_t i = 0; i < AllUsersSettings::UiConfiguration::BLOCK_COLOUR_COUNT; ++i)
+        {
+            if (before.uiConfig.blockColours[i] != after.uiConfig.blockColours[i])
+            {
+                target.uiConfig.blockColours[i] = after.uiConfig.blockColours[i];
+            }
+        }
+    }
 }

@@ -313,3 +313,46 @@ SCENARIO("Logging configuration persists independently of the other sections", "
         }
     }
 }
+
+SCENARIO("The application keeps the preferences changed by a plugin", "[RQ-VST-038]")
+{
+    GIVEN("the application and a plugin open on the same file")
+    {
+        constexpr int NEW_COLOUR = 0x654321;
+        const auto dir = freshTempDir("xpl_settings_shared");
+        XmlSettingsService application(dir.string());
+        XmlSettingsService plugin(dir.string());
+        auto ofApplication = application.allUsersSettings();
+        auto ofPlugin = plugin.allUsersSettings();
+
+        WHEN("the plugin changes a colour, then the application its port")
+        {
+            ofPlugin.uiConfig.knobLedBorderColor = NEW_COLOUR;
+            plugin.saveSettings(ofPlugin);
+            ofApplication.midiConfig.synthOutputDeviceName = "Port";
+            application.saveSettings(ofApplication);
+
+            THEN("the file holds both, and the application sees what it saved")
+            {
+                XmlSettingsService next(dir.string());
+                CHECK(next.allUsersSettings().uiConfig.knobLedBorderColor == NEW_COLOUR);
+                CHECK(next.allUsersSettings().midiConfig.synthOutputDeviceName == "Port");
+                CHECK(application.allUsersSettings().uiConfig.knobLedBorderColor
+                      == ofApplication.uiConfig.knobLedBorderColor);
+            }
+        }
+        WHEN("the file has gone when the application saves")
+        {
+            std::filesystem::remove(application.settingsFilePath());
+            ofApplication.midiConfig.synthOutputDeviceName = "Port";
+            application.saveSettings(ofApplication);
+
+            THEN("it is written whole")
+            {
+                XmlSettingsService next(dir.string());
+                CHECK(next.allUsersSettings().midiConfig.synthOutputDeviceName == "Port");
+                CHECK(next.allUsersSettings().midiConfig.sysexTransmitDelay == 30);
+            }
+        }
+    }
+}
