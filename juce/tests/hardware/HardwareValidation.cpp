@@ -83,6 +83,17 @@ namespace
             const std::lock_guard lock(_mutex);
             _all.clear();
         }
+        /// When the notes were given to the driver, and given back by it.
+        void addNoteTime(const common::midi::MidiMessage& message, Clock::time_point start, Clock::time_point end)
+        {
+            if (message.toBytes().size() == 3)
+            {
+                const std::lock_guard lock(_mutex);
+                noteTimes.emplace_back(start, end);
+            }
+        }
+        std::vector<std::pair<Clock::time_point, Clock::time_point>> noteTimes;
+
         void write(const std::string& path) const
         {
             const std::lock_guard lock(_mutex);
@@ -111,7 +122,9 @@ namespace
         void send(const common::midi::MidiMessage& message) override
         {
             _journal.add(true, message);
+            const auto start = Clock::now();
             _port->send(message);
+            _journal.addNoteTime(message, start, Clock::now());
         }
 
     private:
@@ -656,6 +669,92 @@ namespace
                                   + std::to_string(saved.getSize()));
     }
 
+    /// How long a note of the host waits in the plugin, then in the driver, while
+    /// nothing moves, then while the user moves a knob in the window. [RQ-VST-016]
+    void v13(Bench& bench)
+    {
+        constexpr int NOTES = 100;
+        constexpr auto PERIOD = 40ms;
+        const auto window = std::unique_ptr<juce::AudioProcessorEditor>(bench.plugin->createEditor());
+        window->setVisible(true);
+        window->addToDesktop(juce::ComponentPeer::windowHasTitleBar);
+        // One scene for each run: the message loop of JUCE runs once in a process.
+        const auto chosen = juce::SystemStats::getEnvironmentVariable("XPL_SCENE", "0").getIntValue();
+        const std::array<std::string, 3> scenes{"nothing moves", "cutoff moves", "knobs of two pages move"};
+        const auto scene = scenes[static_cast<std::size_t>(chosen)];
+        {
+            bench.deliverUntilSilent();
+            bench.journal.noteTimes.clear();
+            std::vector<Clock::time_point> played;
+            std::atomic isPlaying{true};
+            std::jthread host(
+                [&]
+                {
+                    juce::AudioBuffer<float> audio(2, 64);
+                    for (int i = 0; i < NOTES; ++i)
+                    {
+                        juce::MidiBuffer midi;
+                        midi.addEvent(i % 2 == 0 ? juce::MidiMessage::noteOn(1, 60, juce::uint8{1})
+                                                 : juce::MidiMessage::noteOff(1, 60), 0);
+                        played.push_back(Clock::now());
+                        bench.plugin->processBlock(audio, midi);
+                        for (const auto end = played.back() + PERIOD; Clock::now() < end;)
+                        {
+                            bench.plugin->processBlock(audio, midi);
+                            std::this_thread::sleep_for(2ms);
+                        }
+                    }
+                    isPlaying = false;
+                    juce::MessageManager::callAsync([] { juce::MessageManager::getInstance()->stopDispatchLoop(); });
+                });
+            // The movements come from the message thread, as those of the mouse.
+            struct Mover final : juce::Timer
+            {
+                void timerCallback() override { move(++step); }
+                std::function<void(int)> move;
+                int step = 0;
+            } mover;
+            mover.move = [&](int step)
+            {
+                bench.loop->deliver();
+                if (scene != "nothing moves")
+                {
+                    bench.controller().setParameter("VCF_FREQ", 20 + step % 80);
+                }
+                if (scene == "knobs of two pages move")
+                {
+                    bench.controller().setParameter("ENV_1_ATTACK", step % 60);
+                }
+                window->repaint();
+            };
+            mover.startTimerHz(60);
+            while (isPlaying)
+            {
+                juce::MessageManager::getInstance()->runDispatchLoop();
+            }
+            mover.stopTimer();
+            host.join();
+            bench.deliverFor(100ms);
+            const auto& times = bench.journal.noteTimes;
+            std::vector<double> waits;
+            std::vector<double> sends;
+            for (std::size_t i = 0; i < std::min(times.size(), played.size()); ++i)
+            {
+                waits.push_back(std::chrono::duration<double, std::milli>(times[i].first - played[i]).count());
+                sends.push_back(std::chrono::duration<double, std::milli>(times[i].second - times[i].first).count());
+            }
+            const auto summary = [](std::vector<double> values)
+            {
+                std::ranges::sort(values);
+                const auto at = [&](double part)
+                { return std::to_string(values[static_cast<std::size_t>(part * static_cast<double>(values.size() - 1))]).substr(0, 6); };
+                return "median " + at(0.5) + "  9 of 10 under " + at(0.9) + "  longest " + at(1.0) + " ms";
+            };
+            std::cout << "    " << scene << ", " << times.size() << " notes\n        in the plugin  " << summary(waits)
+                      << "\n        in the driver  " << summary(sends) << std::endl;
+        }
+    }
+
     /// Opens a project on program 41, the same as on the synth or not.
     void openProject(bool isSame)
     {
@@ -817,7 +916,8 @@ int main(int count, char** arguments)
         {"V4", {app::Product::Plugin, v4}}, {"V5", {app::Product::Plugin, v5}},      {"V6", {app::Product::Plugin, v6}},
         {"V7", {app::Product::Plugin, v7}},       {"V8", {app::Product::Plugin, v8}},
         {"V9", {app::Product::Plugin, v9}},       {"V10", {app::Product::Plugin, v10}},
-        {"V11", {app::Product::Plugin, v11}},     {"V12", {app::Product::Plugin, v12}}};
+        {"V11", {app::Product::Plugin, v11}},     {"V12", {app::Product::Plugin, v12}},
+        {"V13", {app::Product::Plugin, v13}}};
     for (int i = FIRST_CASE; i < count; ++i)
     {
         const std::string name = arguments[i];

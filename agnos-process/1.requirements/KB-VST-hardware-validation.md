@@ -77,6 +77,20 @@ differed from the dump. Consequences:
 | Same sound as program 41 | right | 4 messages sent, none of them a patch; program 41 received, equal to the saved memory; no question |
 | Another cutoff | right | the same messages; one question; the editor keeps the sound of the project |
 
+## 2026-12-31, V13, notes while knobs move
+
+Reported by the owner, plugin in a host on a real computer: notes shift when knobs move. **Not reproduced and not explained yet.**
+On the virtual machine, without a host, real port, delay 30 ms, 100 notes each time:
+
+| Knobs | Wait in the plugin, median / 9 of 10 / longest | Time in the driver, the same |
+|---|---|---|
+| still | 1.0 / 2.0 / 15.7 ms | 0.4 / 0.7 / 1.4 ms |
+| cutoff moves | 1.1 / 2.0 / 4.6 ms | 0.3 / 0.8 / 1.4 ms |
+| cutoff and ENV 1 attack move | 1.1 / 2.0 / 7.5 ms | 0.4 / 0.7 / 1.5 ms |
+
+So the plugin itself does not hold the notes there. Not covered: the time in the host before the plugin, the MIDI cable, and the
+synthesizer. The plugin starts with a SysEx delay of 30 ms, whatever the application of the user has.
+
 ## Limits
 
 - One instrument, one MIDI interface, one run of V9 for each delay.

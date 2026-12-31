@@ -62,6 +62,7 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 | V10 | TASK-VST-014 | Send the saved bank, follow the progress | n/total up to the end, one message at a time; memory equal to the first file | **whole memory** |
 | V11 | TASK-VST-014 | Receive all the memory again | n/total up to the end; file equal to the first one | no |
 | V12 | TASK-VST-011 | Open a project on program 41, the same as on the synthesizer, then another sound | program 41 read, no patch sent; no question, then one; the editor keeps the project | no |
+| V13 | TASK-VST-009 | Host plays 100 notes while nothing moves, then while knobs move in the window | the notes wait no longer when knobs move | no |
 
 - **How a value is checked**: the Xpander cannot return its live matrix, and it is not known whether a patch request returns the edits not stored. V9 therefore stores, then reads.
 - **Report**: the messages of each case, with their times, and the result, in `KB-VST-hardware-validation.md`.
