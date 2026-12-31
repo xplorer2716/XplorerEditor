@@ -987,7 +987,7 @@ TASK-CLR-004|130-153|Done (2026-08-10)|Define the MOD MATRIX separator by its co
 PLAN-DOC-001|1-60||User manual
 TASK-DOC-001|14-25|Done|Add the default patch number field
 TASK-DOC-002|26-37|Done|Write the manual
-TASK-DOC-003|38-49|Not Started|Produce the PDF
+TASK-DOC-003|38-49|Done|Produce the PDF
 TASK-DOC-004|50-60|Not Started|Deliver the PDF
 @agnos-process/3.plan/PLAN-FMW-001-domain-based-diagnostic-logging.md
 PLAN-FMW-001|1-274||Domain-Based Diagnostic Logging

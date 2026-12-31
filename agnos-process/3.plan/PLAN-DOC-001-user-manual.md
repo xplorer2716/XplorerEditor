@@ -37,15 +37,15 @@ New manual for both products, its PDF, its delivery, and the setting that the ea
 
 ### TASK-DOC-003: Produce the PDF
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Command, template, font and tests, adapted from SuperJX.
 - **Requirement refs**: RQ-DOC-002
 - **ADR refs**: ADR-DOC-001
 - **Acceptance Criteria**: those of RQ-DOC-002
 - **Dependencies**: TASK-DOC-002
 - **Assignee**: AI
-- **Verification**:
-- **Assumptions**:
+- **Verification**: test_build_manual.py, 9 tests passed, none skipped. PDF of 22 pages made on Windows: cover with the version, contents, index. macOS and Linux: seen by the workflows only (TASK-DOC-004).
+- **Assumptions**: None
 
 ### TASK-DOC-004: Deliver the PDF
 - **Tier**: L
