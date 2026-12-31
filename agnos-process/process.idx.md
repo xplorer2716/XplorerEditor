@@ -1131,7 +1131,7 @@ TASK-VST-021|62-73|Done|Ignore late answers
 TASK-VST-022|74-85|Done|Separate host values from echoes
 TASK-VST-023|86-97|Done|Protect the Linux output
 TASK-VST-024|98-109|Done|Advise on refused ports
-TASK-VST-025|110-121|In Progress|Correct the project question on macOS
+TASK-VST-025|110-121|Done|Correct the project question on macOS
 TASK-VST-026|122-133|Done|Restart the sending after an unreadable file
 TASK-VST-027|134-144|Done|Merge the changed preferences
 @agnos-process/3.plan/implementation-plan.md

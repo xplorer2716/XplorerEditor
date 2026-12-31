@@ -109,15 +109,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-025: Correct the project question on macOS
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Find why the question of RQ-VST-011 is not seen by its test on macOS, then correct the cause.
 - **Requirement refs**: RQ-VST-011
 - **ADR refs**: None
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-011; the whole suite passes on the macOS CI.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: Pending
-- **Assumptions**: Pending
+- **Verification**: Defect of the test, not of the plugin: a test program has no `NSApp`, so that the loop of JUCE returned at once. macOS CI on `2250a58`: the scenario passes in Debug and Release, 1 test skipped (no virtual MIDI cable).
+- **Assumptions**: The checks of the test are unchanged; only the way it waits is.
 
 ### TASK-VST-026: Restart the sending after an unreadable file
 - **Tier**: M
