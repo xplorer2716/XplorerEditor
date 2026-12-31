@@ -99,6 +99,17 @@ namespace xplorer::app
         midi.clear();
     }
 
+    // The end of a held note would be lost with the rest of the playing. Asked at
+    // each block: nothing is sent once all is ended.
+    // [RQ-VST-023, RQ-VST-031, ADR-VST-002 (DEC-VST-018)]
+    void Processor::processBlockBypassed(juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi)
+    {
+        _hostPlaying->keepAwake();
+        _hostPlaying->requestRelease();
+        audio.clear();
+        midi.clear();
+    }
+
     // A finite tail would let the host stop calling a silent plugin, thus its
     // automation. [ADR-VST-001 (DEC-VST-003)]
     double Processor::getTailLengthSeconds() const

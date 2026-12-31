@@ -37,6 +37,7 @@ namespace xplorer::app
         void prepareToPlay(double sampleRate, int maximumBlockSize) override;
         void releaseResources() override;
         void processBlock(juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi) override;
+        void processBlockBypassed(juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi) override;
         double getTailLengthSeconds() const override;
         bool acceptsMidi() const override;
         bool producesMidi() const override;

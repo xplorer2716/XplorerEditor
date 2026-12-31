@@ -37,15 +37,15 @@ Implements FTR-VST-002. Each task starts with a test that fails. The whole suite
 
 ### TASK-VST-019: End the notes on bypass
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Write the bypassed block of the processor.
 - **Requirement refs**: RQ-VST-031
 - **ADR refs**: ADR-VST-002 (DEC-VST-018)
 - **Acceptance Criteria** (Gherkin): those of RQ-VST-031.
 - **Dependencies**: None
 - **Assignee**: AI
-- **Verification**: 
-- **Assumptions**: 
+- **Verification**: Before: 2 messages sent, no end of note. Red before, green after. Whole plan: 255/255 in Debug and Release, 0 skipped, Steinberg validator included; `juce/framework` unchanged.
+- **Assumptions**: None
 
 ### TASK-VST-020: Contain the errors of files and answers
 - **Tier**: M
