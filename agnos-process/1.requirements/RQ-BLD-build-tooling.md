@@ -243,6 +243,13 @@ linux-x64-release-prod        linux-x64-{debug,release}-preprod     linux-x64-{d
 - *Rationale:* RQ-BLD-023's own guarantee — the matrix is the single source of truth for all fifteen files — depends on `--check` being trustworthy regardless of which OS a contributor runs it from; a platform-dependent false "stale" (or a silent corruption on write) undermines that on Windows specifically. **Priority:** Must. **Dependencies:** RQ-BLD-023.
 - **Acceptance (Gherkin):** *Given* `session.platform = windows` (locale codepage not UTF-8), *When* `generate_workflows.py --check` is run immediately after a plain `generate_workflows.py`, *Then* it reports all workflows up to date. *Given* the same two commands run from a UTF-8-locale shell, *When* their results are compared, *Then* they agree — the reported staleness does not depend on the platform.
 
+### RQ-BLD-034: Cancellation of outdated checks
+
+**Category:** Functional. **EARS type: Event-driven.** WHEN a new commit is pushed to a branch, the check workflows still running for this branch SHALL be cancelled.
+- **Exception:** a workflow that publishes (push on `dev`, production tag) is never cancelled.
+- *Rationale:* each push starts up to 12 builds, and those of the previous commit are of no more use (owner, 2027-01-01). **Priority:** Should. **Dependencies:** RQ-BLD-019, RQ-BLD-023; ADR-BLD-003.
+- **Acceptance (Gherkin):** *Given* builds of a branch in progress, *When* a new commit is pushed, *Then* they are cancelled and only those of the new commit go on. *Given* a pull request to `dev`, *When* it receives a new commit, *Then* its checks in progress are cancelled. *Given* a publication in progress on `dev`, *When* another push reaches `dev`, *Then* both publications go to their end.
+
 ---
 
 ## Superseded — historical index

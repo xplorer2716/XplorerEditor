@@ -12,6 +12,8 @@ import pathlib
 import sys
 import unittest
 
+import yaml
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import generate_workflows as gw  # noqa: E402
 
@@ -72,6 +74,35 @@ class ManualTests(unittest.TestCase):
             with self.subTest(os=os_name, config=config, stage=stage):
                 self.assertIn("- 'docs/manual/**'", body)
                 self.assertIn("- 'docs/assets/**'", body)
+
+
+class ConcurrencyTests(unittest.TestCase):
+    """RQ-BLD-034: a newer commit cancels the checks in progress, never a publication."""
+
+    @staticmethod
+    def rule(stage):
+        """The concurrency block of each workflow of a stream, read as YAML."""
+        for os_name, arch, runner in gw.PLATFORMS:
+            for config in gw.STREAMS[stage][0]:
+                name, body = gw.workflow(os_name, arch, runner, config, stage)
+                yield name, yaml.safe_load(body).get("concurrency")
+
+    def test_a_push_on_a_branch_cancels_its_earlier_builds(self):
+        for name, rule in self.rule("canary"):
+            with self.subTest(name):
+                self.assertEqual({"group": "${{ github.workflow }}-${{ github.ref }}", "cancel-in-progress": True}, rule)
+
+    def test_a_pull_request_cancels_its_checks_and_a_publication_goes_on(self):
+        for name, rule in self.rule("preprod"):
+            with self.subTest(name):
+                # Then each push on dev has a group of its own: none waits, none is replaced
+                self.assertEqual("${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}", rule["group"])
+                self.assertEqual("${{ github.event_name == 'pull_request' }}", rule["cancel-in-progress"])
+
+    def test_a_production_deployment_has_no_rule(self):
+        for name, rule in self.rule("prod"):
+            with self.subTest(name):
+                self.assertIsNone(rule)
 
 
 if __name__ == "__main__":

@@ -105,6 +105,25 @@ def triggers_for(stage: str, name: str) -> str:
     return "  push:\n    branches-ignore: [main, dev]\n" + paths_filter(name)
 
 
+# A newer commit makes the checks in progress useless. Each push on dev publishes,
+# so it has a group of its own; production has no rule. [RQ-BLD-034]
+CONCURRENCY = {
+    "canary": """
+# A newer push cancels the build of the previous one. [RQ-BLD-034]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+""",
+    "preprod": """
+# A newer commit cancels the check of a pull request, never a publication.
+# [RQ-BLD-034]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+""",
+    "prod": "",
+}
+
 CHECKOUT = """
     steps:
       # fetch-depth 0, not the default 1: the deployment notes list the commits
@@ -265,7 +284,7 @@ def workflow(os_name: str, arch: str, runner: str, config: str, stage: str) -> t
     body = (
         GENERATED_HEADER.format(name=name)
         + f"name: {name}\n\non:\n{triggers_for(stage, name)}\npermissions:\n"
-          f"{permissions}\njobs:\n  {name}:\n"
+          f"{permissions}{CONCURRENCY[stage]}\njobs:\n  {name}:\n"
           f"    name: {os_name} {arch} {config.capitalize()} ({human})\n"
           f"    runs-on: {runner}\n"
         + CHECKOUT.format(os=os_name, config=config)

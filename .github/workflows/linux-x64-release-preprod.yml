@@ -38,6 +38,12 @@ permissions:
   id-token: write
   attestations: write
 
+# A newer commit cancels the check of a pull request, never a publication.
+# [RQ-BLD-034]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   linux-x64-release-preprod:
     name: linux x64 Release (pre-production)
