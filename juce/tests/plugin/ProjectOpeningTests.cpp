@@ -9,6 +9,15 @@
 #include <map>
 #include <mutex>
 
+#if JUCE_MAC
+#include <CoreFoundation/CoreFoundation.h>
+
+namespace juce
+{
+    extern void initialiseNSApplication(); // as juce_ApplicationBase.cpp declares it
+}
+#endif
+
 // A project and the synth agree when it opens, and nothing is overwritten
 // without an answer. [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
 
@@ -181,6 +190,25 @@ namespace
         int buttonCount = 0;
         std::string history;
 
+        /// On macOS the loop of JUCE returns at once here: it is that of the
+        /// application object, which a host has and a test program has not. The
+        /// loop of the system, which gives JUCE its messages, is run instead.
+        /// [RQ-VST-011]
+        void act()
+        {
+#if JUCE_MAC
+            constexpr CFTimeInterval LONGEST_TURN_SECONDS = 0.05;
+            constexpr Boolean ONE_SOURCE = true;
+            juce::initialiseNSApplication();
+            while (!_isDone)
+            {
+                CFRunLoopRunInMode(kCFRunLoopDefaultMode, LONGEST_TURN_SECONDS, ONE_SOURCE);
+            }
+#else
+            juce::MessageManager::getInstance()->runDispatchLoop();
+#endif
+        }
+
     private:
         static constexpr int PERIOD_MILLISECONDS = 50;
         static constexpr int LONGEST_WAIT_MILLISECONDS = 5000;
@@ -191,8 +219,11 @@ namespace
             _waited += PERIOD_MILLISECONDS;
             if (_isLeaving)
             {
-                juce::MessageManager::getInstance()->stopDispatchLoop();
                 stopTimer();
+                _isDone = true;
+#if !JUCE_MAC
+                juce::MessageManager::getInstance()->stopDispatchLoop();
+#endif
                 return;
             }
             if (const auto windows = describeWindows(); windows != _lastWindows)
@@ -218,6 +249,7 @@ namespace
         std::string _lastWindows;
         int _waited = 0;
         bool _isLeaving = false;
+        bool _isDone = false;
     };
 
     struct Window final : app::SessionListener
@@ -402,7 +434,7 @@ SCENARIO("Each button of the question does what it says", "[RQ-VST-011]")
             WHEN("the window of the plugin has opened and the button is clicked")
             {
                 Clicker user(expected.button);
-                juce::MessageManager::getInstance()->runDispatchLoop();
+                user.act();
                 f.loop->deliverUntilIdle(f.processor->session());
 
                 THEN("the editor and the synth hold what the user chose")
