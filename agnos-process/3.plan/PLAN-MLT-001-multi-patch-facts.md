@@ -118,3 +118,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Assignee**: AI, Human (instrument)
 - **Verification**: -
 - **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01.
+
+### TASK-MLT-011: Index the measures on the Xpander
+- **Tier**: M
+- **Status**: Done
+- **Description**: Declares what the trials of TASK-VST-016 show of the instrument as the source `MSR`, so that a requirement can cite it.
+- **Requirement refs**: RQ-IDX-001, RQ-IDX-010, RQ-IDX-013 to RQ-IDX-016, RQ-VST-011
+- **ADR refs**: ADR-IDX-001
+- **Acceptance Criteria**: Given the measures declared with their origin and rights, When the generator runs, Then each one is a fact marked `MEASURED`, with the way it was obtained and its limit, And earlier facts are unchanged, And a second run gives the same bytes.
+- **Dependencies**: TASK-MLT-010
+- **Assignee**: AI
+- **Verification**: 8 new facts, 594 unchanged, 0 retired; second run: same bytes. 43 generator tests and 14 search tests passed, none skipped.
+- **Assumptions**: Only the behaviour of the instrument is a fact; the results of the plugin and the probable causes stay knowledge. The pedal trial is left out: its cause is unknown.

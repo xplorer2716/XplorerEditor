@@ -11,7 +11,7 @@ Data inferred or deduced, **not verified** (rules: `agnos-process/project-rules.
 
 ## VST3 plugin (VST)
 - [Knowledge base](KB-VST-vst3-knowledge-base.md): structure of the program seen from the plugin, protocol, open points.
-- [Hardware validation](KB-VST-hardware-validation.md): results V1 to V13 on the Xpander; a dump writes the memory.
+- [Hardware validation](KB-VST-hardware-validation.md): results V1 to V13 of the plugin on the Xpander, and their reading.
 - [Transmit queue](KB-VST-transmit-queue-report.md): why the queue keeps its order.
 - [Notes lag](KB-VST-notes-lag-investigation.md): notes late while a knob moves, closed without cause.
 - [Code review](KB-VST-code-review.md): findings on the plugin and their requirements.

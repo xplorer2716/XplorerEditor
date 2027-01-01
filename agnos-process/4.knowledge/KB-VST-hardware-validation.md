@@ -1,10 +1,12 @@
 ---
 type: analysis
 synth: Xpander
-sources: measures on the Xpander of the owner
-updated: 2026-12-31
+sources: FACT-MSR-002 to FACT-MSR-008, trials of TASK-VST-016
+updated: 2027-01-01
 ---
 # Validation on a real Xpander
+
+What was measured on the instrument itself is in the facts FACT-MSR-002 to FACT-MSR-008. This page keeps the results of the plugin and their reading.
 
 Results of the cases of RQ-TST-009 (TASK-VST-016). Program: `juce/tests/hardware/HardwareValidation.cpp`, built with
 `XPL_BUILD_HARDWARE_VALIDATION=ON`, which uses the code of the plugin. Xpander of the owner, ESI M8U, transmit delay 20 ms.
@@ -51,7 +53,7 @@ Program 99 was put back after each V9, and read again: 0 byte differs.
 
 ### What fails under 50 ms, on this virtual machine: the change of page
 
-The values that went wrong were applied on the **page selected before**, to the parameter with the same button number:
+The values that went wrong were applied on the **page selected before**, to the parameter with the same button number (FACT-MSR-007):
 
 | Sent | Found on the synthesizer | Same button |
 |---|---|---|
@@ -70,8 +72,7 @@ made for each delay.
 
 ### A dump writes the memory of the synthesizer
 
-A patch dump alone, without a store command, replaced program 99 in the memory: read back after going to another program, 0 byte
-differed from the dump. Consequences:
+FACT-MSR-003. Consequences:
 
 - sending the sound of a project when it opens would **overwrite a program**: RQ-VST-011 now reads it, compares and asks;
 - "load a patch" in the application writes the program too, as before the VST3 work.
@@ -106,7 +107,7 @@ synthesizer. The plugin starts with a SysEx delay of 30 ms, whatever the applica
 
 ## Seen on the way
 
-- The Xpander answers `F0 10 02 0A 00 F7` to parameter messages. The editor ignores it.
+- The editor ignores the short message of FACT-MSR-008.
 - "All notes off" goes on channel 2 when the settings say channel 1. Same code before the VST3 work: defect 9 of `KB-VST-transmit-queue-report.md`, not corrected.
 
 ## Left

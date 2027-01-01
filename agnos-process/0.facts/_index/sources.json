@@ -34,5 +34,14 @@
     "rights": "Patches of the owner of the project; publication here decided by the owner on 2027-01-01",
     "public": true,
     "reliability": "dumps"
+  },
+  {
+    "tri": "MSR",
+    "title": "Measures on the Xpander of the owner",
+    "paths": ["measures/xpander-measures.md"],
+    "origin": "Trials of TASK-VST-016 on the Xpander of the owner of the project, 2026-12-30",
+    "rights": "Measures of the project; publication here decided by the owner on 2027-01-01",
+    "public": true,
+    "reliability": "measured"
   }
 ]

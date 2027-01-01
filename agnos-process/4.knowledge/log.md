@@ -10,3 +10,7 @@ Found on the way: the value of the - key differs between the specification (`02`
 
 ## [2027-01-01] structure | References in one way
 Asked by the owner: the wiki cites facts, process and code; facts, requirements, decisions and plans no longer cite the wiki.
+
+## [2027-01-01] ingest | Measures on the Xpander
+What the trials of TASK-VST-016 show of the instrument is now in the facts, FACT-MSR-001 to FACT-MSR-008 (TASK-MLT-011). The hardware validation page keeps
+the results of the plugin; the messages and the overview of the multi mode cite the measures.

@@ -22,7 +22,7 @@ to FACT-OWM-156). It does not hold the sounds.
 ## Open questions
 1. What does the screen of the Xpander show for M01 to M03? Read in the backup: `+_#8+)K@`, `0,B0T^QF`, `#U_7L:_J`.
 2. What does the Xpander do with a value out of range, such as single patch 127?
-3. Is a multi patch sent by the editor taken as it is?
+3. Is a multi patch sent by the editor taken as it is? A bank with 100 of them leaves the memory equal, but it held the same ones (FACT-MSR-006).
 4. Does a request return the edits not stored? Expected: no.
 5. Which message changes the single patch of one voice?
 6. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
