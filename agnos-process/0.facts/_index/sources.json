@@ -16,5 +16,14 @@
     "rights": "GPL-3.0, same owner, already public",
     "public": true,
     "reliability": "assumed"
+  },
+  {
+    "tri": "OWM",
+    "title": "Oberheim Xpander Owner's Manual, text reviewed page by page against the scan",
+    "paths": ["OberheimXpander-OwnerManual/*.md", "OberheimXpander-OwnerManual/images/*"],
+    "origin": "Oberheim Xpander Owner's Manual, original edition, June 1984, by Daniel Sofer, 69 pages; transcription given by the owner of the project",
+    "rights": "Document of the manufacturer, no licence known; publication here decided by the owner of the project on 2027-01-01",
+    "public": true,
+    "reliability": "documented"
   }
 ]
