@@ -1,13 +1,15 @@
 #pragma once
 
-// The MULTI tab: the vibrato, then the mixer of the voices. Covers the canvas
+// The MULTI tab: the vibrato, the mixer of the voices, then the zones. Covers the canvas
 // under the display, the lamps and the buttons, which both tabs share.
-// [RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-010, RQ-MLT-016,
+// [RQ-MLT-004, RQ-MLT-005, RQ-MLT-006, RQ-MLT-007, RQ-MLT-008, RQ-MLT-010, RQ-MLT-016,
 //  ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014, DEC-MLT-015)]
 
 #include "MultiControls.hpp"
 #include "MultiLayout.hpp"
 #include "VoiceColumn.hpp"
+#include "ZoneBlock.hpp"
+#include "ZoneKeyboard.hpp"
 #include "xplorer/controller/MultiPatchEditor.hpp"
 #include "xplorer/controller/SinglePatchNames.hpp"
 
@@ -42,6 +44,7 @@ namespace xplorer::app
 
         void createVibrato();
         void createVoices();
+        void createZones();
         void add(MultiControl& control);
         void edit(MultiControl& control, int value);
         void paintVibrato(juce::Graphics& g) const;
@@ -51,6 +54,8 @@ namespace xplorer::app
         const MultiLayout _layout;
         std::vector<VibratoControl> _vibrato;
         std::vector<std::unique_ptr<VoiceColumn>> _voices;
+        std::vector<std::unique_ptr<ZoneBlock>> _zones;
+        ZoneKeyboard _keyboard{_layout};
         std::vector<MultiControl*> _controls; ///< all of them
     };
 }

@@ -167,6 +167,9 @@ namespace xplorer::app::tokens
         inline constexpr int zoneBarHeightNarrow = 8;  // the same with more than 3 zones
         inline constexpr int zoneBarGap = 3;  // between two ranges
         inline constexpr float zoneBlackKeyWidth = 0.6F;  // black key, as a part of a white one
+        inline constexpr float zoneBlackKeyHeight = 0.6F;  // the same for its height
+        inline constexpr int zoneGripWidth = 5;  // end of a range, to be dragged
+        inline constexpr int zoneGripReach = 8;  // how far from an end the pointer still takes it: the grip drawn is too narrow to be aimed at
     }
 
     // -----------------------------------------------------------------
@@ -335,6 +338,9 @@ namespace xplorer::app::tokens
         inline constexpr int zoneBarHeightNarrow = global::zoneBarHeightNarrow;
         inline constexpr int zoneBarGap = global::zoneBarGap;
         inline constexpr float zoneBlackKeyWidth = global::zoneBlackKeyWidth;
+        inline constexpr float zoneBlackKeyHeight = global::zoneBlackKeyHeight;
+        inline constexpr int zoneGripWidth = global::zoneGripWidth;
+        inline constexpr int zoneGripReach = global::zoneGripReach;
     }
 
 }

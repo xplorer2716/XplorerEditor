@@ -55,6 +55,8 @@ target_sources(XplorerApp PRIVATE
     src/MultiLayout.cpp
     src/MultiControls.cpp
     src/VoiceColumn.cpp
+    src/ZoneBlock.cpp
+    src/ZoneKeyboard.cpp
     src/MultiPanel.cpp
     src/LoggingSink.cpp
     src/BackgroundRenderer.cpp

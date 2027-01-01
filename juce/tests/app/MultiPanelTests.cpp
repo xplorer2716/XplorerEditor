@@ -9,6 +9,7 @@
 
 using namespace xplorer;
 using model::voiceSetting;
+using model::zoneSetting;
 using testing::MultiWindow;
 
 namespace
@@ -167,7 +168,7 @@ SCENARIO("A voice on a zone shows its colour in the source box", "[RQ-MLT-004][D
     }
 }
 
-SCENARIO("Every control stays within the values of its setting", "[RQ-MLT-004][RQ-MLT-008]")
+SCENARIO("Every control stays within the values of its setting", "[RQ-MLT-004][RQ-MLT-006][RQ-MLT-008]")
 {
     GIVEN("the MULTI tab")
     {
@@ -177,13 +178,9 @@ SCENARIO("Every control stays within the values of its setting", "[RQ-MLT-004][R
         {
             for (const auto& setting : model::XpanderMultiPatch::settings())
             {
-                auto* found = controlOf(f.window, setting.name);
-                if (found == nullptr)
-                {
-                    CHECK(setting.name.starts_with("MULTI_ZONE")); // the other ones all have a control
-                    continue;
-                }
                 CAPTURE(setting.name);
+                auto* found = controlOf(f.window, setting.name);
+                REQUIRE(found != nullptr);
                 if (auto* knob = dynamic_cast<juce::Slider*>(found); knob != nullptr)
                 {
                     CHECK(juce::roundToInt(knob->getMinimum()) == setting.minValue);
@@ -317,6 +314,121 @@ SCENARIO("A value that no control gives is told", "[RQ-MLT-014]")
                 CHECK(control(f, voiceSetting(1, "PATCH")).text().startsWith("03"));
                 CHECK(f.xpander.edited.value(voiceSetting(1, "PATCH")) == 3);
             }
+        }
+    }
+}
+
+SCENARIO("The zones show their settings and the names of their limits", "[RQ-MLT-006]")
+{
+    GIVEN("the witness patch in the Xpander")
+    {
+        MultiWindow f;
+        f.xpander.receive(witness());
+        f.chooseMulti();
+        THEN("the three zones show their values, note 60 being C3")
+        {
+            CHECK(control(f, zoneSetting(2, "INPUT")).text() == "5");
+            CHECK(control(f, zoneSetting(3, "INPUT")).text() == "OMNI");
+            CHECK(control(f, zoneSetting(1, "LOW")).text() == "30  F#0");
+            CHECK(control(f, zoneSetting(1, "HIGH")).text() == "40  E1");
+            CHECK(control(f, zoneSetting(2, "LOW")).text() == "50  D2");
+            CHECK(control(f, zoneSetting(2, "HIGH")).text() == "60  C3");
+            CHECK(control(f, zoneSetting(3, "HIGH")).text() == "80  G#4");
+            const auto& patch = f.session.controller().multi().patch();
+            const juce::StringArray modes{"ROTATE", "REASSIGN", "RESET", "UNI-LOW", "UNI-HIGH", "UNI-LAST"};
+            for (int zone = 1; zone <= 3; ++zone)
+            {
+                CHECK(control(f, zoneSetting(zone, "MODE")).text() == modes[patch.value(zoneSetting(zone, "MODE"))]);
+            }
+        }
+    }
+}
+
+namespace
+{
+    /// Drags an end of the range of zone 2, which goes from 50 to 60, to a note.
+    void dragZone2(MultiWindow& f, int from, bool isRightEnd, int to)
+    {
+        auto& keyboard = *childOf<app::ZoneKeyboard>(f.window);
+        const auto layout = app::multiLayout(6, 3);
+        const auto width = static_cast<float>(keyboard.getWidth());
+        const auto edges = app::keyEdges(from, width);
+        const auto y = static_cast<float>(layout.zones[1].bar.getCentreY() - keyboard.getY());
+        const juce::Point<float> start(isRightEnd ? edges.getEnd() - 1.0F : edges.getStart() + 1.0F, y);
+        const juce::Point<float> end(app::keyEdges(to, width).getStart() + app::keyEdges(to, width).getLength() / 2.0F, y);
+        const auto at = [&](juce::Point<float> place, bool isDragged)
+        {
+            const auto now = juce::Time::getCurrentTime();
+            return juce::MouseEvent(juce::Desktop::getInstance().getMainMouseSource(), place,
+                                    juce::ModifierKeys::leftButtonModifier, juce::MouseInputSource::defaultPressure,
+                                    juce::MouseInputSource::defaultOrientation, juce::MouseInputSource::defaultRotation,
+                                    juce::MouseInputSource::defaultTiltX, juce::MouseInputSource::defaultTiltY, &keyboard,
+                                    &keyboard, now, start, now, 1, isDragged);
+        };
+        keyboard.mouseDown(at(start, false));
+        keyboard.mouseDrag(at(end, true));
+        keyboard.mouseUp(at(end, true));
+    }
+}
+
+SCENARIO("An end of the range of a zone is dragged to a note", "[RQ-MLT-006][RQ-MLT-007]")
+{
+    GIVEN("zone 2 from 50 to 60")
+    {
+        MultiWindow f;
+        f.xpander.receive(witness());
+        f.chooseMulti();
+        const auto low = [&f] { return f.xpander.edited.value(zoneSetting(2, "LOW")); };
+        const auto high = [&f] { return f.xpander.edited.value(zoneSetting(2, "HIGH")); };
+
+        WHEN("its right end is dragged to note 72")
+        {
+            dragZone2(f, 60, true, 72);
+            f.deliver();
+            THEN("the high limit is 72, shown and sent")
+            {
+                CHECK(control(f, zoneSetting(2, "HIGH")).text() == "72  C4");
+                CHECK(control(f, zoneSetting(2, "LOW")).text() == "50  D2");
+                CHECK(high() == 72);
+                CHECK(low() == 50);
+            }
+        }
+        WHEN("its left end is dragged to note 72")
+        {
+            dragZone2(f, 50, false, 72);
+            f.deliver();
+            THEN("both limits are 72, shown and sent")
+            {
+                CHECK(control(f, zoneSetting(2, "LOW")).text() == "72  C4");
+                CHECK(control(f, zoneSetting(2, "HIGH")).text() == "72  C4");
+                CHECK(low() == 72);
+                CHECK(high() == 72);
+            }
+        }
+        WHEN("the limit is changed by its field")
+        {
+            slider(f, zoneSetting(2, "HIGH")).setValue(65, juce::sendNotificationSync);
+            THEN("its end is where the new note is")
+            {
+                dragZone2(f, 65, true, 70);
+                CHECK(control(f, zoneSetting(2, "HIGH")).text() == "70  A#3");
+            }
+        }
+    }
+    GIVEN("a patch whose zone 2 goes from 100 to 60")
+    {
+        MultiWindow f;
+        auto dump = witness();
+        constexpr std::size_t ZONE_2_LOW = 6 + 2 * 37;
+        dump[ZONE_2_LOW] = 100;
+        f.xpander.receive(dump);
+        f.chooseMulti();
+        THEN("both limits are shown as they are, and the bar tells it is empty")
+        {
+            CHECK(control(f, zoneSetting(2, "LOW")).text() == "100  E6");
+            CHECK(control(f, zoneSetting(2, "HIGH")).text() == "60  C3");
+            CHECK(childOf<app::ZoneKeyboard>(f.window)->caption(2) == "ZONE 2 EMPTY");
+            CHECK(childOf<app::ZoneKeyboard>(f.window)->caption(1) == "ZONE 1");
         }
     }
 }

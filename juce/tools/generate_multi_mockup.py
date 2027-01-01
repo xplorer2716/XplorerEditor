@@ -58,6 +58,8 @@ RAIL = 28
 LEFT, RIGHT = MARGIN, WIDTH - MARGIN
 COMBO_H, BLOCK_H, KNOB = (_number(n, "component") for n in ("multiComboHeight", "multiBlockHeight", "multiKnobSize"))
 GAP, GAP_NARROW = _number("multiColumnGap", "component"), _number("multiColumnGapNarrow", "component")
+BAR_GAP, GRIP = _number("zoneBarGap", "component"), _number("zoneGripWidth", "component")
+BLACK_W, BLACK_H = _number("zoneBlackKeyWidth", "component"), _number("zoneBlackKeyHeight", "component")
 CAP_HEIGHT = 0.716
 NARROW = "Roboto Condensed, Arial Narrow, Arial"  # combo font of the program, if installed
 NOTES = 128
@@ -316,7 +318,7 @@ def key_edges(note, white_width):
         left = (octave * 7 + WHITE_STEPS.index(step)) * white_width
         return left, left + white_width
     centre = (octave * 7 + sum(1 for s in WHITE_STEPS if s < step)) * white_width
-    return centre - white_width * 0.3, centre + white_width * 0.3
+    return centre - white_width * BLACK_W / 2, centre + white_width * BLACK_W / 2
 
 
 def draw_zones(sheet, zones):
@@ -339,25 +341,25 @@ def draw_zones(sheet, zones):
             sheet.combo(x + dx, top + dy, w, value, arrow=arrow)
             sheet.text(x + dx + w / 2, top + dy + COMBO_H + 11, caption, FS_DENSE)
     bar_top = top + (82 if wide else 116)
-    bar_step = 17 if wide else 11
-    keys_top = bar_top + bar_step * len(zones) + 3
+    bar_step = _number("zoneBarHeight" if wide else "zoneBarHeightNarrow", "component") + BAR_GAP
+    keys_top = bar_top + bar_step * len(zones) + BAR_GAP
     keys_h = 752 - keys_top
     white_width = (RIGHT - LEFT) / sum(1 for n in range(NOTES) if n % 12 in WHITE_STEPS)
     for i, zone in enumerate(zones):
-        y, h = bar_top + i * bar_step, bar_step - 3
+        y, h = bar_top + i * bar_step, bar_step - BAR_GAP
         left, right = LEFT + key_edges(zone.low, white_width)[0], LEFT + key_edges(zone.high, white_width)[1]
         sheet.control(f"RANGE {i + 1}", left, y, right - left, h)
         sheet.rect(LEFT, y, RIGHT - LEFT, h, BASE, alpha=FILL)
         sheet.rect(left, y, right - left, h, ZONE_HUES[i], ZONE_HUES[i], FILL * 2, THIN)
-        for edge in (left, right - 5):
-            sheet.rect(edge, y, 5, h, TITLE, radius=1)
+        for edge in (left, right - GRIP):
+            sheet.rect(edge, y, GRIP, h, TITLE, radius=1)
         size = FS_SMALL if wide else FS_DENSE
         sheet.text((left + right) / 2, y + h / 2 + size * CAP_HEIGHT / 2, f"ZONE {i + 1}" if wide else i + 1, size, TEXT, bold=True)
     sheet.control("KEYBOARD", LEFT, keys_top, RIGHT - LEFT, keys_h)
     for note in sorted(range(NOTES), key=lambda n: n % 12 not in WHITE_STEPS):
         left, right = key_edges(note, white_width)
         is_white = note % 12 in WHITE_STEPS
-        sheet.rect(LEFT + left, keys_top, right - left, keys_h if is_white else keys_h * 0.6, FRAME if is_white else BASE, BASE, width=THIN, radius=1)
+        sheet.rect(LEFT + left, keys_top, right - left, keys_h if is_white else keys_h * BLACK_H, FRAME if is_white else BASE, BASE, width=THIN, radius=1)
         if note % 12 == 0:
             sheet.text(LEFT + (left + right) / 2, keys_top + keys_h - 4, note_name(note), FS_DENSE, BASE)
     sheet.section(LEFT, 774, "ZONES", RIGHT - LEFT, ZONES)

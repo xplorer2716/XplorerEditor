@@ -266,6 +266,9 @@ tiers:
     zoneBarHeightNarrow:  { kind: int, value: 8, note: "the same with more than 3 zones" }
     zoneBarGap:           { kind: int, value: 3, note: "between two ranges" }
     zoneBlackKeyWidth:    { kind: float, value: 0.6, note: "black key, as a part of a white one" }
+    zoneBlackKeyHeight:   { kind: float, value: 0.6, note: "the same for its height" }
+    zoneGripWidth:        { kind: int, value: 5, note: "end of a range, to be dragged" }
+    zoneGripReach:        { kind: int, value: 8, note: "how far from an end the pointer still takes it: the grip drawn is too narrow to be aimed at" }
 
   # -------------------------------------------------------------------
   # TIER 2 — SEMANTIC : roles aliasing globals. Components reference these.
@@ -482,3 +485,6 @@ tiers:
     zoneBarHeightNarrow:  { alias: global.zoneBarHeightNarrow }
     zoneBarGap:           { alias: global.zoneBarGap }
     zoneBlackKeyWidth:    { alias: global.zoneBlackKeyWidth }
+    zoneBlackKeyHeight:   { alias: global.zoneBlackKeyHeight }
+    zoneGripWidth:        { alias: global.zoneGripWidth }
+    zoneGripReach:        { alias: global.zoneGripReach }

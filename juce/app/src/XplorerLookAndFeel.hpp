@@ -82,6 +82,12 @@ namespace xplorer::app
         // spinner. [RQ-GUI-058]
         juce::Label* createSliderTextBox(juce::Slider& slider) override;
 
+        /// The combo-box Font itself, independent of any ComboBox instance, so
+        /// the start-up fit check (RQ-GUI-048) can measure with exactly the
+        /// font the boxes will use. [ADR-JUC-022 (DEC-JUC-046, DEC-JUC-050)]
+        /// Also that of the fields of the MULTI tab. [RQ-MLT-006]
+        [[nodiscard]] juce::Font comboFont() const;
+
     private:
         // Circular counterpart of drawTickBox for radio-group toggles (a
         // ToggleButton with a non-zero radio group id), so two-way choices
@@ -90,11 +96,6 @@ namespace xplorer::app
         // ADR-JUC-017]
         void drawRadioBox(juce::Graphics& g, juce::Component& component, juce::Rectangle<float> bounds,
                           bool ticked, bool isEnabled, bool shouldDrawButtonAsHighlighted);
-
-        /// The combo-box Font itself, independent of any ComboBox instance, so
-        /// the start-up fit check (RQ-GUI-048) can measure with exactly the
-        /// font the boxes will use. [ADR-JUC-022 (DEC-JUC-046, DEC-JUC-050)]
-        [[nodiscard]] juce::Font comboFont() const;
 
         juce::Colour _ledColour;
         BlockPalette _blockPalette = defaultBlockPalette();

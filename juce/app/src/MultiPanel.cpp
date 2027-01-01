@@ -1,4 +1,4 @@
-// [RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-010, RQ-MLT-016, RQ-MLT-019,
+// [RQ-MLT-004, RQ-MLT-005, RQ-MLT-006, RQ-MLT-007, RQ-MLT-008, RQ-MLT-010, RQ-MLT-016, RQ-MLT-019,
 //  ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014, DEC-MLT-015)]
 #include "MultiPanel.hpp"
 
@@ -18,6 +18,7 @@ namespace xplorer::app
         setBounds(0, 0, LOGICAL_CANVAS_WIDTH, LOGICAL_CANVAS_HEIGHT);
         createVibrato();
         createVoices();
+        createZones();
         for (int number = 0; number < model::constants::SINGLE_TONES_MAX_COUNT; ++number)
         {
             refreshName(number);
@@ -73,6 +74,27 @@ namespace xplorer::app
         }
     }
 
+    // A limit dragged on the keyboard is an edit of its field. [RQ-MLT-006, RQ-MLT-007]
+    void MultiPanel::createZones()
+    {
+        int zone = 1;
+        for (const auto& place : _layout.zones)
+        {
+            auto& block = *_zones.emplace_back(std::make_unique<ZoneBlock>(zone++, place));
+            addAndMakeVisible(block);
+            for (auto* control : block.controls())
+            {
+                add(*control);
+            }
+        }
+        addAndMakeVisible(_keyboard);
+        _keyboard.onDragged = [this](int dragged, ZoneKeyboard::End end, int note)
+        {
+            auto& block = *_zones[static_cast<std::size_t>(dragged - 1)];
+            edit(end == ZoneKeyboard::End::Low ? block.low() : block.high(), note);
+        };
+    }
+
     // Refused while the patch is being read: the control then goes back to the
     // value of the patch. One edit can change two limits of a zone.
     // [RQ-MLT-003, RQ-MLT-006, RQ-MLT-010]
@@ -96,6 +118,11 @@ namespace xplorer::app
         for (const auto& column : _voices)
         {
             column->refresh();
+        }
+        const auto& patch = _editor.patch();
+        for (int zone = 1; zone <= static_cast<int>(_zones.size()); ++zone)
+        {
+            _keyboard.show(zone, patch.value(model::zoneSetting(zone, "LOW")), patch.value(model::zoneSetting(zone, "HIGH")));
         }
         repaint(getLocalBounds().withHeight(_layout.vibratoHeader.y)); // a caption tells an unknown value
     }
@@ -157,7 +184,7 @@ namespace xplorer::app
         }
     }
 
-    // [RQ-MLT-004, RQ-MLT-008, RQ-MLT-019]
+    // [RQ-MLT-004, RQ-MLT-006, RQ-MLT-008, RQ-MLT-019]
     void MultiPanel::paint(juce::Graphics& g)
     {
         paintPanelPlate(g);
@@ -165,5 +192,6 @@ namespace xplorer::app
         paintSectionHeader(g, _layout.vibratoHeader, "VIBRATO", liveBlockColour(*this, VIBRATO_BLOCK),
                            _layout.vibratoHeaderWidth);
         paintSectionHeader(g, _layout.voicesHeader, "VOICES", liveBlockColour(*this, VOICES_BLOCK), _layout.headerWidth);
+        paintSectionHeader(g, _layout.zonesHeader, "ZONES", liveBlockColour(*this, ZONES_BLOCK), _layout.headerWidth);
     }
 }

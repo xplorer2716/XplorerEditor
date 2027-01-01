@@ -145,6 +145,8 @@ if(XPL_BUILD_APP)
         ../app/src/MultiLayout.cpp
         ../app/src/MultiControls.cpp
         ../app/src/VoiceColumn.cpp
+        ../app/src/ZoneBlock.cpp
+        ../app/src/ZoneKeyboard.cpp
         ../app/src/MultiPanel.cpp
         ../app/src/PageFamilyBlock.cpp
         ../app/src/VfdDisplayHelper.cpp
@@ -220,7 +222,7 @@ if(XPL_BUILD_APP)
         app/SessionWindowTests.cpp
         # The tabs of the two modes, over a simulated MIDI output. [RQ-MLT-001, RQ-MLT-002, RQ-MLT-015]
         app/ModeTabsTests.cpp
-        # [RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-016]
+        # [RQ-MLT-004, RQ-MLT-005, RQ-MLT-006, RQ-MLT-007, RQ-MLT-008, RQ-MLT-016]
         app/MultiLayoutTests.cpp
         app/MultiPanelTests.cpp
         ${XPL_WINDOW_SOURCES})

@@ -157,15 +157,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-024: Build the zone screen
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Adds the blocks of the zones, and their bars above the keyboard.
 - **Requirement refs**: RQ-MLT-006, RQ-MLT-007, RQ-MLT-016, RQ-MLT-019
 - **ADR refs**: ADR-MLT-002 (DEC-MLT-014, DEC-MLT-015)
 - **Acceptance Criteria**: those of RQ-MLT-006 and RQ-MLT-007
 - **Dependencies**: TASK-MLT-023
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 2 new scenarios: the 12 values of the zones of the witness patch with the names of the notes, both ends dragged, a limit pushed by the other one, an empty range; no overlap for 3 and 6 zones. The search of RQ-DSN-071 finds nothing in the code of the tab. The picture of the real window agrees with the mockup. Debug on Windows: the 314 scenarios of all the programs pass, none skipped. The look is to be checked by the owner.
+- **Assumptions**: An end is taken within 8 px, the grip drawn being narrow. The name of a range too short for it is written beside it.
 
 ### TASK-MLT-025: Adapt the commands to the mode
 - **Tier**: L
