@@ -43,6 +43,9 @@ namespace xplorer::app
                               float sliderPosProportional, float rotaryStartAngle, float rotaryEndAngle,
                               juce::Slider& slider) override;
 
+        /// The handle of the volume fader. [RQ-MLT-004]
+        int getSliderThumbRadius(juce::Slider& slider) override;
+
         void drawTickBox(juce::Graphics& g, juce::Component& component, float x, float y, float w, float h,
                          bool ticked, bool isEnabled, bool shouldDrawButtonAsHighlighted,
                          bool shouldDrawButtonAsDown) override;

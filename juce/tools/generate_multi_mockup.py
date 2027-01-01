@@ -56,7 +56,8 @@ TAB_MARK, MARGIN = _number("modeTabMarkHeight", "component"), _number("panelMarg
 HEIGHT = CANVAS_HEIGHT + TAB_HEIGHT
 RAIL = 28
 LEFT, RIGHT = MARGIN, WIDTH - MARGIN
-COMBO_H, BLOCK_H, KNOB = 21, 26, 29
+COMBO_H, BLOCK_H, KNOB = (_number(n, "component") for n in ("multiComboHeight", "multiBlockHeight", "multiKnobSize"))
+GAP, GAP_NARROW = _number("multiColumnGap", "component"), _number("multiColumnGapNarrow", "component")
 CAP_HEIGHT = 0.716
 NARROW = "Roboto Condensed, Arial Narrow, Arial"  # combo font of the program, if installed
 NOTES = 128
@@ -277,7 +278,7 @@ def draw_vibrato(sheet):
 
 def draw_mixer(sheet, voices):
     """One column for each voice, as wide as their number allows. [RQ-MLT-004, RQ-MLT-016]"""
-    top, gap = 186, 12 if len(voices) <= 6 else 8
+    top, gap = 186, GAP if len(voices) <= 6 else GAP_NARROW
     width = (RIGHT - LEFT - gap * (len(voices) - 1)) / len(voices)
     wide = width > 150
     for i, voice in enumerate(voices):
@@ -320,7 +321,7 @@ def key_edges(note, white_width):
 
 def draw_zones(sheet, zones):
     """Settings of the zones, then their ranges above a keyboard. [RQ-MLT-006, RQ-MLT-007, RQ-MLT-016]"""
-    top, gap = 488, 12 if len(zones) <= 3 else 8
+    top, gap = 488, GAP if len(zones) <= 3 else GAP_NARROW
     width = (RIGHT - LEFT - gap * (len(zones) - 1)) / len(zones)
     wide = width > 300
     for i, zone in enumerate(zones):

@@ -141,6 +141,11 @@ if(XPL_BUILD_APP)
         ../app/src/JuceEventDispatcher.cpp
         ../app/src/MainComponent.cpp
         ../app/src/ModeTabs.cpp
+        ../app/src/PanelPainter.cpp
+        ../app/src/MultiLayout.cpp
+        ../app/src/MultiControls.cpp
+        ../app/src/VoiceColumn.cpp
+        ../app/src/MultiPanel.cpp
         ../app/src/PageFamilyBlock.cpp
         ../app/src/VfdDisplayHelper.cpp
         ../app/src/SettingsDialog.cpp
@@ -215,6 +220,9 @@ if(XPL_BUILD_APP)
         app/SessionWindowTests.cpp
         # The tabs of the two modes, over a simulated MIDI output. [RQ-MLT-001, RQ-MLT-002, RQ-MLT-015]
         app/ModeTabsTests.cpp
+        # [RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-016]
+        app/MultiLayoutTests.cpp
+        app/MultiPanelTests.cpp
         ${XPL_WINDOW_SOURCES})
     if(WIN32)
         target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_windows.cpp)
@@ -234,7 +242,8 @@ if(XPL_BUILD_APP)
         JUCE_WEB_BROWSER=0
         JUCE_STANDALONE_APPLICATION=1
         JUCE_APPLICATION_NAME_STRING="Xplorer"
-        XPL_VERSION_FULL_STRING="${XPL_VERSION_FULL}")
+        XPL_VERSION_FULL_STRING="${XPL_VERSION_FULL}"
+        XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
     # juce_gui_extra + xpl_settings come in with BackgroundRenderer/BlockPalette
     # (BackgroundRenderer.hpp includes juce_gui_extra; BlockPalette.hpp includes
     # AllUsersSettings.hpp), so the paint-order test of RQ-GUI-051 can render the

@@ -152,6 +152,21 @@ namespace xplorer::app::tokens
         inline constexpr int modeTabHeight = 23;  // one tab; the strip goes on below it
         inline constexpr int modeTabMarkHeight = 3;  // accent line at the bottom of the selected tab
         inline constexpr int panelMargin = 48;  // from the edge of the canvas to the content of the MULTI tab, and to the first mode tab
+        inline constexpr int multiBlockHeight = 26;  // tinted title block, as those of the SINGLE tab
+        inline constexpr int multiComboHeight = 21;  // combo box or value field, as in the SINGLE tab
+        inline constexpr int multiKnobSize = 29;  // knob; smaller than in the SINGLE tab, for 12 voices to fit
+        inline constexpr int multiColumnGap = 12;  // between two voices, or two zones
+        inline constexpr int multiColumnGapNarrow = 8;  // the same with more than 6 voices, or 3 zones
+        inline constexpr int multiInset = 8;  // from the frame of a voice to its combo boxes
+        inline constexpr int multiInsetNarrow = 4;  // the same in a narrow column
+        inline constexpr int faderWidth = 24;  // volume fader, grip included
+        inline constexpr int faderHandleWidth = 22;  // handle of the fader; its marks stop at the same width
+        inline constexpr int faderHandleHeight = 10;  // handle of the fader
+        inline constexpr int faderMarkLength = 4;  // marks on each side of the track
+        inline constexpr int zoneBarHeight = 14;  // range of a zone above the keyboard
+        inline constexpr int zoneBarHeightNarrow = 8;  // the same with more than 3 zones
+        inline constexpr int zoneBarGap = 3;  // between two ranges
+        inline constexpr float zoneBlackKeyWidth = 0.6F;  // black key, as a part of a white one
     }
 
     // -----------------------------------------------------------------
@@ -305,6 +320,21 @@ namespace xplorer::app::tokens
         inline constexpr int modeTabHeight = global::modeTabHeight;
         inline constexpr int modeTabMarkHeight = global::modeTabMarkHeight;
         inline constexpr int panelMargin = global::panelMargin;
+        inline constexpr int multiBlockHeight = global::multiBlockHeight;
+        inline constexpr int multiComboHeight = global::multiComboHeight;
+        inline constexpr int multiKnobSize = global::multiKnobSize;
+        inline constexpr int multiColumnGap = global::multiColumnGap;
+        inline constexpr int multiColumnGapNarrow = global::multiColumnGapNarrow;
+        inline constexpr int multiInset = global::multiInset;
+        inline constexpr int multiInsetNarrow = global::multiInsetNarrow;
+        inline constexpr int faderWidth = global::faderWidth;
+        inline constexpr int faderHandleWidth = global::faderHandleWidth;
+        inline constexpr int faderHandleHeight = global::faderHandleHeight;
+        inline constexpr int faderMarkLength = global::faderMarkLength;
+        inline constexpr int zoneBarHeight = global::zoneBarHeight;
+        inline constexpr int zoneBarHeightNarrow = global::zoneBarHeightNarrow;
+        inline constexpr int zoneBarGap = global::zoneBarGap;
+        inline constexpr float zoneBlackKeyWidth = global::zoneBlackKeyWidth;
     }
 
 }

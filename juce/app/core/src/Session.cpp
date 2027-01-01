@@ -167,6 +167,11 @@ namespace xplorer::app
             { toListener([&event](SessionListener& listener) { listener.onAllDataDumpProgression(event); }); });
         _controller.setMultiModeChangeHandler(
             [toListener] { toListener([](SessionListener& listener) { listener.onMultiModeChanged(); }); }); // [RQ-MLT-002]
+        _controller.setMultiPatchChangeHandler(
+            [toListener] { toListener([](SessionListener& listener) { listener.onMultiPatchChanged(); }); }); // [RQ-MLT-011]
+        _controller.setSinglePatchNameHandler(
+            [toListener](int number) // [RQ-MLT-005]
+            { toListener([number](SessionListener& listener) { listener.onSinglePatchNameChanged(number); }); });
         _controller.setMidiActivityHandler(
             [toListener](controller::EnumMidiDevice device)
             { toListener([device](SessionListener& listener) { listener.onMidiActivity(device); }); });

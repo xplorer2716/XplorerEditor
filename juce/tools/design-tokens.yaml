@@ -249,6 +249,24 @@ tiers:
     modeTabMarkHeight: { kind: int, value: 3,   note: "accent line at the bottom of the selected tab" }
     panelMargin:       { kind: int, value: 48,  note: "from the edge of the canvas to the content of the MULTI tab, and to the first mode tab" }
 
+    # ---- MULTI tab (RQ-MLT-019, ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014)) ----
+    # Values of the mockup accepted by the owner, multi-mockup-xpander.svg.
+    multiBlockHeight:     { kind: int, value: 26, note: "tinted title block, as those of the SINGLE tab" }
+    multiComboHeight:     { kind: int, value: 21, note: "combo box or value field, as in the SINGLE tab" }
+    multiKnobSize:        { kind: int, value: 29, note: "knob; smaller than in the SINGLE tab, for 12 voices to fit" }
+    multiColumnGap:       { kind: int, value: 12, note: "between two voices, or two zones" }
+    multiColumnGapNarrow: { kind: int, value: 8, note: "the same with more than 6 voices, or 3 zones" }
+    multiInset:           { kind: int, value: 8, note: "from the frame of a voice to its combo boxes" }
+    multiInsetNarrow:     { kind: int, value: 4, note: "the same in a narrow column" }
+    faderWidth:           { kind: int, value: 24, note: "volume fader, grip included" }
+    faderHandleWidth:     { kind: int, value: 22, note: "handle of the fader; its marks stop at the same width" }
+    faderHandleHeight:    { kind: int, value: 10, note: "handle of the fader" }
+    faderMarkLength:      { kind: int, value: 4, note: "marks on each side of the track" }
+    zoneBarHeight:        { kind: int, value: 14, note: "range of a zone above the keyboard" }
+    zoneBarHeightNarrow:  { kind: int, value: 8, note: "the same with more than 3 zones" }
+    zoneBarGap:           { kind: int, value: 3, note: "between two ranges" }
+    zoneBlackKeyWidth:    { kind: float, value: 0.6, note: "black key, as a part of a white one" }
+
   # -------------------------------------------------------------------
   # TIER 2 — SEMANTIC : roles aliasing globals. Components reference these.
   # -------------------------------------------------------------------
@@ -447,3 +465,20 @@ tiers:
     modeTabHeight:     { alias: global.modeTabHeight }
     modeTabMarkHeight: { alias: global.modeTabMarkHeight }
     panelMargin:       { alias: global.panelMargin }
+
+    # ---- MULTI tab (RQ-MLT-019, ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014)) ----
+    multiBlockHeight:     { alias: global.multiBlockHeight }
+    multiComboHeight:     { alias: global.multiComboHeight }
+    multiKnobSize:        { alias: global.multiKnobSize }
+    multiColumnGap:       { alias: global.multiColumnGap }
+    multiColumnGapNarrow: { alias: global.multiColumnGapNarrow }
+    multiInset:           { alias: global.multiInset }
+    multiInsetNarrow:     { alias: global.multiInsetNarrow }
+    faderWidth:           { alias: global.faderWidth }
+    faderHandleWidth:     { alias: global.faderHandleWidth }
+    faderHandleHeight:    { alias: global.faderHandleHeight }
+    faderMarkLength:      { alias: global.faderMarkLength }
+    zoneBarHeight:        { alias: global.zoneBarHeight }
+    zoneBarHeightNarrow:  { alias: global.zoneBarHeightNarrow }
+    zoneBarGap:           { alias: global.zoneBarGap }
+    zoneBlackKeyWidth:    { alias: global.zoneBlackKeyWidth }

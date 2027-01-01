@@ -251,6 +251,7 @@ namespace xplorer::app
         placeStaticLabels();
         createPageFamilyBlocks();
         _matrixPanel = std::make_unique<ModMatrixPanel>(*this, _controller);
+        createMultiPanel(); // before the display and the buttons, which stay over it
         createShortcutButtonsAndDisplay();
         _registry->refreshAllFromModel(); // seed all controls with the current tone
         _vfd->showToneInfo();
@@ -421,11 +422,69 @@ namespace xplorer::app
     // The engine follows both the tab and the panel. [RQ-MLT-001, RQ-MLT-002]
     void MainComponent::onMultiModeChanged()
     {
-        _shownMode = _controller.multi().isActive() ? EditorMode::Multi : EditorMode::Single;
+        const auto mode = _controller.multi().isActive() ? EditorMode::Multi : EditorMode::Single;
+        if (mode != _shownMode)
+        {
+            showEditor(mode);
+        }
         if (onModeShown)
         {
             onModeShown();
         }
+    }
+
+    // [RQ-MLT-003, RQ-MLT-011]
+    void MainComponent::onMultiPatchChanged()
+    {
+        if (_multiPanel != nullptr)
+        {
+            _multiPanel->refresh();
+            _vfd->showToneInfo();
+        }
+    }
+
+    // [RQ-MLT-005]
+    void MainComponent::onSinglePatchNameChanged(int number)
+    {
+        if (_multiPanel != nullptr)
+        {
+            _multiPanel->refreshName(number);
+        }
+    }
+
+    // What was placed so far is of the single patch. [RQ-MLT-004, ADR-MLT-002 (DEC-MLT-013)]
+    void MainComponent::createMultiPanel()
+    {
+        if (_session.product() == Product::Plugin)
+        {
+            return;
+        }
+        for (auto* child : getChildren())
+        {
+            _singleControls.push_back(child);
+        }
+        _multiPanel = std::make_unique<MultiPanel>(_controller.multi(), _controller.singlePatchNames());
+        _multiPanel->onEdited = [this](const juce::String& label, const juce::String& value)
+        { _vfd->showMultiEdit(label, value); };
+        _multiPanel->addMouseListener(this, false); // the display lets the double click through [RQ-GUI-025]
+        addChildComponent(*_multiPanel);
+    }
+
+    // The controls of the other mode get neither the clicks nor the keys: a page
+    // button with the focus would paste a page in the hidden single patch.
+    // [RQ-MLT-001, RQ-MLT-017, ADR-MLT-002 (DEC-MLT-013)]
+    void MainComponent::showEditor(EditorMode mode)
+    {
+        _shownMode = mode;
+        const bool isMulti = mode == EditorMode::Multi;
+        juce::Component::unfocusAllComponents();
+        for (auto* control : _singleControls)
+        {
+            control->setVisible(!isMulti);
+        }
+        _multiPanel->refresh();
+        _multiPanel->setVisible(isMulti);
+        _vfd->showToneInfo();
     }
 
     // [RQ-GUI-084]

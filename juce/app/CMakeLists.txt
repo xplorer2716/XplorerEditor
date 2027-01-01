@@ -51,6 +51,11 @@ target_sources(XplorerApp PRIVATE
     src/SessionFactory.cpp
     src/MainComponent.cpp
     src/ModeTabs.cpp
+    src/PanelPainter.cpp
+    src/MultiLayout.cpp
+    src/MultiControls.cpp
+    src/VoiceColumn.cpp
+    src/MultiPanel.cpp
     src/LoggingSink.cpp
     src/BackgroundRenderer.cpp
     src/ShortcutIcons.cpp

@@ -37,8 +37,13 @@ namespace xplorer::app
         showToneInfo();
     }
 
+    // [RQ-GUI-020, RQ-MLT-001]
     juce::String VfdDisplayHelper::toneLine() const
     {
+        if (const auto& multi = _controller.multi(); multi.isActive())
+        {
+            return juce::String::formatted("* M%02d ", multi.currentNumber()) + juce::String(multi.patch().name()) + " *";
+        }
         // Reference: "* S{prog:00} {name} *".
         return juce::String::formatted("* S%02d ", _controller.currentProgramNumber())
                + juce::String(_controller.toneName()) + " *";
@@ -98,6 +103,12 @@ namespace xplorer::app
         }
 
         _display.setLines({toneLine(), line2, line3, juce::String(), ccLine});
+    }
+
+    // [RQ-MLT-010]
+    void VfdDisplayHelper::showMultiEdit(const juce::String& label, const juce::String& value)
+    {
+        _display.setLines({toneLine(), label + ":" + value});
     }
 
     // [RQ-GUI-084]

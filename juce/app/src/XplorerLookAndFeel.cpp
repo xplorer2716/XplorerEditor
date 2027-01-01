@@ -3,6 +3,7 @@
 #include "BinaryData.h"
 #include "DesignTokens.hpp"
 #include "ModMatrixComboBox.hpp"
+#include "MultiControls.hpp"
 #include "SectionLayout.hpp"
 
 #include "xplorer/app/ComboBoxSizing.hpp"
@@ -123,6 +124,13 @@ namespace xplorer::app
                         ? _ledColour.brighter(tokens::component::knobRingHoverBrighten)
                         : _ledColour);
         g.strokePath(ring, juce::PathStrokeType(tokens::semantic::strokeKnobRing));
+    }
+
+    // JUCE ends the travel of a slider by this at each end. [RQ-MLT-004, RQ-MLT-019]
+    int XplorerLookAndFeel::getSliderThumbRadius(juce::Slider& slider)
+    {
+        return dynamic_cast<const MultiFader*>(&slider) != nullptr ? tokens::component::faderHandleHeight / 2
+                                                                   : juce::LookAndFeel_V4::getSliderThumbRadius(slider);
     }
 
     void XplorerLookAndFeel::drawTickBox(juce::Graphics& g, juce::Component&, float x, float y, float w,

@@ -145,15 +145,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-023: Build the mixer screen
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Adds the multi panel, its layout, the columns of the voices, the fader and the vibrato.
 - **Requirement refs**: RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-016, RQ-MLT-019
 - **ADR refs**: ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014, DEC-MLT-015)
 - **Acceptance Criteria**: those of these requirements; the owner compares the screen with the mockup
 - **Dependencies**: TASK-MLT-020, TASK-MLT-022
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 9 new scenarios: the layout for 6 and 12 voices without overlap, the 30 values of the voices and the 8 of the vibrato of the witness patch, edits sent and followed, names, unknown values. The picture of the real window agrees with the mockup. Debug on Windows: the 312 scenarios of all the programs pass, none skipped; one of the plugin (gesture without echo, unchanged code) failed once with all the programs running together, then passed 12 times of 12 alone and in its whole program. The look is to be checked by the owner.
+- **Assumptions**: The layout of the zones comes with that of the voices, since they share its rules. A value that no control gives is shown by a question mark. The marks of the fader take the colour of its track: that of the mockup cannot be seen on the panel.
 
 ### TASK-MLT-024: Build the zone screen
 - **Tier**: M

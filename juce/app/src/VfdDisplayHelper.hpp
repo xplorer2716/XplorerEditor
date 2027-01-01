@@ -25,12 +25,16 @@ namespace xplorer::app
     public:
         VfdDisplayHelper(DisplayPanel& display, controller::XpanderController& controller);
 
-        /// Program number + patch name only (on load / program change).
+        /// Program number + patch name only (on load / program change): those of
+        /// the multi patch in multi mode. [RQ-MLT-001]
         void showToneInfo();
 
         /// A control was tweaked: "NAME:value" (+ MIDI CC line), value already
         /// formatted per control type by the caller.
         void showControlEdit(const std::string& parameterName, const std::string& valueText);
+
+        /// A setting of the multi patch was changed. [RQ-MLT-010]
+        void showMultiEdit(const juce::String& label, const juce::String& value);
 
         /// A bank is being exchanged with the synth. [RQ-GUI-084]
         void showTransfer(const juce::String& transfer, int done, int total);

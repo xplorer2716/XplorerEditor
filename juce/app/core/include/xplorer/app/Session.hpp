@@ -61,6 +61,10 @@ namespace xplorer::app
         /// SINGLE or MULTI was pressed on the panel, or the settings forbid the
         /// multi mode: see controller().multi(). [RQ-MLT-002, RQ-MLT-015]
         virtual void onMultiModeChanged() {/* only a window with tabs follows it */}
+        /// The multi patch was read, or changed on the panel. [RQ-MLT-003, RQ-MLT-011]
+        virtual void onMultiPatchChanged() {/* the same */}
+        /// The name of a single patch was read, or changed. [RQ-MLT-005]
+        virtual void onSinglePatchNameChanged(int /*number*/) {/* the same */}
     };
 
     /// Applies the persisted MIDI settings to the controller (device

@@ -10,6 +10,7 @@
 #include "ModeTabs.hpp"
 #include "VfdDisplayHelper.hpp"
 #include "ModMatrixPanel.hpp"
+#include "MultiPanel.hpp"
 #include "PageFamilyBlock.hpp"
 #include "PianoWindow.hpp"
 #include "XplorerLookAndFeel.hpp"
@@ -128,6 +129,11 @@ namespace xplorer::app
         void onSendingProgress(int done, int total) override;
         void onProjectSoundDiffers(int programNumber) override;
         void onMultiModeChanged() override; // [RQ-MLT-002]
+        void onMultiPatchChanged() override; // [RQ-MLT-003, RQ-MLT-011]
+        void onSinglePatchNameChanged(int number) override; // [RQ-MLT-005]
+
+        void createMultiPanel();
+        void showEditor(EditorMode mode);
 
         void openSettingsDialog();
         void showSettingsWindow();
@@ -265,6 +271,8 @@ namespace xplorer::app
         };
         LedPanelComponent _midiLed;
         EditorMode _shownMode = EditorMode::Single; // [RQ-MLT-001]
+        std::unique_ptr<MultiPanel> _multiPanel; ///< none in a plugin [RQ-MLT-015]
+        std::vector<juce::Component*> _singleControls; ///< those that it replaces [DEC-MLT-013]
         juce::Component _shield; // takes the clicks while the session is busy [RQ-VST-025]
     };
 
