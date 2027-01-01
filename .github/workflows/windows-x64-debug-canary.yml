@@ -28,6 +28,11 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels the build of the previous one. [RQ-BLD-034]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows-x64-debug-canary:
     name: windows x64 Debug (canary)

@@ -28,6 +28,11 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels the build of the previous one. [RQ-BLD-034]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux-x64-release-canary:
     name: linux x64 Release (canary)
