@@ -88,6 +88,7 @@ was unchanged.
 ## Echo of the messages received
 The Xpander sends back each page select, mode button and program change that it receives, the same bytes, and adds the page select of the mode entered.
 For each page edit received it sends `F0 10 02 0A 00 F7`, without content: this is the short message seen before.
+Limit: the state of the ECHO option of the Xpander was not noted, so the cause of these returns is not known.
 
 ## Message of the plus key
 Multi patch 10 selected, `F0 10 02 0E 04 F7` sent: the screen showed 11. So `04` is + and `08` is -.

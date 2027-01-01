@@ -28,4 +28,5 @@ The dump of the Xpander and its messages in multi mode, both ways, are measured 
 3. Can the cursor of the name be moved from outside?
 4. Which delay is enough? Only 100 ms was tried in multi mode; single mode: wrong at 20 and 30 ms on this virtual machine (FACT-MSR-007).
 5. Why did single patch 00 change during the check (FACT-MSR-070)? It never was the target of a message.
-6. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
+6. Do the messages sent still come back with ECHO off (FACT-MSR-068)?
+7. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.

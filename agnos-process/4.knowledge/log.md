@@ -39,3 +39,6 @@ the messages page and the check program.
 ## [2027-01-01] ingest | Messages accepted by the Xpander
 Check program on the real Xpander: FACT-MSR-055 to FACT-MSR-070 (TASK-MLT-008). Every multi setting is accepted from outside, by movement or by value; only the name
 depends on the cursor. Open: single patch 00 changed by 2 values without being a target.
+
+## [2027-01-01] query | ECHO option
+Asked by the owner. ECHO does not concern system exclusive (FACT-MID-019); following the panel needs SYSTEMX. The word "echo" was ambiguous in the messages page.

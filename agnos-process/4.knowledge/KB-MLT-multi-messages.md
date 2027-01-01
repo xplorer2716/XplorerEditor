@@ -41,7 +41,10 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **A knob gives only its movement** (FACT-MSR-042): to follow the panel, the editor must start from the right values and add the movements within the limits.
 - **The value itself can be sent** for every multi setting (FACT-MSR-065): the editor need not know the former one. This is the simplest way.
 - **The name is edited at the cursor of the Xpander** (FACT-MSR-066), whose place is unknown to the editor. A dump of the whole patch is surer for the name.
-- **Each message sent comes back** (FACT-MSR-068): the editor must not take the echo for a gesture on the panel. The echo of an edit has no content.
+- **Each message sent comes back** (FACT-MSR-068): the editor must not take the echo for a gesture on the panel. The return of an edit has no content.
+  Not to be confused with the **ECHO option**, which sends back what comes in **except** system exclusive (FACT-MID-019), and which the user manual of Xplorer asks to
+  leave off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019), not ECHO. The returns of SysEx thus come probably from SYSTEMX, those of
+  program changes from ECHO or PATCH: to settle by a trial with ECHO off.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
 - **Comparison**: MULTI sent in multi mode on an edited patch compares it with the stored one; the Xpander then refuses a store and a change of patch
