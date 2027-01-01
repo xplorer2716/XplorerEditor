@@ -15,6 +15,7 @@ using namespace xplorer;
 namespace
 {
     constexpr auto SYNTH_OUT = "Synth Out";
+    constexpr auto SYNTH_IN = "Synth In";
     constexpr int PATCHES = 3;
 
     class TestedApplication final : public app::XplorerApplication
@@ -35,9 +36,11 @@ namespace
             auto ports = std::make_unique<common::midi::MockMidiBackend>();
             backend = ports.get();
             backend->addOutputDevice(SYNTH_OUT);
+            backend->addInputDevice(SYNTH_IN); // a reception needs it [RQ-GUI-084]
             auto service = std::make_unique<settings::InMemorySettingsService>();
             auto chosen = service->allUsersSettings();
             chosen.midiConfig.synthOutputDeviceName = SYNTH_OUT;
+            chosen.midiConfig.synthInputDeviceName = SYNTH_IN;
             service->saveSettings(chosen);
             auto made = std::make_unique<app::Session>(std::move(ports), std::move(service), loop, "TEST");
             session = made.get();

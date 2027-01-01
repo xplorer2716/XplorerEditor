@@ -142,11 +142,14 @@ namespace xplorer::controller
             return true;
         }
 
-        void writeAllBytes(const std::filesystem::path& path, std::span<const std::uint8_t> bytes)
+        /// False when the file cannot be written. [RQ-GUI-084]
+        [[nodiscard]] bool writeAllBytes(const std::filesystem::path& path, std::span<const std::uint8_t> bytes)
         {
             std::ofstream stream(path, std::ios::binary | std::ios::trunc);
             stream.write(reinterpret_cast<const char*>(bytes.data()),
                          static_cast<std::streamsize>(bytes.size()));
+            stream.close();
+            return stream.good();
         }
     }
 
@@ -364,6 +367,7 @@ namespace xplorer::controller
             return false;
         }
         const auto data = message.toBytes();
+        bool isWritten = true;
         if (isSinglePatchDataDump)
         {
             _allDataDumpRequestState.singlePatches().emplace_back(XpanderTone::getNameFromByteArray(data), data);
@@ -382,11 +386,12 @@ namespace xplorer::controller
                         midiapp::service::trimTrailingSpaces(name),
                         midiapp::service::SYSEX_FILE_EXTENSION_WITH_DOT,
                         _allDataDumpRequestState.destination());
-                    writeAllBytes(std::filesystem::path(_allDataDumpRequestState.destination()) / filename,
-                                  bytes);
+                    isWritten = writeAllBytes(
+                                    std::filesystem::path(_allDataDumpRequestState.destination()) / filename, bytes)
+                                && isWritten;
                 }
             }
-            notifyAllDataDumpRequestProgressionEvent();
+            notifyAllDataDumpRequestProgressionEvent(isWritten);
         }
         else if (_allDataDumpRequestState.receptionMode() == AllDataDumpRequestState::Mode::All)
         {
@@ -407,8 +412,10 @@ namespace xplorer::controller
                     stream.write(reinterpret_cast<const char*>(bytes.data()),
                                  static_cast<std::streamsize>(bytes.size()));
                 }
+                stream.close();
+                isWritten = stream.good();
             }
-            notifyAllDataDumpRequestProgressionEvent();
+            notifyAllDataDumpRequestProgressionEvent(isWritten);
         }
         return true;
     }

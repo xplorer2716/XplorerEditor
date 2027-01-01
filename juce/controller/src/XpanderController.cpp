@@ -261,6 +261,7 @@ namespace xplorer::controller
     // frame interleaves with the dump exchange. [RQ-CTL-005]
     void XpanderController::backupAllDataDumpToFile(const std::string& fileName)
     {
+        requireSynthPorts();
         if (_allDataDumpRequestState.isWaitingForAllDataDumpRequest())
         {
             throw ToneException("An \"all data dump request\" is already in progress.");
@@ -279,17 +280,41 @@ namespace xplorer::controller
         }
     }
 
+    // Without them no answer can come, and the wait would never end. [RQ-GUI-084]
+    void XpanderController::requireSynthPorts() const
+    {
+        const auto& midi = settings().midiConfig;
+        if (!verifySynthOutputDevice())
+        {
+            throw ToneException("The MIDI output of the synthesizer is not open: \"" + midi.synthOutputDeviceName
+                                + "\". Check the MIDI interface and the settings.");
+        }
+        if (!verifySynthInputDevice())
+        {
+            throw ToneException("The MIDI input of the synthesizer is not open: \"" + midi.synthInputDeviceName
+                                + "\". Check the MIDI interface and the settings.");
+        }
+    }
+
+    // [RQ-GUI-084]
+    bool XpanderController::isReceivingAllDataDump() const
+    {
+        return _allDataDumpRequestState.isWaitingForAllDataDumpRequest();
+    }
+
+    // [RQ-GUI-084]
+    void XpanderController::cancelAllDataDump()
+    {
+        _allDataDumpRequestState.setWaitingForAllDataDumpRequest(false);
+    }
+
     // Same all-data-dump request as backupAllDataDumpToFile, but the state
     // machine is told to split the reply into one .syx file per patch instead
     // of writing a single bank file. The only difference is the Mode passed to
     // initialize(). [RQ-CTL-004]
     void XpanderController::getSingleTonesFromSynth(const std::string& destinationFolder)
     {
-        if (!verifySynthOutputDevice())
-        {
-            throw ToneException("Unable to open MIDI device "
-                                + settings().midiConfig.synthOutputDeviceName);
-        }
+        requireSynthPorts();
         if (!std::filesystem::is_directory(destinationFolder))
         {
             throw ToneException("Destination folder " + destinationFolder + " does not exist."); // [RQ-BUG-006]
@@ -1161,14 +1186,15 @@ namespace xplorer::controller
         }
     }
 
-    void XpanderController::notifyAllDataDumpRequestProgressionEvent()
+    void XpanderController::notifyAllDataDumpRequestProgressionEvent(bool isWritten)
     {
         if (_allDataDumpProgressionHandler)
         {
             const AllDataDumpProgressionEvent event{
                 _allDataDumpRequestState.isWaitingForAllDataDumpRequest(),
                 static_cast<int>(_allDataDumpRequestState.singlePatches().size()),
-                static_cast<int>(_allDataDumpRequestState.multiPatches().size())};
+                static_cast<int>(_allDataDumpRequestState.multiPatches().size()),
+                isWritten};
             postEvent([handler = _allDataDumpProgressionHandler, event] { handler(event); });
         }
     }

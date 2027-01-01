@@ -917,6 +917,40 @@ SCENARIO("Restore all-data dump paces frames and reports progression", "[RQ-CTL-
     }
 }
 
+SCENARIO("A reception is refused without the ports of the synth, and can be given up", "[RQ-GUI-084]")
+{
+    const auto file = (std::filesystem::temp_directory_path() / "xpl_ctl_no_answer.syx").string();
+    const auto folder = std::filesystem::temp_directory_path().string();
+    for (const bool isOutputClosed : {true, false})
+    {
+        GIVEN(std::string("the ") + (isOutputClosed ? "output" : "input") + " of the synth closed")
+        {
+            Fixture f;
+            f.controller.closeMidiDevices();
+            REQUIRE((isOutputClosed ? f.controller.setSynthInputDevice(SYNTH_IN)
+                                    : f.controller.setSynthOutputDevice(SYNTH_OUT)));
+            WHEN("a backup, then the single patches, are asked")
+            {
+                CHECK_THROWS(f.controller.backupAllDataDumpToFile(file));
+                CHECK_THROWS(f.controller.getSingleTonesFromSynth(folder));
+                THEN("nothing is waited for") { CHECK_FALSE(f.controller.isReceivingAllDataDump()); }
+            }
+        }
+    }
+    GIVEN("a backup without answer")
+    {
+        Fixture f;
+        f.controller.backupAllDataDumpToFile(file);
+        REQUIRE(f.controller.isReceivingAllDataDump());
+        CHECK_THROWS(f.controller.backupAllDataDumpToFile(file));
+        WHEN("it is given up")
+        {
+            f.controller.cancelAllDataDump();
+            THEN("a new one can be asked") { CHECK_NOTHROW(f.controller.backupAllDataDumpToFile(file)); }
+        }
+    }
+}
+
 SCENARIO("Get-all-patches writes one file per received dump", "[RQ-CTL-004]")
 {
     GIVEN("a controller asked to fetch all single tones")

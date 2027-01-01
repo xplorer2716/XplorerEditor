@@ -84,6 +84,10 @@ namespace xplorer::controller
         void restoreAllDataDumpToSynth(const std::string& fileName,
                                        const std::function<void(int, int)>& progressionAction);
         void getSingleTonesFromSynth(const std::string& destinationFolder);
+        /// True from the request of the whole memory to its last patch. [RQ-GUI-084]
+        [[nodiscard]] bool isReceivingAllDataDump() const;
+        /// Gives up a reception: nothing is written. [RQ-GUI-084]
+        void cancelAllDataDump();
         void storeSinglePatchToSynth(int programNumber);
         void sendProgramChangeAndGetSinglePatchFromSynth(int programNumber);
         void increaseCurrentProgramNumber();
@@ -244,7 +248,8 @@ namespace xplorer::controller
         void notifyPageChangeEvent(int page, int subPage);
         void notifyModulationEntryChangeEvent(const model::ModulationMatrixEntry& entry, int entryNumber,
                                               EnumModulationParameter parameter);
-        void notifyAllDataDumpRequestProgressionEvent();
+        void notifyAllDataDumpRequestProgressionEvent(bool isWritten = true);
+        void requireSynthPorts() const;
         void notifyMidiDataSendReceiveEvent(EnumMidiDevice device);
 
         // Held during each edit of the matrix image: without it, an automated

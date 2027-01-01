@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "../support/Clicker.hpp"
 #include "../support/MessageLoop.hpp"
 #include "MainComponent.hpp"
 #include "VfdDisplayHelper.hpp"
@@ -76,6 +77,16 @@ namespace
         std::vector<std::uint8_t> patch;
         juce::TemporaryFile bank{".syx"};
     };
+
+    /// What the synthesizer answers to the request of its whole memory.
+    void sendMemory(Fixture& f, int singleCount, int multiCount)
+    {
+        const std::vector<std::uint8_t> multi{0xF0, 0x10, 0x02, 0x01, 0x01, 0x00, 0xF7};
+        for (int i = 0; i < singleCount + multiCount; ++i)
+        {
+            f.backend->injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(i < singleCount ? f.patch : multi));
+        }
+    }
 
     /// The first lines seen on the display until the session is idle.
     std::vector<juce::String> followed(Fixture& f)
@@ -216,5 +227,83 @@ SCENARIO("A bank received is followed on the display, and the panel stays usable
             }
         }
         folder.getFile().deleteRecursively();
+    }
+}
+
+SCENARIO("A backup is followed from its request to its file", "[RQ-GUI-084]")
+{
+    GIVEN("an application that has asked for the whole memory")
+    {
+        Fixture f(app::Product::Application);
+        const auto idle = f.display();
+        const auto file = f.bank.getFile();
+        f.window->backupBank(file.getFullPathName().toStdString());
+        CHECK(f.display()[0] == "RECEIVING BANK 0/200");
+
+        WHEN("every patch arrives")
+        {
+            sendMemory(f, 100, 99);
+            f.loop->deliver();
+            CHECK(f.display()[0] == "RECEIVING BANK 199/200");
+            CHECK_FALSE(file.exists());
+            sendMemory(f, 0, 1);
+            f.loop->deliver();
+            testing::Clicker user("OK");
+            user.act();
+
+            THEN("the file holds them, a message names it, and the patch is shown again")
+            {
+                CHECK(file.getSize() == static_cast<juce::int64>(100 * f.patch.size() + 100 * 7));
+                CHECK(user.text.contains("200"));
+                CHECK(user.text.contains(file.getFullPathName()));
+                CHECK(f.display() == idle);
+            }
+        }
+    }
+}
+
+SCENARIO("A backup without answer is given up", "[RQ-GUI-084]")
+{
+    GIVEN("a synthesizer that stops after three patches")
+    {
+        constexpr int LONGER_THAN_THE_SILENCE = 15000;
+        Fixture f(app::Product::Application);
+        const auto idle = f.display();
+        const auto file = f.bank.getFile();
+        f.window->backupBank(file.getFullPathName().toStdString());
+        sendMemory(f, 3, 0);
+        f.loop->deliver();
+
+        WHEN("the silence lasts")
+        {
+            testing::Clicker user("OK", LONGER_THAN_THE_SILENCE);
+            user.act();
+
+            THEN("a message says it, no file is written, and a new backup can be asked")
+            {
+                CHECK(user.text.contains("3/200"));
+                CHECK_FALSE(file.exists());
+                CHECK(f.display() == idle);
+                CHECK_NOTHROW(f.session->controller().backupAllDataDumpToFile(file.getFullPathName().toStdString()));
+            }
+        }
+    }
+}
+
+SCENARIO("A backup that cannot be written is not said complete", "[RQ-GUI-084]")
+{
+    GIVEN("a file in a folder that does not exist")
+    {
+        Fixture f(app::Product::Application);
+        f.window->backupBank(f.bank.getFile().getChildFile("bank.syx").getFullPathName().toStdString());
+
+        WHEN("every patch arrives")
+        {
+            sendMemory(f, 100, 100);
+            f.loop->deliver();
+            testing::Clicker user("OK");
+            user.act();
+            THEN("the message says that it is not written") { CHECK(user.text.contains("could not be written")); }
+        }
     }
 }

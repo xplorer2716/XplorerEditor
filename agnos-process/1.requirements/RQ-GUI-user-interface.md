@@ -171,13 +171,23 @@ Long operations (all-data dump backup/restore, get-all-patches) shall run off th
   - WHILE a bank is **sent**, the panel, the shortcut buttons, the menus and their keys SHALL have no effect; the window can still be moved, resized and minimised, but not closed (RQ-GUI-085). The former window of the application, modal, blocked them already; that of a reception did not.
   - WHILE a bank is **received**, edits stay possible, as today: the synthesizer can stop answering, and a blocked panel would then stay so. Only the advice is shown.
 - **End**: WHEN the transfer ends, the VFD SHALL show the program and the name of the patch again. IF it fails, THEN the reason SHALL be shown in a message, as today.
-- **Cancellation**: none, as today.
+- **Reception** (amended 2027-01-01, owner report: a backup without answer showed nothing and blocked the next one):
+  - **Start**: WHEN the request is sent, the VFD SHALL show the count 0 at once, before any answer.
+  - **Closed port**: IF the MIDI input or output of the synthesizer is not open, THEN the application SHALL say so in a message and wait for nothing.
+  - **Success**: WHEN every patch is received and written, a message SHALL give the file or the folder.
+  - **Silence**: IF nothing is received for 10 s, THEN the application SHALL give up, write no file, give the number received in a message, and accept a new request.
+  - **Writing**: IF a file cannot be written, THEN a message SHALL say so instead of the success.
+- **Cancellation**: none by the user, as today.
 - **Rationale**: owner decision of 2026-12-30: one display for both products, and no window over that of a host.
 - **Priority**: Should
 - **Acceptance Criteria**:
   - Given a bank file of three patches, When its restoration is confirmed in the application, then in the plugin, Then each one shows 1/3, 2/3 and 3/3 on its VFD, opens no window, and shows the patch again at the end.
   - Given a restoration in progress, When the user clicks a knob or uses a menu key, Then nothing changes.
   - Given a reception in progress, When the synthesizer stops answering, Then the panel can still be used.
+  - Given a backup asked, When nothing is received yet, Then the VFD shows `RECEIVING BANK 0/200`.
+  - Given 100 single and 100 multi patches received, When the last one comes, Then the file holds them all, a message names it and the VFD shows the patch again.
+  - Given a backup without answer, When 10 s have passed, Then a message says so, no file is written and a new backup can be asked.
+  - Given a closed port of the synthesizer, When a backup is asked, Then a message says so and a new backup can be asked.
   - Given any count from 0 to the total, When the lines are made, Then each one holds in 22 characters.
 - **Dependencies**: RQ-GUI-020, RQ-GUI-026, RQ-GUI-049, RQ-DSN-* (VFD, ADR-JUC-023), RQ-VST-025; ADR-VST-001 (DEC-VST-014)
 

@@ -88,6 +88,8 @@ namespace xplorer::app
         // juce::AlertWindow::showOkCancelBox reports the first (OK) button as
         // 1 and the cancel button as 0. [RQ-QLT-007]
         constexpr int MODAL_RESULT_FIRST_BUTTON = 1;
+        // Without a message of the synth for so long, a reception is given up. [RQ-GUI-084]
+        constexpr int RECEPTION_SILENCE_MILLISECONDS = 10000;
 
         // Base of the JUCE radio-group ids handed to the page-family blocks,
         // one per family. Any value clear of the groups other components use
@@ -1490,16 +1492,7 @@ namespace xplorer::app
                 {
                     return;
                 }
-                _isWholeBankAsked = true;
-                try
-                {
-                    _controller.backupAllDataDumpToFile(file.getFullPathName().toStdString()); // [RQ-CTL-005]
-                }
-                catch (const std::exception& e)
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "All data dump backup", e.what());
-                }
+                backupBank(file.getFullPathName().toStdString());
             });
     }
 
@@ -1621,16 +1614,7 @@ namespace xplorer::app
                 {
                     return;
                 }
-                _isWholeBankAsked = false;
-                try
-                {
-                    _controller.getSingleTonesFromSynth(folder.getFullPathName().toStdString()); // [RQ-CTL-004]
-                }
-                catch (const std::exception& e)
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "Single patches", e.what());
-                }
+                receiveSinglePatches(folder.getFullPathName().toStdString());
             });
     }
 
@@ -1645,19 +1629,79 @@ namespace xplorer::app
         _vfd->displayCharacters(line1, line2);
     }
 
+    // [RQ-CTL-005, RQ-GUI-084]
+    void MainComponent::backupBank(const std::string& path)
+    {
+        receive({"All data dump backup", "RECEIVING BANK",
+                 model::constants::SINGLE_TONES_MAX_COUNT + model::constants::MULTI_PATCHES_MAX_COUNT, path},
+                [this](const std::string& file) { _controller.backupAllDataDumpToFile(file); });
+    }
+
+    // [RQ-CTL-004, RQ-GUI-084]
+    void MainComponent::receiveSinglePatches(const std::string& folder)
+    {
+        receive({"Single patches", "RECEIVING", model::constants::SINGLE_TONES_MAX_COUNT, folder},
+                [this](const std::string& destination) { _controller.getSingleTonesFromSynth(destination); });
+    }
+
+    // The display tells the request at once: the synth can take its time, or
+    // never answer. [RQ-GUI-026, RQ-GUI-084]
+    void MainComponent::receive(Reception reception, const std::function<void(const std::string&)>& request)
+    {
+        try
+        {
+            request(reception.destination);
+        }
+        catch (const std::exception& e)
+        {
+            juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, reception.title, e.what());
+            return;
+        }
+        _reception = std::move(reception);
+        _vfd->showTransfer(_reception.transfer, 0, _reception.total);
+        _receptionSilence.startTimer(RECEPTION_SILENCE_MILLISECONDS);
+    }
+
     // A bank being received, message after message. The panel stays usable: the
     // synth can stop answering. [RQ-GUI-026, RQ-GUI-084]
     void MainComponent::onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event)
     {
-        const int received = event.singlePatchCount + event.multiPatchCount;
-        const int total = model::constants::SINGLE_TONES_MAX_COUNT
-                          + (_isWholeBankAsked ? model::constants::MULTI_PATCHES_MAX_COUNT : 0);
-        if (!event.isWaitingForAllDataDumpRequest || received >= total)
+        if (event.isWaitingForAllDataDumpRequest)
         {
-            _vfd->showToneInfo();
+            if (_controller.isReceivingAllDataDump()) // else ended or given up since
+            {
+                _reception.received = event.singlePatchCount + event.multiPatchCount;
+                _vfd->showTransfer(_reception.transfer, _reception.received, _reception.total);
+                _receptionSilence.startTimer(RECEPTION_SILENCE_MILLISECONDS);
+            }
             return;
         }
-        _vfd->showTransfer(_isWholeBankAsked ? "RECEIVING BANK" : "RECEIVING", received, total);
+        _receptionSilence.stopTimer();
+        _vfd->showToneInfo();
+        const juce::String destination(juce::CharPointer_UTF8(_reception.destination.c_str()));
+        juce::AlertWindow::showMessageBoxAsync(
+            event.isWritten ? juce::MessageBoxIconType::InfoIcon : juce::MessageBoxIconType::WarningIcon,
+            _reception.title,
+            event.isWritten ? juce::String(_reception.total) + " patches saved in:\n" + destination
+                            : "The patches were received but could not be written in:\n" + destination);
+    }
+
+    // [RQ-GUI-084]
+    void MainComponent::giveUpReception()
+    {
+        _receptionSilence.stopTimer();
+        if (!_controller.isReceivingAllDataDump())
+        {
+            return; // its last patch came meanwhile
+        }
+        _controller.cancelAllDataDump();
+        _vfd->showToneInfo();
+        juce::AlertWindow::showMessageBoxAsync(
+            juce::MessageBoxIconType::WarningIcon, _reception.title,
+            "The synthesizer sends nothing more: " + juce::String(_reception.received) + "/"
+                + juce::String(_reception.total)
+                + " patches received, nothing was saved.\nCheck that it is on, its MIDI cables, and that SYSTEMX is "
+                  "selected in its MIDI ENABLES page.");
     }
 
     // Uniform scale, aspect ratio preserved, canvas centred. [RQ-GUI-005, RQ-VST-019]

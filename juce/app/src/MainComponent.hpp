@@ -84,7 +84,23 @@ namespace xplorer::app
         /// confirmed. [RQ-GUI-026, RQ-GUI-084]
         void restoreBank(const std::string& path);
 
+        /// Receives the whole memory of the synth into a file. [RQ-CTL-005, RQ-GUI-084]
+        void backupBank(const std::string& path);
+        /// Receives its single patches, one file each. [RQ-CTL-004, RQ-GUI-084]
+        void receiveSinglePatches(const std::string& folder);
+
     private:
+        /// What is being received: its events do not say. [RQ-GUI-084]
+        struct Reception
+        {
+            juce::String title = "Single patches"; ///< of its messages
+            juce::String transfer = "RECEIVING";   ///< on the VFD
+            int total = model::constants::SINGLE_TONES_MAX_COUNT;
+            std::string destination;
+            int received = 0;
+        };
+        void receive(Reception reception, const std::function<void(const std::string&)>& request);
+        void giveUpReception();
         void placeFixedBlockControls();
         void placeStaticLabels();
         void createPageFamilyBlocks();
@@ -198,9 +214,8 @@ namespace xplorer::app
         std::map<std::string, std::function<void()>, std::less<>> _shortcutActions;
         std::unique_ptr<juce::FileChooser> _fileChooser;
         std::unique_ptr<PianoWindow> _pianoWindow;
-        // What the bank being received holds, multi patches included or not:
-        // its events do not say. [RQ-GUI-084]
-        bool _isWholeBankAsked = false;
+        Reception _reception;
+        juce::TimedCallback _receptionSilence{[this] { giveUpReception(); }}; // [RQ-GUI-084]
 
         // MIDI traffic LED panel (LedPanelControl port): three round lamps —
         // automation-in green, synth-in blue, synth-out red — each holding

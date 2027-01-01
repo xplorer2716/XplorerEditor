@@ -54,5 +54,6 @@ namespace xplorer::controller
         bool isWaitingForAllDataDumpRequest;
         int singlePatchCount;
         int multiPatchCount;
+        bool isWritten; ///< false when a file could not be [RQ-GUI-084]
     };
 }

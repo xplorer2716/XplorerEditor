@@ -121,6 +121,10 @@ A switch at the back of the synthesizer protects its memory. Turn the protection
 first tries, set up the application as explained below, then choose **Tools > Backup/Restore... > Backup all data**. You get a file with
 all your single and multi patches. Keep it.
 
+It takes about 20 seconds. The display counts the patches received, then a message gives the name of the file: the backup is done only
+then. If the synthesizer sends nothing for 10 seconds, Xplorer gives up and says so. The most common cause is SYSTEMX, which the
+synthesizer can turn off when it is switched on or reset.
+
 ## Understand the MIDI ports
 
 This is the part where most people get lost. Take two minutes to read it: the rest is easy afterwards.
