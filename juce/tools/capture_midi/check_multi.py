@@ -332,7 +332,12 @@ def main():
     options = parser.parse_args()
 
     import mido
-    options.folder.mkdir(parents=True)
+    for name, known in ((options.input, mido.get_input_names()), (options.output, mido.get_output_names())):
+        if name not in known:
+            parser.error(f"unknown port \"{name}\". Ports: {', '.join(known)}")
+    options.folder.mkdir(parents=True, exist_ok=True)
+    if any(options.folder.iterdir()):
+        parser.error(f"{options.folder} is not empty")
     with mido.open_input(options.input) as source, mido.open_output(options.output) as target, \
             open(options.folder / "messages.txt", "w", encoding="utf-8", newline="\n") as stream:
 
