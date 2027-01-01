@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.CUT_DEPLOYMENT }}
+          token: ${{ secrets.XPLORER_CUT_DEPLOYMENT }}
 
       # workflow_dispatch offers every branch in the picker, and production is
       # cut from main alone. Refusing here is cheaper than discovering it from
