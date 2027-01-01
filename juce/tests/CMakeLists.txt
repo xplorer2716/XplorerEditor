@@ -113,6 +113,13 @@ target_link_libraries(xpl_tests_app PRIVATE
     xpl_app_core xpl::warnings Catch2::Catch2WithMain)
 catch_discover_tests(xpl_tests_app)
 
+# Run by hand, with a real Xpander; no window needed. [RQ-TST-012]
+if(XPL_BUILD_HARDWARE_VALIDATION)
+    add_executable(xpl_multi_hardware_check hardware/MultiHardwareCheck.cpp)
+    target_link_libraries(xpl_multi_hardware_check PRIVATE
+        xpl_controller xpl_midi_juce xpl::warnings)
+endif()
+
 # Real-metrics combo-box fit check. Needs JUCE graphics and the embedded font,
 # so it only exists in an app-enabled build; the headless layer keeps its
 # JUCE-free coverage untouched. This is what makes the RQ-GUI-047 fit promise

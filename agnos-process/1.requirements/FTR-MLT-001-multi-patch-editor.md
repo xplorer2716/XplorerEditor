@@ -56,7 +56,8 @@ patch also holds the zones and one vibrato.
   - Given the default number 12, When MULTI is entered for the first time, Then multi patch 12 is selected on the Xpander, read and shown.
   - Given an edit not stored, When the user goes to SINGLE then back to MULTI, Then no patch is selected and the tab still shows the edit.
   - Given the number 99, When the user presses +, Then multi patch 0 is selected.
-  - Given no answer, When the wait ends, Then the user is told and the former values stay.
+  - Given a patch selected and not read yet, When a setting is changed, Then it is refused: the answer would erase it.
+  - Given no answer, When the wait ends, after 5 seconds, Then the user is told and the former values stay.
 - **Dependencies**: RQ-MLT-014, RQ-MLT-020, RQ-CTL-007
 
 ### RQ-MLT-020: Default multi patch number

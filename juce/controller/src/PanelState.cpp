@@ -9,19 +9,19 @@ namespace xplorer::controller
         if ((buttons & SINGLE_BUTTON) != 0)
         {
             _mode = Mode::Single;
-            _isVoiceSelected = false;
+            _voiceButtons = 0;
             _isComparing = false;
         }
         else if ((buttons & MULTI_BUTTON) != 0)
         {
-            const bool hasNothingToLeave = _mode == Mode::Multi && !_isVoiceSelected;
+            const bool hasNothingToLeave = _mode == Mode::Multi && !isVoiceSelected();
             _isComparing = hasNothingToLeave && !_isComparing && isEdited;
             _mode = Mode::Multi;
-            _isVoiceSelected = false;
+            _voiceButtons = 0;
         }
         else if ((buttons & VOICE_BUTTONS) != 0 && _mode == Mode::Multi)
         {
-            _isVoiceSelected = true;
+            _voiceButtons = buttons & VOICE_BUTTONS;
             _isComparing = false;
         }
     }
@@ -36,6 +36,6 @@ namespace xplorer::controller
             case Mode::Single: return {MULTI_BUTTON};
             case Mode::Multi: break;
         }
-        return _isVoiceSelected || _isComparing ? std::vector{MULTI_BUTTON} : std::vector<int>{};
+        return isVoiceSelected() || _isComparing ? std::vector{MULTI_BUTTON} : std::vector<int>{};
     }
 }

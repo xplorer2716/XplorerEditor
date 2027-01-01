@@ -1,6 +1,10 @@
-// [RQ-MLT-001, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-012, RQ-MLT-022,
-//  ADR-MLT-001 (DEC-MLT-004, DEC-MLT-005, DEC-MLT-006, DEC-MLT-007, DEC-MLT-008)]
+// [RQ-MLT-001, RQ-MLT-002, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-011,
+//  RQ-MLT-012, RQ-MLT-014, RQ-MLT-017, RQ-MLT-022,
+//  ADR-MLT-001 (DEC-MLT-004 to DEC-MLT-009)]
 #include "xplorer/controller/MultiPatchEditor.hpp"
+
+#include "midiapp/model/ToneIO.hpp"
+#include "xpl/util/EnumUtils.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -36,6 +40,12 @@ namespace xplorer::controller
             return message[LOW_INDEX] | message[LOW_INDEX + 1] << 7;
         }
 
+        // 8 bits with their sign, in two bytes, bits 0 to 6 first. [FACT-MID-075]
+        int signedValue(std::uint8_t low, std::uint8_t high)
+        {
+            return static_cast<std::int8_t>(static_cast<std::uint8_t>(low | high << 7));
+        }
+
         int wrapped(int number)
         {
             constexpr int COUNT = model::constants::MULTI_PATCHES_MAX_COUNT;
@@ -43,10 +53,28 @@ namespace xplorer::controller
         }
     }
 
+    // [RQ-MLT-015]
+    void MultiPatchEditor::setEnabled(bool isEnabled)
+    {
+        const std::lock_guard lock(_mutex);
+        _isEnabled = isEnabled;
+    }
+
+    // [RQ-MLT-017]
+    bool MultiPatchEditor::isActive() const
+    {
+        const std::lock_guard lock(_mutex);
+        return _isEnabled && _panel.mode() == Mode::Multi;
+    }
+
     // [RQ-MLT-001, RQ-MLT-003, RQ-MLT-020]
     void MultiPatchEditor::enterMulti()
     {
         const std::lock_guard lock(_mutex);
+        if (!_isEnabled)
+        {
+            return;
+        }
         Steps steps;
         if (_number.has_value())
         {
@@ -67,13 +95,17 @@ namespace xplorer::controller
     void MultiPatchEditor::enterSingle()
     {
         const std::lock_guard lock(_mutex);
-        if (_panel.mode() == Mode::Single)
+        if (!_isEnabled || _panel.mode() == Mode::Single)
         {
             return;
         }
+        // At once, and not at the next tick: an edit of the single patch made from
+        // now on is scanned before. [RQ-MLT-010, DEC-MLT-006]
+        collectChanges();
         Steps steps;
         addButton(steps, PanelState::SINGLE_BUTTON);
         send(std::move(steps));
+        emptyOutbox();
     }
 
     // [RQ-MLT-001]
@@ -87,6 +119,10 @@ namespace xplorer::controller
     void MultiPatchEditor::selectPatch(int number)
     {
         const std::lock_guard lock(_mutex);
+        if (!_isEnabled)
+        {
+            return;
+        }
         forgetChanges();
         Steps steps;
         addSelection(steps, wrapped(number));
@@ -101,11 +137,29 @@ namespace xplorer::controller
     }
 
     // [RQ-MLT-010]
-    void MultiPatchEditor::setValue(const std::string& settingName, int value)
+    bool MultiPatchEditor::setValue(const std::string& settingName, int value)
     {
         const std::lock_guard lock(_mutex);
+        if (!_isEnabled || isWaitingForDump())
+        {
+            return false; // the answer would erase it here, and not in the Xpander
+        }
         _patch.setValue(settingName, value);
         _isEdited = true;
+        return true;
+    }
+
+    // [RQ-MLT-003]
+    bool MultiPatchEditor::isLoading() const
+    {
+        const std::lock_guard lock(_mutex);
+        return isWaitingForDump();
+    }
+
+    // [RQ-MLT-003]
+    bool MultiPatchEditor::isWaitingForDump() const
+    {
+        return _awaited.has_value() && Clock::now() < _awaited->until;
     }
 
     // [RQ-MLT-013]
@@ -117,9 +171,13 @@ namespace xplorer::controller
 
     // The dump holds the edits that wait: they are not sent after it. Those
     // already in the queue leave before. [RQ-MLT-012, DEC-MLT-008]
-    void MultiPatchEditor::store(int number)
+    bool MultiPatchEditor::store(int number)
     {
         const std::lock_guard lock(_mutex);
+        if (!_isEnabled || isWaitingForDump())
+        {
+            return false;
+        }
         const int place = wrapped(number);
         Steps steps;
         addWayToMultiPatch(steps);
@@ -127,13 +185,18 @@ namespace xplorer::controller
         steps.push_back({MidiMessage::sysEx(_patch.toByteArray(place)), _link.settings().multiVoiceDelay});
         addSelection(steps, place);
         send(std::move(steps));
+        return true;
     }
 
     // [RQ-MLT-009]
-    void MultiPatchEditor::rename(std::string_view name)
+    bool MultiPatchEditor::rename(std::string_view name)
     {
+        if (isLoading())
+        {
+            return false;
+        }
         _patch.setName(name);
-        store(currentNumber());
+        return store(currentNumber());
     }
 
     // Only in multi mode: elsewhere, a page of this mode would receive nothing
@@ -141,6 +204,47 @@ namespace xplorer::controller
     void MultiPatchEditor::scanChanges()
     {
         const std::lock_guard lock(_mutex);
+        if (!_isEnabled || std::ranges::any_of(_outbox, [this](const Asked& each) { return each.tick == _tick; }))
+        {
+            return; // asked during this tick: an edit made before it can still wait for its scan
+        }
+        collectChanges();
+        emptyOutbox();
+    }
+
+    // [DEC-MLT-006]
+    void MultiPatchEditor::beginTick()
+    {
+        const std::lock_guard lock(_mutex);
+        ++_tick;
+    }
+
+    // [DEC-MLT-006]
+    void MultiPatchEditor::ask(std::unique_ptr<midiapp::model::AbstractParameter> entry)
+    {
+        _outbox.push_back({std::move(entry), _tick});
+    }
+
+    // [DEC-MLT-006]
+    bool MultiPatchEditor::isWaitingForTick() const
+    {
+        const std::lock_guard lock(_mutex);
+        return !_outbox.empty();
+    }
+
+    // [DEC-MLT-006]
+    void MultiPatchEditor::emptyOutbox()
+    {
+        for (auto& each : _outbox)
+        {
+            _link.enqueue(std::move(each.entry));
+        }
+        _outbox.clear();
+    }
+
+    // [RQ-MLT-010]
+    void MultiPatchEditor::collectChanges()
+    {
         if (_panel.mode() != Mode::Multi)
         {
             return;
@@ -161,7 +265,7 @@ namespace xplorer::controller
             }
             else
             {
-                _link.enqueue(entry.parameter->clone());
+                ask(entry.parameter->clone());
             }
         }
     }
@@ -196,10 +300,18 @@ namespace xplorer::controller
         // follows a change of mode. [FACT-MSR-085]
         steps.push_back({MidiMessage::channelMessage(ChannelCommand::ProgramChange, _link.midiChannel(), number),
                          isModeChanged ? settings.multiModeDelay : settings.multiVoiceDelay});
-        steps.push_back({makeRequestMessage(number), settings.multiVoiceDelay});
+        addRequest(steps, number);
+    }
+
+    // [RQ-MLT-003]
+    void MultiPatchEditor::addRequest(Steps& steps, int number)
+    {
+        steps.push_back({makeRequestMessage(number), _link.settings().multiVoiceDelay});
         _panel.patchLoaded();
         _number = number;
         _isEdited = false;
+        constexpr std::chrono::seconds LONGEST_ANSWER{5}; // the delays of a sequence included
+        _awaited = Awaited{number, Clock::now() + LONGEST_ANSWER};
     }
 
     // [DEC-MLT-006]
@@ -207,7 +319,7 @@ namespace xplorer::controller
     {
         if (!steps.empty())
         {
-            _link.enqueue(std::make_unique<MessageSequence>(std::move(steps)));
+            ask(std::make_unique<MessageSequence>(std::move(steps)));
         }
     }
 
@@ -230,5 +342,185 @@ namespace xplorer::controller
         {
             entry.parameter->setChanged(false);
         }
+    }
+
+    // --- from the Xpander [DEC-MLT-009] -----------------------------------------------
+
+    // The first time, the number that the Xpander holds is not known: the default
+    // one is selected, as from the tab. [RQ-MLT-002, RQ-MLT-003, FACT-MSR-044]
+    void MultiPatchEditor::receiveButtons(int buttons)
+    {
+        bool isModeChanged = false;
+        {
+            const std::lock_guard lock(_mutex);
+            if (!_isEnabled)
+            {
+                return;
+            }
+            const auto before = _panel.mode();
+            _panel.press(buttons, _isEdited);
+            isModeChanged = before != _panel.mode();
+            if (_panel.mode() == Mode::Multi && !_number.has_value())
+            {
+                Steps steps;
+                addSelection(steps, wrapped(_link.settings().defaultMultiPatchNumber));
+                send(std::move(steps));
+            }
+        }
+        if (isModeChanged)
+        {
+            _link.modeChanged();
+        }
+    }
+
+    // [RQ-MLT-011, FACT-MSR-044]
+    void MultiPatchEditor::receiveProgramChange(int number)
+    {
+        {
+            const std::lock_guard lock(_mutex);
+            if (!_isEnabled)
+            {
+                return;
+            }
+            if (_panel.isVoiceSelected())
+            {
+                for (int voice = 1; voice <= model::XpanderMultiPatch::VOICE_COUNT; ++voice)
+                {
+                    if (_panel.isVoiceSelected(voice))
+                    {
+                        _patch.setValueUnchanged(model::voiceSetting(voice, "PATCH"), number);
+                        _isEdited = true;
+                    }
+                }
+            }
+            else
+            {
+                askSelected(wrapped(number));
+            }
+        }
+        _link.patchChanged();
+    }
+
+    // [RQ-MLT-011, FACT-MSR-069]
+    void MultiPatchEditor::receiveProgramStep(int step)
+    {
+        {
+            const std::lock_guard lock(_mutex);
+            if (!_isEnabled)
+            {
+                return;
+            }
+            if (_panel.isVoiceSelected())
+            {
+                for (int voice = 1; voice <= model::XpanderMultiPatch::VOICE_COUNT; ++voice)
+                {
+                    if (_panel.isVoiceSelected(voice))
+                    {
+                        const auto name = model::voiceSetting(voice, "PATCH");
+                        _patch.setValueUnchanged(name, wrapped(_patch.value(name) + step));
+                        _isEdited = true;
+                    }
+                }
+            }
+            else
+            {
+                askSelected(wrapped(_number.value_or(0) + step));
+            }
+        }
+        _link.patchChanged();
+    }
+
+    // The Xpander has selected it already: only its content is asked. [RQ-MLT-011]
+    void MultiPatchEditor::askSelected(int number)
+    {
+        forgetChanges();
+        Steps steps;
+        addRequest(steps, number);
+        send(std::move(steps));
+    }
+
+    // A knob gives its movement, a button the value. [RQ-MLT-011, FACT-MSR-042]
+    void MultiPatchEditor::receiveEdit(int page, int subPage, std::span<const std::uint8_t> message)
+    {
+        constexpr std::size_t EDIT_SIZE = 12;
+        constexpr std::size_t CONTROL_INDEX = 5;
+        constexpr std::size_t MOVEMENT_INDEX = 7;
+        constexpr std::size_t VALUE_INDEX = 9;
+        constexpr int FIRST_KNOB = 0x18;
+        constexpr int KNOB_TO_BUTTON = 0x10;
+        if (message.size() != EDIT_SIZE)
+        {
+            return;
+        }
+        const bool isKnob = message[CONTROL_INDEX] >= FIRST_KNOB;
+        const int buttonId = message[CONTROL_INDEX] - (isKnob ? KNOB_TO_BUTTON : 0);
+        const auto& settings = model::XpanderMultiPatch::settings();
+        const auto found = std::ranges::find_if(settings, [&](const model::MultiSetting& setting)
+                                                { return xpl::util::toUnderlying(setting.page) == page
+                                                         && setting.subPage == subPage && setting.buttonId == buttonId; });
+        {
+            const std::lock_guard lock(_mutex);
+            if (!_isEnabled || found == settings.end())
+            {
+                return;
+            }
+            const int value = isKnob ? _patch.value(found->name)
+                                           + signedValue(message[MOVEMENT_INDEX], message[MOVEMENT_INDEX + 1])
+                                     : signedValue(message[VALUE_INDEX], message[VALUE_INDEX + 1]);
+            _patch.setValueUnchanged(found->name, value);
+            _isEdited = true;
+        }
+        _link.patchChanged();
+    }
+
+    // [RQ-MLT-003, RQ-MLT-014]
+    void MultiPatchEditor::receiveDump(std::span<const std::uint8_t> dump)
+    {
+        {
+            constexpr std::size_t NUMBER_INDEX = 5;
+            const std::lock_guard lock(_mutex);
+            if (!_isEnabled || !isWaitingForDump() || dump.size() <= NUMBER_INDEX
+                || dump[NUMBER_INDEX] != _awaited->number)
+            {
+                return;
+            }
+            try
+            {
+                _patch.fromByteArray(dump);
+            }
+            catch (const midiapp::model::ToneException&)
+            {
+                return; // not a patch of the Xpander: as if it had not come
+            }
+            _awaited.reset();
+            _isEdited = false;
+        }
+        _link.patchChanged();
+    }
+
+    // [FACT-MSR-068]
+    void MultiPatchEditor::noteSent(const common::midi::MidiMessage& message)
+    {
+        // Longer, a button pressed just after ours would be taken for it.
+        constexpr std::chrono::milliseconds LONGEST_ECHO{300};
+        const std::lock_guard lock(_sentMutex);
+        const auto now = Clock::now();
+        std::erase_if(_sent, [now](const Sent& each) { return each.until < now; });
+        _sent.push_back({message.toBytes(), now + LONGEST_ECHO});
+    }
+
+    // Each message sent comes back once at most. [FACT-MSR-068]
+    bool MultiPatchEditor::isEcho(const common::midi::MidiMessage& message)
+    {
+        const std::lock_guard lock(_sentMutex);
+        const auto now = Clock::now();
+        const auto found = std::ranges::find_if(_sent, [&](const Sent& each)
+                                                { return each.until >= now && std::ranges::equal(each.bytes, message.bytes()); });
+        if (found == _sent.end())
+        {
+            return false;
+        }
+        _sent.erase(found);
+        return true;
     }
 }

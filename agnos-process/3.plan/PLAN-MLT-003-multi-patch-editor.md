@@ -92,20 +92,20 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Acceptance Criteria**: those of these requirements, on the simulated Xpander; the messages of the single patch do not change
 - **Dependencies**: TASK-MLT-016, TASK-MLT-017, TASK-MLT-021
 - **Assignee**: AI
-- **Verification**: 10 new scenarios on a simulated Xpander made from the measures: entry from each mode, every setting at its place, sequences not cut, storage and renaming without another patch written, delays kept, messages of the single mode unchanged. Debug on Windows: the 184 headless tests, the window and the plugin tests pass, none skipped. Not yet run on the real Xpander: with TASK-MLT-019, which reads the answers.
+- **Verification**: 10 new scenarios on a simulated Xpander made from the measures: entry from each mode, every setting at its place, sequences not cut, storage and renaming without another patch written, delays kept, messages of the single mode unchanged. Debug on Windows: the 184 headless tests, the window and the plugin tests pass, none skipped. Run on the real Xpander with TASK-MLT-019.
 - **Assumptions**: A selection sent after a change of mode keeps the delay of the mode, as it was measured.
 
 ### TASK-MLT-019: Follow the panel in multi mode
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Sorts the received messages by mode, updates the multi patch and protects the single one.
 - **Requirement refs**: RQ-MLT-002, RQ-MLT-011, RQ-MLT-017, RQ-CTL-026
 - **ADR refs**: ADR-MLT-001 (DEC-MLT-007, DEC-MLT-009)
 - **Acceptance Criteria**: those of these requirements, on the simulated Xpander and the recorded captures
 - **Dependencies**: TASK-MLT-018
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 7 new scenarios on the simulated Xpander; two races on the order of sending were found by them and closed, then 80 runs of 80 passed under load. Real Xpander, 2027-01-01, by `xpl_multi_hardware_check`: 18 checks of 18 right, what it plays being stored by itself then read; no other patch of the memory changed. Debug on Windows: the 191 headless tests, the window and the plugin tests pass, none skipped. The gestures on the real panel are left for TASK-MLT-026, with the window.
+- **Assumptions**: The + and - keys wrap between 99 and 0. A patch not answered within 5 seconds will not come.
 
 ### TASK-MLT-020: Read the single patch names
 - **Tier**: M

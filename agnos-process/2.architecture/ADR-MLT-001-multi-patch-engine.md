@@ -32,7 +32,7 @@ the same message has two meanings by what is selected on its panel (FACT-MSR-044
 
 ### DEC-MLT-006: Message sequence as one queue entry
 - **Statement**: The queue SHALL use an entry that holds several messages, sent in a row with the delays of RQ-MLT-022, for the mode, the patch selection and the single patch of a voice.
-- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. After a change of mode, 100 ms lost edits and stores, 250 ms did not (FACT-MSR-085); the other messages need 100 ms (FACT-MSR-086). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. After a sequence, the page is unknown and selected again. A stop of the controller waits for the entries of the multi mode: a sequence cut in the middle would leave a voice selected.
+- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. After a change of mode, 100 ms lost edits and stores, 250 ms did not (FACT-MSR-085); the other messages need 100 ms (FACT-MSR-086). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. For that, what is asked waits for the next scan of the single patch. After a sequence, the page is unknown and selected again. A stop of the controller waits for the entries of the multi mode: a sequence cut in the middle would leave a voice selected.
 
 ### DEC-MLT-007: Tracked state of the panel
 - **Statement**: `MultiPatchEditor` SHALL use one object holding the mode, the voice selected and the comparison, updated by each message sent or received, for choosing what to send before a selection.
@@ -44,7 +44,7 @@ the same message has two meanings by what is selected on its panel (FACT-MSR-044
 
 ### DEC-MLT-009: Received messages sorted by mode
 - **Statement**: `XpanderController` SHALL use the mode tracked for giving the program changes, pages and edits received to the multi editor or to the single patch, never to both.
-- **Rationale**: RQ-MLT-011, RQ-MLT-017. A multi dump is taken only if its number was requested; the backup keeps the first look at it (RQ-CTL-026). In multi mode, the automation input gives its notes only: its program changes and the control changes of its table are dropped on arrival.
+- **Rationale**: RQ-MLT-011, RQ-MLT-017. A multi dump is taken only if its number was requested; the backup keeps the first look at it (RQ-CTL-026). The messages sent are kept 300 ms, for not taking one that ECHO sends back for a button (FACT-MSR-068). All this is off until the application turns it on: the plugin is unchanged. In multi mode, the automation input gives its notes only: its program changes and the control changes of its table are dropped on arrival.
 
 ### DEC-MLT-010: Single patch names read when idle
 - **Statement**: `MultiPatchEditor` SHALL use requests of single patches, one at a time and only while the queue is empty, for filling a table of 100 names.

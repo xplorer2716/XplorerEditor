@@ -111,6 +111,12 @@ namespace xplorer::testing
                     const int byte = message[9] | message[10] << 7;
                     edited.setValue(setting.name, setting.minValue < 0 ? static_cast<std::int8_t>(byte) : byte);
                 }
+                else if (_page == std::pair{xpl::util::toUnderlying(setting.page), setting.subPage}
+                         && message[5] == setting.buttonId + 0x10)
+                {
+                    const auto movement = static_cast<std::int8_t>(message[7] | message[8] << 7);
+                    edited.setValue(setting.name, edited.value(setting.name) + movement);
+                }
             }
         }
 

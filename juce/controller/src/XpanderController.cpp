@@ -99,7 +99,21 @@ namespace xplorer::controller
                       enqueueParameter(std::move(entry));
                   },
                   [this] { return tone().midiChannel(); },
-                  [this]() -> const settings::AllUsersSettings::MidiConfiguration& { return this->settings().midiConfig; }})
+                  [this]() -> const settings::AllUsersSettings::MidiConfiguration& { return this->settings().midiConfig; },
+                  [this]
+                  {
+                      if (_multiModeChangeHandler)
+                      {
+                          postEvent(_multiModeChangeHandler);
+                      }
+                  },
+                  [this]
+                  {
+                      if (_multiPatchChangeHandler)
+                      {
+                          postEvent(_multiPatchChangeHandler);
+                      }
+                  }})
     {
         clearClipboard();
     }
@@ -1111,6 +1125,7 @@ namespace xplorer::controller
             {
                 _tickHandler(); // [RQ-VST-024, ADR-VST-001 (DEC-VST-007)]
             }
+            _multi.beginTick();
             scanChangedParametersIntoQueue();
             _multi.scanChanges(); // after the single patch [ADR-MLT-001 (DEC-MLT-005)]
 
@@ -1196,6 +1211,7 @@ namespace xplorer::controller
         constexpr int UNKNOWN_PAGE = xpl::util::toUnderlying(EnumPages::UNKNOWN);
         for (const auto& step : sequence.steps())
         {
+            _multi.noteSent(step.message);
             sendDataToSynthOutputDevice(step.message);
             if (!waitFor(stopToken, step.delayAfter))
             {

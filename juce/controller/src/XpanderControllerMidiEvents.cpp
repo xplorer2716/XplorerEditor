@@ -163,6 +163,21 @@ namespace xplorer::controller
 
     void XpanderController::automationInputDeviceChannelMessageReceived(const MidiMessage& message)
     {
+        // In multi mode, the automation would aim at one single patch of six: it
+        // is off. What is played passes, on the channel it came with, since each
+        // zone and each voice can have its own. [RQ-MLT-017, ADR-MLT-001 (DEC-MLT-009)]
+        if (_multi.isActive())
+        {
+            const bool isAutomation = message.command() == ChannelCommand::ProgramChange
+                                      || (message.command() == ChannelCommand::Controller
+                                          && !controlChangeAutomationTable().parameterNamesFor(message.data1()).empty());
+            if (!isAutomation)
+            {
+                sendToSynthOutput(message);
+            }
+            notifyMidiDataSendReceiveEvent(EnumMidiDevice::AutomationInputDevice); // [RQ-CTL-027]
+            return;
+        }
         if (message.command() == ChannelCommand::ProgramChange)
         {
             // Reference addition: an automation Program Change in range steers
@@ -196,7 +211,7 @@ namespace xplorer::controller
 
     void XpanderController::synthInputDeviceChannelMessageReceived(const MidiMessage& message)
     {
-        if (message.command() == ChannelCommand::ProgramChange)
+        if (message.command() == ChannelCommand::ProgramChange && !giveToMulti(message))
         {
             if (settings().midiConfig.smartAllNotesOff)
             {
@@ -206,6 +221,59 @@ namespace xplorer::controller
             sendProgramDumpRequestToSynth(message.data1()); // [RQ-CTL-024]
         }
         notifyMidiDataSendReceiveEvent(EnumMidiDevice::SynthInputDevice);
+    }
+
+    // Told apart by the mode, not by the message: a program change has two
+    // meanings in multi mode and another one in single mode. A page select is left
+    // to the dispatcher, which follows the page in every mode. What only concerns
+    // the sound of a voice is ignored. During a bank reception, the dumps are
+    // those of the bank. [RQ-MLT-002, RQ-MLT-011, RQ-MLT-017, ADR-MLT-001 (DEC-MLT-009)]
+    bool XpanderController::giveToMulti(const MidiMessage& message)
+    {
+        constexpr std::size_t BUTTONS_INDEX = 4;
+        constexpr std::size_t BUTTONS_SIZE = 7;
+        if (message.size() == BUTTONS_SIZE && startsWith(message, {0xF0, 0x10, 0x02, 0x0D}))
+        {
+            if (!_multi.isEcho(message))
+            {
+                _multi.receiveButtons(message[BUTTONS_INDEX] | message[BUTTONS_INDEX + 1] << 7);
+            }
+            return false; // the single patch has no use for it either
+        }
+        // The answer can come after a return to the single mode. [RQ-MLT-003]
+        if (isMultiPatchProgramDumpSysex(message) && !isReceivingAllDataDump() && _multi.isLoading())
+        {
+            _multi.receiveDump(message.bytes());
+            return true;
+        }
+        if (!_multi.isActive())
+        {
+            return false;
+        }
+        if (message.command() == ChannelCommand::ProgramChange)
+        {
+            if (!_multi.isEcho(message))
+            {
+                _multi.receiveProgramChange(message.data1());
+            }
+            return true;
+        }
+        if (isProgramChangeUpSysex(message) || isProgramChangeDownSysex(message))
+        {
+            _multi.receiveProgramStep(isProgramChangeUpSysex(message) ? 1 : -1);
+            return true;
+        }
+        if (startsWith(message, {0xF0, 0x10, 0x02, 0x0A}))
+        {
+            int page = 0;
+            int subPage = 0;
+            _pageSubPageHelper.getPageSubPage(page, subPage);
+            _multi.receiveEdit(page, subPage, message.bytes());
+            return true;
+        }
+        constexpr std::uint8_t MODULATION_EDIT = 0x0F;
+        return startsWith(message, {0xF0, 0x10, 0x02, MODULATION_EDIT})
+               || (isSinglePatchProgramDumpSysex(message) && !isReceivingAllDataDump());
     }
 
     // The synth's SysEx dispatcher: one if/else chain over every frame shape the
@@ -232,7 +300,11 @@ namespace xplorer::controller
         int modulationSourceNumber = 0;
         bool isMessageHandled = false;
 
-        if (isSinglePatchProgramDumpSysex(message))
+        if (giveToMulti(message))
+        {
+            isMessageHandled = true;
+        }
+        else if (isSinglePatchProgramDumpSysex(message))
         {
             isMessageHandled = true;
             XPL_LOG(LogDomain::Midi, TraceLevel::Info,
@@ -302,7 +374,8 @@ namespace xplorer::controller
             // [RQ-FMW-074, ADR-FMW-001 (DEC-FMW-002, DEC-FMW-004)]
             XPL_LOG(LogDomain::Midi, TraceLevel::Info, "RECV: PageSubPageSelect " + message.toString());
             _pageSubPageHelper.updatePageSubPage(page, subPage);
-            if (_pageSubPageHelper.isPageEnvLfoRampTrack())
+            // In multi mode, such a page is that of a voice, not of the single patch. [RQ-MLT-017]
+            if (_pageSubPageHelper.isPageEnvLfoRampTrack() && !_multi.isActive())
             {
                 notifyPageChangeEvent(page, subPage); // [RQ-CTL-023]
             }

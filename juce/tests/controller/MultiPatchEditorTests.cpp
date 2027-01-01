@@ -4,6 +4,7 @@
 #include "common/midi/MockMidiBackend.hpp"
 #include "xplorer/controller/XpanderController.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <thread>
 
@@ -16,6 +17,8 @@ using testing::SimulatedMultiXpander;
 namespace
 {
     constexpr auto SYNTH_OUT = "Synth Out";
+    constexpr auto SYNTH_IN = "Synth In";
+    constexpr auto AUTOMATION_IN = "Keyboard";
     constexpr int DEFAULT_NUMBER = 12;
 
     /// A controller, its output given to a simulated Xpander.
@@ -24,6 +27,8 @@ namespace
         explicit Fixture(bool startsInMulti = false) : xpander(startsInMulti)
         {
             backend.addOutputDevice(SYNTH_OUT);
+            backend.addInputDevice(SYNTH_IN);
+            backend.addInputDevice(AUTOMATION_IN);
             auto chosen = settingsService.allUsersSettings();
             chosen.midiConfig.smartAllNotesOff = false;
             chosen.midiConfig.defaultMultiPatchNumber = DEFAULT_NUMBER;
@@ -33,13 +38,18 @@ namespace
             settingsService.saveSettings(chosen);
             controller.setParameterTransmitDelay(1);
             REQUIRE(controller.setSynthOutputDevice(SYNTH_OUT));
+            REQUIRE(controller.setSynthInputDevice(SYNTH_IN));
+            REQUIRE(controller.setAutomationInputDevice(AUTOMATION_IN));
+            multi.setEnabled(true);
+            controller.setMultiModeChangeHandler([this] { ++modeChanges; });
+            controller.setMultiPatchChangeHandler([this] { ++patchChanges; });
             controller.start();
         }
         ~Fixture() { controller.stop(); }
         Fixture(const Fixture&) = delete;
         Fixture& operator=(const Fixture&) = delete;
 
-        /// Waits for what was asked, then gives it to the Xpander.
+        /// Waits for what was asked, gives it to the Xpander, and its answers back.
         std::vector<common::midi::MidiMessage> deliver()
         {
             using namespace std::chrono_literals;
@@ -56,8 +66,37 @@ namespace
             {
                 xpander.receive(message.bytes());
             }
+            if (isAnswering)
+            {
+                for (const auto& [kind, number] : xpander.requests)
+                {
+                    if (kind == 1)
+                    {
+                        backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(xpander.stored(number)));
+                    }
+                }
+            }
+            asked = xpander.requests;
+            xpander.requests.clear();
             return sent;
         }
+
+        /// A gesture on the panel: the Xpander does it and tells it.
+        void onPanel(const common::midi::MidiMessage& message)
+        {
+            xpander.receive(message.bytes());
+            backend.injectIncoming(SYNTH_IN, message);
+        }
+        void onPanel(const std::vector<std::uint8_t>& sysEx) { onPanel(common::midi::MidiMessage::sysEx(sysEx)); }
+        void selectOnPanel(int number)
+        {
+            onPanel(common::midi::MidiMessage::channelMessage(common::midi::ChannelCommand::ProgramChange, 0, number));
+        }
+
+        bool isAnswering = true;
+        std::vector<std::pair<int, int>> asked; ///< by the last deliver()
+        int modeChanges = 0;
+        int patchChanges = 0;
 
         common::midi::MockMidiBackend backend;
         settings::InMemorySettingsService settingsService;
@@ -88,8 +127,10 @@ SCENARIO("The multi mode is entered from any mode of the Xpander", "[RQ-MLT-001]
                     CHECK(f.xpander.refused == 0);
                     CHECK(f.xpander.number == DEFAULT_NUMBER);
                     CHECK(f.multi.currentNumber() == DEFAULT_NUMBER);
-                    REQUIRE_FALSE(f.xpander.requests.empty());
-                    CHECK(f.xpander.requests.back() == std::pair{1, DEFAULT_NUMBER});
+                    REQUIRE_FALSE(f.asked.empty());
+                    CHECK(f.asked.back() == std::pair{1, DEFAULT_NUMBER});
+                    CHECK(f.multi.patch().toByteArray(DEFAULT_NUMBER) == f.xpander.stored(DEFAULT_NUMBER));
+                    CHECK(f.patchChanges == 1);
                 }
 
                 AND_WHEN("it is entered again")
@@ -108,6 +149,7 @@ SCENARIO("The edits not stored survive a visit to the single mode", "[RQ-MLT-001
     {
         Fixture f;
         f.multi.enterMulti();
+        f.deliver();
         f.multi.setValue(voiceSetting(2, "VOLUME"), 20);
         f.deliver();
 
@@ -226,7 +268,7 @@ SCENARIO("A multi patch is stored whole, and nothing else is written", "[RQ-MLT-
                 CHECK(f.xpander.number == 40);
                 CHECK(f.multi.currentNumber() == 40);
                 CHECK(f.xpander.edited.toByteArray(40) == f.xpander.stored(40));
-                CHECK(f.xpander.requests.back() == std::pair{1, 40});
+                CHECK(f.asked.back() == std::pair{1, 40});
                 CHECK_FALSE(f.multi.isEdited());
             }
         }
@@ -299,6 +341,65 @@ SCENARIO("Edits made outside the multi mode wait for it", "[RQ-MLT-010][RQ-MLT-0
                 f.multi.enterMulti();
                 f.deliver();
                 THEN("the multi setting is sent") { CHECK(f.xpander.edited.value(voiceSetting(1, "VOLUME")) == 5); }
+            }
+        }
+    }
+}
+
+SCENARIO("An edit made just before a change of mode leaves before it", "[RQ-MLT-010][RQ-MLT-017][DEC-MLT-006]")
+{
+    const auto isModeButton = [](const common::midi::MidiMessage& message)
+    { return message.size() == 7 && message[3] == 0x0D; };
+    const auto isEdit = [](const common::midi::MidiMessage& message) { return message.size() == 12 && message[3] == 0x0A; };
+
+    GIVEN("the single mode, a longer transmit delay")
+    {
+        Fixture f;
+        f.multi.enterMulti();
+        f.multi.enterSingle();
+        f.deliver();
+        f.controller.setParameterTransmitDelay(20);
+
+        WHEN("a single setting changes and the multi mode is entered at once")
+        {
+            REQUIRE(f.controller.setParameter("VCF_FREQ", 42));
+            f.multi.enterMulti();
+            const auto sent = f.deliver();
+
+            THEN("the setting is sent first")
+            {
+                const auto edit = std::ranges::find_if(sent, isEdit);
+                const auto button = std::ranges::find_if(sent, isModeButton);
+                REQUIRE(edit != sent.end());
+                REQUIRE(button != sent.end());
+                CHECK(edit < button);
+            }
+        }
+    }
+
+    GIVEN("the multi mode, a longer transmit delay")
+    {
+        Fixture f;
+        f.multi.enterMulti();
+        f.deliver();
+        f.controller.setParameterTransmitDelay(20);
+
+        WHEN("a multi setting changes, the single mode is entered and a single setting changes at once")
+        {
+            f.multi.setValue(voiceSetting(1, "VOLUME"), 5);
+            f.multi.enterSingle();
+            REQUIRE(f.controller.setParameter("VCF_FREQ", 42));
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            const auto sent = f.deliver();
+
+            THEN("the order is the multi setting, SINGLE, the single setting")
+            {
+                const auto button = std::ranges::find_if(sent, isModeButton);
+                REQUIRE(button != sent.end());
+                CHECK(std::count_if(sent.begin(), button, isEdit) == 1);
+                CHECK(std::count_if(button, sent.end(), isEdit) == 1);
+                CHECK(f.xpander.edited.value(voiceSetting(1, "VOLUME")) == 5);
+                CHECK(f.xpander.editsOutsideMulti == 0);
             }
         }
     }
@@ -416,6 +517,303 @@ SCENARIO("The state of the panel tells what leads to the multi patch", "[RQ-MLT-
         {
             panel.press(PanelState::MULTI_BUTTON, false);
             THEN("nothing is compared") { CHECK(panel.buttonsToMultiPatch().empty()); }
+        }
+    }
+}
+
+SCENARIO("The mode follows the buttons of the panel, and nothing is sent back", "[RQ-MLT-002][DEC-MLT-009]")
+{
+    GIVEN("a multi patch already chosen, and the single mode")
+    {
+        Fixture f;
+        f.multi.enterMulti();
+        f.multi.enterSingle();
+        f.deliver();
+        std::this_thread::sleep_for(std::chrono::milliseconds(320)); // no echo can come any more
+
+        WHEN("MULTI is pressed on the panel, then SINGLE")
+        {
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x02, 0x00, 0xF7});
+            const auto afterMulti = f.multi.mode();
+            const bool wasActive = f.multi.isActive();
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x01, 0x00, 0xF7});
+
+            THEN("the mode changed twice, without a message")
+            {
+                CHECK(afterMulti == PanelState::Mode::Multi);
+                CHECK(wasActive);
+                CHECK(f.multi.mode() == PanelState::Mode::Single);
+                CHECK(f.modeChanges == 2);
+                CHECK(f.deliver().empty());
+            }
+        }
+    }
+
+    GIVEN("no multi patch chosen yet")
+    {
+        Fixture f;
+        f.deliver();
+
+        WHEN("MULTI is pressed on the panel")
+        {
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x02, 0x00, 0xF7});
+            f.deliver();
+
+            THEN("the default patch is selected and read, without a mode button")
+            {
+                CHECK(f.xpander.number == DEFAULT_NUMBER);
+                CHECK_FALSE(f.xpander.isComparing());
+                CHECK(f.multi.patch().name() == f.xpander.edited.name());
+            }
+        }
+    }
+}
+
+SCENARIO("What is changed on the panel is shown and not sent back", "[RQ-MLT-011][FACT-MSR-042][FACT-MSR-044][FACT-MSR-077]")
+{
+    GIVEN("a multi patch in multi mode")
+    {
+        Fixture f;
+        f.multi.enterMulti();
+        f.deliver();
+
+        WHEN("knobs move on three pages, and a button gives a volume")
+        {
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x67, 0x00, 0xF7});                               // VOLUME
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x1A, 0x00, 0x77, 0x01, 0x00, 0x00, 0xF7}); // voice 3, -9
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x08, 0x00, 0x00, 0x00, 0x0B, 0x00, 0xF7}); // voice 1 = 11
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x1D, 0x00, 0x05, 0x00, 0x00, 0x00, 0xF7}); // voice 6, already 63, +5
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x65, 0x00, 0xF7});                               // ZONE LIMITS
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x1B, 0x00, 0x41, 0x01, 0x00, 0x00, 0xF7}); // zone 2 high, -63
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x68, 0x01, 0xF7});                               // VIB, second page
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0xF7}); // lag on
+
+            THEN("the patch shown is the one that the Xpander plays, and nothing was sent")
+            {
+                CHECK(f.multi.patch().value(voiceSetting(3, "VOLUME")) == 54);
+                CHECK(f.multi.patch().value(voiceSetting(1, "VOLUME")) == 11);
+                CHECK(f.multi.patch().value(voiceSetting(6, "VOLUME")) == 63);
+                CHECK(f.multi.patch().value(zoneSetting(2, "HIGH")) == 64);
+                CHECK(f.multi.patch().value("MULTI_VIB_LAG") == 1);
+                CHECK(f.multi.patch().toByteArray(0) == f.xpander.edited.toByteArray(0));
+                CHECK(f.multi.isEdited());
+                CHECK(f.patchChanges == 6); // the dump, then five edits that reach a setting
+                CHECK(f.deliver().empty());
+            }
+        }
+
+        WHEN("voice 2 is selected and receives single patch 21, then the + key")
+        {
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x08, 0x00, 0xF7});
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x20, 0x00, 0xF7}); // the Xpander shows a page of the single patch
+            f.selectOnPanel(21);
+            const int chosen = f.multi.patch().value(voiceSetting(2, "PATCH"));
+            f.backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(
+                                                   std::vector<std::uint8_t>{0xF0, 0x10, 0x02, 0x0E, 0x04, 0xF7}));
+
+            THEN("the voice has it, and the multi patch is still the same one")
+            {
+                CHECK(chosen == 21);
+                CHECK(f.multi.patch().value(voiceSetting(2, "PATCH")) == 22);
+                CHECK(f.multi.currentNumber() == DEFAULT_NUMBER);
+                CHECK(f.multi.isEdited());
+                CHECK(f.deliver().empty());
+            }
+
+            AND_WHEN("the patch is stored from the application, the voice still selected")
+            {
+                f.multi.store(50);
+                f.deliver();
+                THEN("the multi patch is written, and no single patch")
+                {
+                    CHECK(f.xpander.written == std::set{50});
+                    CHECK_FALSE(f.xpander.writeSinglePatch);
+                    CHECK(f.xpander.number == 50);
+                    CHECK_FALSE(f.xpander.isVoiceSelected());
+                }
+            }
+        }
+
+        WHEN("patch 5 is selected, then the - key pressed")
+        {
+            f.selectOnPanel(5);
+            const auto sent = f.deliver();
+            const auto shown = f.multi.patch().name();
+            f.backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(
+                                                   std::vector<std::uint8_t>{0xF0, 0x10, 0x02, 0x0E, 0x08, 0xF7}));
+            f.deliver();
+
+            THEN("each is asked, not selected again, and shown")
+            {
+                CHECK(sent.size() == 1);
+                CHECK(shown == "M5      ");
+                CHECK(f.asked == std::vector{std::pair{1, 4}});
+                CHECK(f.multi.currentNumber() == 4);
+                CHECK(f.multi.patch().name() == "M4      ");
+                CHECK_FALSE(f.multi.isEdited());
+            }
+        }
+    }
+}
+
+SCENARIO("A patch selected cannot be edited before it is read", "[RQ-MLT-003][RQ-MLT-014]")
+{
+    GIVEN("an Xpander that does not answer yet")
+    {
+        Fixture f;
+        f.isAnswering = false;
+        f.multi.enterMulti();
+        f.deliver();
+        const auto shown = f.multi.patch().toByteArray(0);
+
+        THEN("an edit, a storage and a name are refused, and nothing is sent")
+        {
+            CHECK(f.multi.isLoading());
+            CHECK_FALSE(f.multi.setValue(voiceSetting(1, "VOLUME"), 5));
+            CHECK_FALSE(f.multi.store(3));
+            CHECK_FALSE(f.multi.rename("X"));
+            CHECK(f.multi.patch().toByteArray(0) == shown);
+            CHECK(f.deliver().empty());
+        }
+
+        WHEN("another patch comes, then a wrong dump, then the patch asked")
+        {
+            const auto inject = [&](std::vector<std::uint8_t> bytes)
+            { f.backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(bytes)); };
+            inject(f.xpander.stored(3));
+            auto fromMatrix12 = f.xpander.stored(DEFAULT_NUMBER);
+            fromMatrix12[2] = 0x04;
+            inject(fromMatrix12);
+            const bool isStillLoading = f.multi.isLoading();
+            inject(f.xpander.stored(DEFAULT_NUMBER));
+
+            THEN("only the last one is taken")
+            {
+                CHECK(isStillLoading);
+                CHECK_FALSE(f.multi.isLoading());
+                CHECK(f.multi.patch().name() == "M12     ");
+                CHECK(f.multi.setValue(voiceSetting(1, "VOLUME"), 5));
+            }
+        }
+
+        WHEN("the single mode comes back before the answer")
+        {
+            f.multi.enterSingle();
+            f.deliver();
+            f.backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(f.xpander.stored(DEFAULT_NUMBER)));
+            THEN("the answer is taken all the same") { CHECK(f.multi.patch().name() == "M12     "); }
+        }
+    }
+}
+
+SCENARIO("The single patch is out of reach in multi mode", "[RQ-MLT-017][DEC-MLT-009]")
+{
+    GIVEN("an edited single patch, then the multi mode")
+    {
+        Fixture f;
+        f.controller.controlChangeAutomationTable().add("VCF_FREQ", 74);
+        REQUIRE(f.controller.setParameter("VCF_FREQ", 42));
+        f.multi.enterMulti();
+        f.deliver();
+        const auto before = f.controller.patchBytes();
+        const int numberBefore = f.controller.currentProgramNumber();
+        bool isSingleTold = false;
+        f.controller.setFullToneChangeHandler([&](const auto&) { isSingleTold = true; });
+        f.controller.setPageChangeHandler([&](const auto&) { isSingleTold = true; });
+        f.controller.setAutomationParameterChangeHandler([&](const auto&, int) { isSingleTold = true; });
+
+        WHEN("the panel edits the sound of a voice, changes patch, and a single patch comes")
+        {
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x04, 0x00, 0xF7});
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x22, 0x00, 0xF7});                               // VCF page
+            f.onPanel({0xF0, 0x10, 0x02, 0x0A, 0x00, 0x18, 0x00, 0x05, 0x00, 0x00, 0x00, 0xF7}); // its frequency
+            f.onPanel({0xF0, 0x10, 0x02, 0x0B, 0x28, 0x00, 0xF7});                               // ENV 1 page
+            f.selectOnPanel(33);
+            auto other = before;
+            other[6] ^= 1;
+            f.backend.injectIncoming(SYNTH_IN, common::midi::MidiMessage::sysEx(other));
+
+            THEN("it does not change, nor its number, and the window is not told of it")
+            {
+                CHECK(f.controller.patchBytes() == before);
+                CHECK(f.controller.currentProgramNumber() == numberBefore);
+                CHECK_FALSE(isSingleTold);
+            }
+        }
+
+        WHEN("the keyboard sends an automated controller, a program change, another controller and a note on channel 5")
+        {
+            using enum common::midi::ChannelCommand;
+            using common::midi::MidiMessage;
+            f.backend.injectIncoming(AUTOMATION_IN, MidiMessage::channelMessage(Controller, 4, 74, 100));
+            f.backend.injectIncoming(AUTOMATION_IN, MidiMessage::channelMessage(ProgramChange, 4, 7));
+            f.backend.injectIncoming(AUTOMATION_IN, MidiMessage::channelMessage(Controller, 4, 1, 64));
+            f.backend.injectIncoming(AUTOMATION_IN, MidiMessage::channelMessage(NoteOn, 4, 60, 90));
+            const auto sent = f.deliver();
+
+            THEN("only the last two pass, on channel 5")
+            {
+                REQUIRE(sent.size() == 2);
+                CHECK(sent[0] == MidiMessage::channelMessage(Controller, 4, 1, 64));
+                CHECK(sent[1] == MidiMessage::channelMessage(NoteOn, 4, 60, 90));
+                CHECK(f.controller.patchBytes() == before);
+                CHECK(f.multi.currentNumber() == DEFAULT_NUMBER);
+            }
+        }
+    }
+}
+
+SCENARIO("The messages that the Xpander sends back do not pass for its panel", "[RQ-MLT-011][FACT-MSR-068]")
+{
+    GIVEN("an Xpander whose ECHO is on")
+    {
+        Fixture f;
+        f.deliver(); // what the start sends
+        f.multi.enterMulti();
+        for (const auto& message : f.deliver())
+        {
+            f.backend.injectIncoming(SYNTH_IN, message);
+        }
+        f.multi.setValue(voiceSetting(4, "PATCH"), 42);
+        for (const auto& message : f.deliver())
+        {
+            f.backend.injectIncoming(SYNTH_IN, message);
+        }
+
+        THEN("the state is right: nothing to leave, the same patch, nothing sent")
+        {
+            CHECK(f.multi.currentNumber() == DEFAULT_NUMBER);
+            CHECK(f.multi.patch().value(voiceSetting(4, "PATCH")) == 42);
+            CHECK(f.deliver().empty());
+            f.multi.setValue(voiceSetting(1, "VOLUME"), 5);
+            CHECK(f.deliver().size() == 2); // the page and the value
+        }
+    }
+}
+
+SCENARIO("Without the multi mode, the controller is as before", "[RQ-MLT-015][RQ-CTL-026]")
+{
+    GIVEN("a plugin, or an application set for a Matrix-12")
+    {
+        Fixture f;
+        f.multi.setEnabled(false);
+        f.deliver();
+
+        WHEN("the multi mode is asked, then MULTI and a program change come from the panel")
+        {
+            f.multi.enterMulti();
+            CHECK_FALSE(f.multi.setValue(voiceSetting(1, "VOLUME"), 5));
+            f.onPanel({0xF0, 0x10, 0x02, 0x0D, 0x02, 0x00, 0xF7});
+            f.selectOnPanel(7);
+            const auto sent = f.deliver();
+
+            THEN("single patch 7 is asked, as always")
+            {
+                CHECK_FALSE(f.multi.isActive());
+                REQUIRE(sent.size() == 1);
+                CHECK(sent[0].toBytes() == std::vector<std::uint8_t>{0xF0, 0x10, 0x02, 0x00, 0x00, 0x07, 0xF7});
+                CHECK(f.controller.currentProgramNumber() == 7);
+            }
         }
     }
 }

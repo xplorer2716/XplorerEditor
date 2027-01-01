@@ -99,7 +99,7 @@ namespace xplorer::controller
         // --- multi patch [ADR-MLT-001 (DEC-MLT-004)] -------------------------
         [[nodiscard]] MultiPatchEditor& multi() { return _multi; }
         /// True while messages of the multi mode wait in the queue.
-        [[nodiscard]] bool isSendingMulti() const { return _waitingMultiEntries > 0; }
+        [[nodiscard]] bool isSendingMulti() const { return _multi.isWaitingForTick() || _waitingMultiEntries > 0; }
 
         // --- randomize / morph [RQ-CTL-050..051] ----------------------------
         void randomizeTone(const midiapp::controller::RandomizeToneArguments& arguments) override;
@@ -192,6 +192,10 @@ namespace xplorer::controller
         void setModulationEntryChangeHandler(std::function<void(const ModulationEntryChangeEvent&)> handler);
         void setAllDataDumpProgressionHandler(std::function<void(const AllDataDumpProgressionEvent&)> handler);
         void setMidiActivityHandler(std::function<void(EnumMidiDevice)> handler);
+        /// SINGLE or MULTI pressed on the panel: see multi().mode(). [RQ-MLT-002]
+        void setMultiModeChangeHandler(std::function<void()> handler) { _multiModeChangeHandler = std::move(handler); }
+        /// The multi patch was read, or changed on the panel. [RQ-MLT-003, RQ-MLT-011]
+        void setMultiPatchChangeHandler(std::function<void()> handler) { _multiPatchChangeHandler = std::move(handler); }
 
     protected:
         /// Page-select-before-edit transmit loop. [RQ-CTL-020, ADR-JUC-005]
@@ -231,6 +235,10 @@ namespace xplorer::controller
         void sendDisplayMessageToSynth(const std::string& message);
         void sendDisplayOffOnToSynth();
         void clearAllChangedFlags();
+
+        /// True when the message was for the multi patch: the single one must not
+        /// see it. [RQ-MLT-017, ADR-MLT-001 (DEC-MLT-009)]
+        bool giveToMulti(const common::midi::MidiMessage& message);
 
         // synth-input SysEx decoding (reference Is*SysEx helpers)
         bool handleAllDataDumpRequest(const common::midi::MidiMessage& message, bool isSinglePatchDataDump);
@@ -303,5 +311,7 @@ namespace xplorer::controller
         std::function<void(const ModulationEntryChangeEvent&)> _modulationEntryChangeHandler;
         std::function<void(const AllDataDumpProgressionEvent&)> _allDataDumpProgressionHandler;
         std::function<void(EnumMidiDevice)> _midiActivityHandler;
+        std::function<void()> _multiModeChangeHandler;
+        std::function<void()> _multiPatchChangeHandler;
     };
 }

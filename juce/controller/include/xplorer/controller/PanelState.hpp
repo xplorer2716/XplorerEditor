@@ -31,14 +31,16 @@ namespace xplorer::controller
         void patchLoaded() { _isComparing = false; }
 
         [[nodiscard]] Mode mode() const { return _mode; }
-        [[nodiscard]] bool isVoiceSelected() const { return _isVoiceSelected; }
+        [[nodiscard]] bool isVoiceSelected() const { return _voiceButtons != 0; }
+        /// From 1. Several buttons pressed together select several voices.
+        [[nodiscard]] bool isVoiceSelected(int voice) const { return (_voiceButtons >> (voice + 1) & 1) != 0; }
         /// The buttons that lead to the multi patch itself, with no voice
         /// selected and no comparison; none when it is there already.
         [[nodiscard]] std::vector<int> buttonsToMultiPatch() const;
 
     private:
         Mode _mode = Mode::Unknown;
-        bool _isVoiceSelected = false;
+        int _voiceButtons = 0;
         bool _isComparing = false;
     };
 }
