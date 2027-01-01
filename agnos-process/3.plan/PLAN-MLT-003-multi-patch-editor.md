@@ -170,7 +170,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 ### TASK-MLT-025: Adapt the commands to the mode
 - **Tier**: L
 - **Status**: Not Started
-- **Description**: Gives previous, next, go to, store and rename their multi version, disables the others, asks before losing edits.
+- **Description**: Gives previous, next, go to, store and rename their multi version, disables the others, asks before losing edits. Also keeps the multi mode when the settings close and when a bank was restored: both send a program change meant for the single patch today (`~SettingsContent`, `restoreAllDataDumpToSynth`).
 - **Requirement refs**: RQ-MLT-003, RQ-MLT-009, RQ-MLT-012, RQ-MLT-013, RQ-MLT-021
 - **ADR refs**: ADR-MLT-002 (DEC-MLT-016)
 - **Acceptance Criteria**: those of RQ-MLT-013 and RQ-MLT-021
@@ -182,7 +182,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 ### TASK-MLT-026: Validate the multi editor
 - **Tier**: M
 - **Status**: Not Started
-- **Description**: Runs the whole editor on the real Xpander with the owner, then adds the MULTI tab to the user manual.
+- **Description**: Runs the whole editor on the real Xpander with the owner, the gestures of the panel first, and the edits of a single patch across a visit to the multi mode, then adds the MULTI tab to the user manual.
 - **Requirement refs**: RQ-MLT-001 to RQ-MLT-021
 - **ADR refs**: ADR-MLT-001, ADR-MLT-002
 - **Acceptance Criteria**: Given the Xpander of the owner, When each requirement is tried, Then its result is recorded, including the 100 edits of RQ-MLT-018.

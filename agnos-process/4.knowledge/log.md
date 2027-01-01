@@ -73,3 +73,6 @@ Transpose down to -36 on the Xpander too; the limits push each other. The range 
 
 ## [2027-01-01] ingest | Delays of the multi mode
 Three runs on two computers: FACT-MSR-078 to FACT-MSR-088. Delay after a change of mode found; single patch 97 changed by edits at 30 ms.
+
+## [2027-01-01] check | End of the session
+10 pages, no dead link, no retired fact cited, no requirement or decision cites the wiki.
