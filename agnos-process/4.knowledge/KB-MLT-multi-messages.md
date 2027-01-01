@@ -1,7 +1,7 @@
 ---
 type: concept
 synth: both
-sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046
+sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046, FACT-MSR-053
 updated: 2027-01-01
 ---
 # KB-MLT: Messages of the multi mode
@@ -20,7 +20,7 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 | `0B <page> <subpage>` | Page selected | FACT-MID-076 | measured, FACT-MSR-041 |
 | `0D 02 00` / `0D 01 00` | MULTI / SINGLE button | FACT-MID-078 | - |
 | `0D 04 00` to `0D 00 01` | PATCH EDIT buttons 1 to 6, one bit each | FACT-MID-078 | measured; a program change then gives a single patch to the voice, FACT-MSR-044 |
-| `0E <key>` | + and - keys | FACT-MID-079 | `04` then `08` seen (FACT-MSR-046): + then - if the order asked was followed, as the program does; to confirm |
+| `0E <key>` | + and - keys | FACT-MID-079 | `04` and `08` seen, never alone (FACT-MSR-046): which key is which is to confirm; the program takes `04` as + |
 
 `<rot>` and `<val>`: 8 bits with sign, in two bytes, bits 0 to 6 first.
 
@@ -29,7 +29,7 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 |---|---|---|
 | 89 | Name | FACT-MID-135 |
 | 96, 97, 98 | Transpose, Pan, CV/MIDI | FACT-MID-136 to FACT-MID-138 |
-| 99, 100, 101, 102 | Zone, its input, limits, mode (102 not seen yet) | FACT-MID-139 to FACT-MID-142 |
+| 99, 100, 101, 102 | Zone, its input, limits, mode | FACT-MID-139 to FACT-MID-142 |
 | 103, 104 | Volume, VIB | FACT-MID-143, FACT-MID-144 |
 | 105 | MISC, before Name; listed for the Matrix-12 only | FACT-MSR-041 |
 | 106 | Detune: no place in the dump, unexplained | FACT-MID-146 |

@@ -39,17 +39,11 @@ The multi patch chosen is overwritten: the former content of the memory is in FA
 ## Results of 2027-01-01
 All the values above read as expected, except three things set otherwise, which the capture explains:
 - zone 1 input: not turned, left on channel 1, read 0;
-- zone modes: page not opened, left at 0. **Not proven**;
+- zone modes: page not opened, left at 0. proven by the second patch;
 - voice 1: 1 instead of 21, after a STORE with this voice selected, which also replaced single patch 01 (FACT-MSR-045). The procedure told to press MULTI first in a note only: now a step.
 
 Pan, CV/MIDI and vibrato read on the screen of M01 by the owner: as expected.
 
-## Second patch, for the rest
-In M02, with the same steps. No single patch to choose, so no PATCH EDIT button to press. After STORE and before Ctrl+C, press the + key **once, alone**:
-the message tells which key is `04`.
-
-| Page | Values |
-|---|---|
-| ZONES mode | zones 1 to 3: REASSIGN, RESET, UNI-LAST; write down the order of the choices shown while turning |
-| PAN | voice 1 RIGHT, voice 2 individual output |
-| VIB | wave NOISE; write down the order of the choices |
+## Second patch, 2027-01-01
+In M02: zone modes REASSIGN, RESET, UNI-LAST; pan RIGHT and DIR; wave NOISE; the order of the choices written down by the owner. All read as expected (FACT-MSR-053).
+The + and - keys were pressed together in both captures: still open.

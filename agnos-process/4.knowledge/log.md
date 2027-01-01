@@ -24,3 +24,6 @@ The settings of the witness patch may not follow the order asked. The values agr
 
 ## [2027-01-01] ingest | Screen of M01 read by the owner
 Pan, CV/MIDI and vibrato confirmed; the + and - keys stay open. Procedure corrected: pressing MULTI before STORE is now a step.
+
+## [2027-01-01] ingest | Second witness patch
+Zone modes, pan 6 and 7, waves: FACT-MSR-053. The 58 values of the dump of the Xpander are all measured. Left: what it accepts, and the + and - keys.

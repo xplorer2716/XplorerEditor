@@ -25,5 +25,5 @@ to FACT-OWM-156). It does not hold the sounds.
 3. Is a multi patch sent by the editor taken as it is? A bank with 100 of them leaves the memory equal, but it held the same ones (FACT-MSR-006).
 4. Does a request return the edits not stored? Expected: no.
 5. Does the Xpander accept a value sent with the buttons `08` to `0D` on every multi page?
-6. Zone modes: page 102 and values 41 to 43.
+6. Which of `0E 04` and `0E 08` is the + key?
 7. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.

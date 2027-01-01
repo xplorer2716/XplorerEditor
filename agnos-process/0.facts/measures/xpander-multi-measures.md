@@ -19,7 +19,7 @@ The owner then read M01 on the screen: pan, CV/MIDI and vibrato (wave, two sourc
 - 35-40 zone limits: 30-40, 50-60, 70-80 read 30 40 50 60 70 80, low then high of each zone.
 - 44-49 single patch of each voice: 22 to 26 read 22 to 26 for voices 2 to 6.
 - 50-57 name: ABCDEFGH read 65 to 72.
-Not proven: 41-43, zone modes, not set; the other waves; pan 6 and 7.
+The zone modes and the other choices of pan and wave are in the next measure, last section of this file.
 
 ## Pages of the multi mode sent by the Xpander
 VOLUME 103, PAN 97, TRANSPOSE 96, VIB 104 subpages 0 and 1, CV/MIDI 98, ZONE 99, then 100 input and 101 limits, MISC 105, then NAME 89. Zone mode
@@ -49,3 +49,12 @@ With PATCH EDIT 1 selected and single patch 21 on this voice, STORE 01 sent `F0 
 
 ## Messages of the plus and minus keys
 The owner was asked to press + then -, an order not confirmed: the Xpander sent `F0 10 02 0E 04 F7`, then `F0 10 02 0E 08 F7`.
+
+## Zone modes, pan and waves proven by the second witness patch
+Second patch, set on the panel, stored in M02 and read in the memory received, 2027-01-01 (`xpander-multi-capture-2.txt`, 162 messages;
+`xpander-multi-witness-m02.syx`). The store changed M02 only. The owner wrote down the choices in the order of the screen; numbered from 0, they agree
+with each value read in the two patches.
+- 41-43 zone modes: REASSIGN, RESET, UNI-LAST read 1 2 5. Order: ROTATE, REASSIGN, RESET, UNI-LOW, UNI-HIGH, UNI-LAST.
+- 12-17 pan: RIGHT for voice 1, DIR (its own output) for voice 2 read 6 7. Order: LEFT, LF2, LF1, MID, RT1, RT2, RIGHT, DIR.
+- 20 wave of the vibrato: NOISE read 5. Order: TRIANGLE, UP SAW, DOWN SAW, SQUARE, RANDOM, NOISE.
+Zone modes are on page 102, knobs 1, 3 and 5 for zones 1, 2 and 3.

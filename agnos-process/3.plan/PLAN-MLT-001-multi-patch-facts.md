@@ -104,7 +104,7 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Acceptance Criteria**: Given the Xpander in multi mode, When the owner sets the witness patch, Then each message is recorded with its page, And the capture is a fact marked `MEASURED`, for the Xpander only.
 - **Dependencies**: TASK-MLT-006
 - **Assignee**: AI (tool), Human (front panel)
-- **Verification**: Tool: 14 tests passed, none skipped; 5 messages sent through a virtual MIDI loop, all recorded and explained. Xpander: 1099 messages, each of the 11 pages opened recorded; 39 new facts marked `measured`, 602 unchanged. 55 of the 58 values of the dump proven; the 3 zone modes were not set.
+- **Verification**: Tool: 14 tests passed, none skipped; 5 messages sent through a virtual MIDI loop, all recorded and explained. Xpander: 1099 messages, each of the 11 pages opened recorded; 39 new facts marked `measured`, 602 unchanged. Second patch: 162 messages, zone modes, pan and wave. The 58 values of the dump are proven.
 - **Assumptions**: The order + then - of the keys is the one asked of the owner.
 
 ### TASK-MLT-008: Check the messages received by the Xpander
