@@ -28,15 +28,15 @@ the same message has two meanings by what is selected on its panel (FACT-MSR-044
 
 ### DEC-MLT-005: Multi edits through the transmit queue
 - **Statement**: The sending thread SHALL use the existing queue, unchanged, for the multi settings, scanned after those of the single patch.
-- **Rationale**: Each setting is an `XpanderParameter`, sent by value after its page (FACT-MSR-065). The code of the page select and the delay are those of the single patch.
+- **Rationale**: Each setting is an `XpanderParameter`, sent by value after its page (FACT-MSR-065). The code of the page select is that of the single patch; the delay is that of the multi edits (RQ-MLT-022).
 
 ### DEC-MLT-006: Message sequence as one queue entry
-- **Statement**: The queue SHALL use an entry that holds several messages, sent in a row with at least 100 ms after each, for the mode, the patch selection and the single patch of a voice.
-- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. 100 ms is the delay measured (FACT-MSR-062, FACT-MSR-067). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. After a sequence, the page is unknown and selected again.
+- **Statement**: The queue SHALL use an entry that holds several messages, sent in a row with the delays of RQ-MLT-022, for the mode, the patch selection and the single patch of a voice.
+- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. After a change of mode, 100 ms lost edits and stores, 250 ms did not (FACT-MSR-085); the other messages need 100 ms (FACT-MSR-086). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. After a sequence, the page is unknown and selected again.
 
 ### DEC-MLT-007: Tracked state of the panel
 - **Statement**: `MultiPatchEditor` SHALL use one object holding the mode, the voice selected and the comparison, updated by each message sent or received, for choosing what to send before a selection.
-- **Rationale**: MULTI leaves a voice or a comparison, but starts one otherwise (FACT-OWM-087, FACT-OWM-216). While the mode is unknown, at startup, SINGLE then MULTI are sent: to be tried first (TASK-MLT-016).
+- **Rationale**: MULTI leaves a voice or a comparison, but starts one otherwise (FACT-OWM-087, FACT-OWM-216). While the mode is unknown, at startup, SINGLE then MULTI are sent, right from every mode (FACT-MSR-085).
 
 ### DEC-MLT-008: Storage by whole dump
 - **Statement**: `MultiPatchEditor` SHALL use a dump of the 58 values, followed by the selection of its number, for storing and renaming.

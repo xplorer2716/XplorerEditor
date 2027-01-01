@@ -1,6 +1,6 @@
 #pragma once
 
-// Port of Xplorer.Controller.Service.Settings.AllUsersSettings. [RQ-SET-002, RQ-SET-003, RQ-SET-008]
+// Port of Xplorer.Controller.Service.Settings.AllUsersSettings. [RQ-SET-002, RQ-SET-003, RQ-SET-008, RQ-MLT-020, RQ-MLT-022]
 
 #include "xplorer/model/XpanderConstants.hpp"
 
@@ -22,6 +22,13 @@ namespace xplorer::settings
             int sysexTransmitDelay = 0;
             int midiChannel = 0;
             int editingProgramNumber = 0;
+            int defaultMultiPatchNumber = 0; ///< selected at the first entry in multi mode [RQ-MLT-020]
+            /// Delays of the multi mode, in ms, measured on the Xpander. Below 50
+            /// between edits, a stored single patch can change. [RQ-MLT-022, FACT-MSR-088]
+            static constexpr int MULTI_DELAY_MIN = 20;
+            int multiEditDelay = 50;
+            int multiVoiceDelay = 100;
+            int multiModeDelay = 250;
             bool smartAllNotesOff = false;
             bool synthTypeIsMatrix12 = false;
             /// "PARAMETER_NAME;CC" entries; CC 128 means not assigned.

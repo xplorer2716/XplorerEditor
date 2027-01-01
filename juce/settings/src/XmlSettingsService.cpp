@@ -206,6 +206,12 @@ namespace xplorer::settings
             midiConfig.sysexTransmitDelay = childInt(*midi, "SysexTransmitDelay").value_or(0);
             midiConfig.midiChannel = childInt(*midi, "MidiChannel").value_or(0);
             midiConfig.editingProgramNumber = childInt(*midi, "EditingProgramNumber").value_or(0);
+            // Absent from the files of former versions: the defaults stay. [RQ-MLT-020, RQ-MLT-022]
+            midiConfig.defaultMultiPatchNumber =
+                childInt(*midi, "DefaultMultiPatchNumber").value_or(midiConfig.defaultMultiPatchNumber);
+            midiConfig.multiEditDelay = childInt(*midi, "MultiEditDelay").value_or(midiConfig.multiEditDelay);
+            midiConfig.multiVoiceDelay = childInt(*midi, "MultiVoiceDelay").value_or(midiConfig.multiVoiceDelay);
+            midiConfig.multiModeDelay = childInt(*midi, "MultiModeDelay").value_or(midiConfig.multiModeDelay);
             midiConfig.smartAllNotesOff = childBool(*midi, "SmartAllNotesOff").value_or(false);
             midiConfig.synthTypeIsMatrix12 = childBool(*midi, "SynthTypeIsMatrix12").value_or(false);
             if (const auto* table = midi->getChildByName("AutomationTable"))
@@ -273,6 +279,10 @@ namespace xplorer::settings
             addChildText(*midi, "SysexTransmitDelay", juce::String(midiConfig.sysexTransmitDelay));
             addChildText(*midi, "MidiChannel", juce::String(midiConfig.midiChannel));
             addChildText(*midi, "EditingProgramNumber", juce::String(midiConfig.editingProgramNumber));
+            addChildText(*midi, "DefaultMultiPatchNumber", juce::String(midiConfig.defaultMultiPatchNumber));
+            addChildText(*midi, "MultiEditDelay", juce::String(midiConfig.multiEditDelay));
+            addChildText(*midi, "MultiVoiceDelay", juce::String(midiConfig.multiVoiceDelay));
+            addChildText(*midi, "MultiModeDelay", juce::String(midiConfig.multiModeDelay));
             addChildText(*midi, "SmartAllNotesOff", midiConfig.smartAllNotesOff ? "true" : "false");
             addChildText(*midi, "SynthTypeIsMatrix12", midiConfig.synthTypeIsMatrix12 ? "true" : "false");
             auto* table = midi->createNewChildElement("AutomationTable");

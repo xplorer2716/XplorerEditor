@@ -4,7 +4,7 @@
 Specification, then realisation, of the multi patch editor for the Xpander. Two sessions: TASK-MLT-016 to TASK-MLT-020 (engine), then TASK-MLT-021 to TASK-MLT-026 (screen).
 
 ## References
-- **Requirements**: RQ-MLT-001 to RQ-MLT-021 (FTR-MLT-001)
+- **Requirements**: RQ-MLT-001 to RQ-MLT-022 (FTR-MLT-001)
 - **ADRs**: ADR-MLT-001, ADR-MLT-002
 
 ---
@@ -87,10 +87,10 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Tier**: L
 - **Status**: Not Started
 - **Description**: Adds `MultiPatchEditor`, the state of the panel and the sequences of the queue: mode, selection, edits, single patch of a voice, storage.
-- **Requirement refs**: RQ-MLT-001, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-012, RQ-MLT-018
+- **Requirement refs**: RQ-MLT-001, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-012, RQ-MLT-018, RQ-MLT-022
 - **ADR refs**: ADR-MLT-001 (DEC-MLT-004 to DEC-MLT-008)
 - **Acceptance Criteria**: those of these requirements, on the simulated Xpander; the messages of the single patch do not change
-- **Dependencies**: TASK-MLT-016, TASK-MLT-017
+- **Dependencies**: TASK-MLT-016, TASK-MLT-017, TASK-MLT-021
 - **Assignee**: AI
 - **Verification**: -
 - **Assumptions**: -
@@ -119,17 +119,17 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Verification**: -
 - **Assumptions**: -
 
-### TASK-MLT-021: Add the default multi number setting
+### TASK-MLT-021: Add the multi mode settings
 - **Tier**: M
-- **Status**: Not Started
-- **Description**: Adds the field in the MIDI page and its value in the settings file.
-- **Requirement refs**: RQ-MLT-020
+- **Status**: Done
+- **Description**: Adds the default multi patch number and the three delays to the MIDI page and to the settings file.
+- **Requirement refs**: RQ-MLT-020, RQ-MLT-022
 - **ADR refs**: ADR-MLT-002
-- **Acceptance Criteria**: those of RQ-MLT-020
-- **Dependencies**: TASK-MLT-018
+- **Acceptance Criteria**: those of RQ-MLT-020 and RQ-MLT-022 on the settings
+- **Dependencies**: TASK-MLT-016
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 2 new scenarios: values kept in the file, defaults for an older file, fields of the window read, typed, bounded and absent from the plugin. Debug on Windows: settings 9, window 60 and plugin 43 scenarios pass, none skipped.
+- **Assumptions**: 20 ms as the smallest delay, that of the single mode for the Xpander. Done before TASK-MLT-018, which reads these values.
 
 ### TASK-MLT-022: Add the mode tabs
 - **Tier**: L

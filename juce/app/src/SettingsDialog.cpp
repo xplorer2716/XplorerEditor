@@ -285,6 +285,15 @@ namespace xplorer::app
                 }
                 addLabelledEditor(_defaultPatch, _defaultPatchLabel, "Default patch number",
                                   juce::String(midi.editingProgramNumber), DEFAULT_PATCH_MAX_DIGITS); // [RQ-GUI-086]
+                // [RQ-MLT-020, RQ-MLT-022]
+                addLabelledEditor(_defaultMulti, _defaultMultiLabel, "Default multi patch number",
+                                  juce::String(midi.defaultMultiPatchNumber), DEFAULT_PATCH_MAX_DIGITS);
+                addLabelledEditor(_multiEditDelay, _multiEditDelayLabel, "Multi edit delay (ms)",
+                                  juce::String(midi.multiEditDelay), MULTI_DELAY_MAX_DIGITS);
+                addLabelledEditor(_multiVoiceDelay, _multiVoiceDelayLabel, "Multi voice delay (ms)",
+                                  juce::String(midi.multiVoiceDelay), MULTI_DELAY_MAX_DIGITS);
+                addLabelledEditor(_multiModeDelay, _multiModeDelayLabel, "Multi mode delay (ms)",
+                                  juce::String(midi.multiModeDelay), MULTI_DELAY_MAX_DIGITS);
                 // CC automation table editor. [RQ-GUI-036]
                 for (const auto& entry : midi.automationTable)
                 {
@@ -347,6 +356,22 @@ namespace xplorer::app
                 {
                     midi.editingProgramNumber = _defaultPatch.getText().getIntValue();
                 }
+                // An emptied field keeps the former value. [RQ-MLT-020, RQ-MLT-022]
+                if (_defaultMulti.getText().isNotEmpty())
+                {
+                    midi.defaultMultiPatchNumber = _defaultMulti.getText().getIntValue();
+                }
+                const auto readDelay = [](const juce::TextEditor& field, int& delay)
+                {
+                    if (field.getText().isNotEmpty())
+                    {
+                        delay = juce::jmax(settings::AllUsersSettings::MidiConfiguration::MULTI_DELAY_MIN,
+                                           field.getText().getIntValue());
+                    }
+                };
+                readDelay(_multiEditDelay, midi.multiEditDelay);
+                readDelay(_multiVoiceDelay, midi.multiVoiceDelay);
+                readDelay(_multiModeDelay, midi.multiModeDelay);
                 midi.automationInputDeviceName = text(_autoIn).toStdString();
                 // Persist the automation rows as "NAME;CC" (reference format).
                 midi.automationTable.clear();
@@ -370,6 +395,9 @@ namespace xplorer::app
                 if (_hasControllers)
                 {
                     place(_defaultPatch, rowBounds(area)); // [RQ-GUI-086]
+                    // Two fields in a row, for the table to keep its height. [RQ-MLT-020, RQ-MLT-022]
+                    placePair(_defaultMulti, _multiEditDelay, rowBounds(area));
+                    placePair(_multiModeDelay, _multiVoiceDelay, rowBounds(area));
                 }
                 _smartNotesOff.setBounds(area.removeFromTop(ROW_HEIGHT).withTrimmedLeft(LABEL_WIDTH));
 
@@ -433,6 +461,12 @@ namespace xplorer::app
                 control.setBounds(row.withTrimmedLeft(LABEL_WIDTH));
             }
 
+            void placePair(juce::Component& left, juce::Component& right, juce::Rectangle<int> row)
+            {
+                place(left, row.removeFromLeft(row.getWidth() / 2));
+                place(right, row);
+            }
+
             void addCombo(juce::ComboBox& combo, juce::Label& label, const juce::String& caption)
             {
                 label.setText(caption, juce::dontSendNotification);
@@ -476,7 +510,8 @@ namespace xplorer::app
             }
 
             static constexpr int DELAY_MAX_DIGITS = 6;
-            static constexpr int DEFAULT_PATCH_MAX_DIGITS = 2; // 0 to 99 [RQ-GUI-086]
+            static constexpr int DEFAULT_PATCH_MAX_DIGITS = 2; // 0 to 99 [RQ-GUI-086, RQ-MLT-020]
+            static constexpr int MULTI_DELAY_MAX_DIGITS = 4;
 
             const bool _hasControllers;
             juce::ComboBox _synthOut;
@@ -493,6 +528,14 @@ namespace xplorer::app
             juce::TextEditor _delay;
             juce::Label _defaultPatchLabel;
             juce::TextEditor _defaultPatch;
+            juce::Label _defaultMultiLabel;
+            juce::TextEditor _defaultMulti;
+            juce::Label _multiEditDelayLabel;
+            juce::TextEditor _multiEditDelay;
+            juce::Label _multiVoiceDelayLabel;
+            juce::TextEditor _multiVoiceDelay;
+            juce::Label _multiModeDelayLabel;
+            juce::TextEditor _multiModeDelay;
             juce::ToggleButton _smartNotesOff;
             juce::Label _automationLabel;
             AutomationTableModel _automationModel; // declared before the table it backs
@@ -1151,8 +1194,9 @@ namespace xplorer::app
                 addAndMakeVisible(_ok);
                 addAndMakeVisible(_cancel);
 
-                // Taller: the MIDI page now hosts the scrollable automation table.
-                setSize(520, 600);
+                // Taller: the MIDI page now hosts the scrollable automation table,
+                // and two rows for the multi mode. [RQ-MLT-022]
+                setSize(520, 600 + 2 * ROW_HEIGHT);
             }
 
             ~SettingsContent() override

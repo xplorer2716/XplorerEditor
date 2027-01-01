@@ -6,6 +6,7 @@
 #include "xplorer/app/ControlTable.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 
 // The window of the plugin.
@@ -255,6 +256,91 @@ SCENARIO("The default patch number is chosen in the settings of the application"
         THEN("the field is not there") { CHECK_FALSE(hasText(*window, CAPTION)); }
     }
 }
+
+SCENARIO("The settings of the multi mode are chosen in the application", "[RQ-MLT-020][RQ-MLT-022]")
+{
+    constexpr std::array CAPTIONS{"Default multi patch number", "Multi edit delay (ms)", "Multi voice delay (ms)",
+                                  "Multi mode delay (ms)"};
+
+    GIVEN("the settings window of an application")
+    {
+        const juce::ScopedJuceInitialiser_GUI juceInit;
+        auto ports = std::make_unique<common::midi::MockMidiBackend>();
+        app::Session session(std::move(ports), std::make_unique<settings::InMemorySettingsService>(), nullptr, "TEST");
+        std::unique_ptr<juce::DialogWindow> window(app::showSettingsDialog(session, {}, {}));
+
+        const auto field = [&](const juce::String& caption)
+        {
+            juce::TextEditor* found = nullptr;
+            visit<juce::Label>(*window,
+                               [&](const juce::Label& label)
+                               {
+                                   if (label.getText() == caption)
+                                   {
+                                       found = dynamic_cast<juce::TextEditor*>(label.getAttachedComponent());
+                                   }
+                               });
+            REQUIRE(found != nullptr);
+            return found;
+        };
+
+        THEN("the fields show the defaults, and do not cover each other")
+        {
+            CHECK(field(CAPTIONS[0])->getText() == "0");
+            CHECK(field(CAPTIONS[1])->getText() == "50");
+            CHECK(field(CAPTIONS[2])->getText() == "100");
+            CHECK(field(CAPTIONS[3])->getText() == "250");
+            for (std::size_t i = 0; i < CAPTIONS.size(); ++i)
+            {
+                CHECK_FALSE(field(CAPTIONS[i])->getBounds().isEmpty());
+                for (std::size_t j = i + 1; j < CAPTIONS.size(); ++j)
+                {
+                    CHECK_FALSE(field(CAPTIONS[i])->getBounds().intersects(field(CAPTIONS[j])->getBounds()));
+                }
+            }
+        }
+
+        WHEN("other values are accepted, one of them too small and one emptied")
+        {
+            field(CAPTIONS[0])->setText("41");
+            field(CAPTIONS[1])->setText("5");
+            field(CAPTIONS[2])->setText({});
+            field(CAPTIONS[3])->setText("300");
+            visit<juce::TextButton>(*window,
+                                    [](juce::TextButton& button)
+                                    {
+                                        if (button.getButtonText() == "OK")
+                                        {
+                                            button.onClick();
+                                        }
+                                    });
+            window.reset();
+
+            THEN("they are saved, the small one brought to 20 and the emptied one kept")
+            {
+                const auto& midi = session.settingsService().allUsersSettings().midiConfig;
+                CHECK(midi.defaultMultiPatchNumber == 41);
+                CHECK(midi.multiEditDelay == 20);
+                CHECK(midi.multiVoiceDelay == 100);
+                CHECK(midi.multiModeDelay == 300);
+            }
+        }
+    }
+
+    GIVEN("the settings window of a plugin")
+    {
+        Fixture plugin;
+        const std::unique_ptr<juce::DialogWindow> window(app::showSettingsDialog(plugin.processor->session(), {}, {}));
+        THEN("the fields are not there")
+        {
+            for (const auto* caption : CAPTIONS)
+            {
+                CHECK_FALSE(hasText(*window, caption));
+            }
+        }
+    }
+}
+
 SCENARIO("A plugin removed while its settings are open closes them", "[RQ-VST-003]")
 {
     GIVEN("a plugin window with its settings open")

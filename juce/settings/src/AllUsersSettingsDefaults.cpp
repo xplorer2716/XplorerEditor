@@ -75,6 +75,7 @@ namespace xplorer::settings
         using Logging = AllUsersSettings::LoggingConfiguration;
         apply(&AllUsersSettings::midiConfig, &Midi::automationInputDeviceName, &Midi::synthInputDeviceName,
               &Midi::synthOutputDeviceName, &Midi::sysexTransmitDelay, &Midi::midiChannel, &Midi::editingProgramNumber,
+              &Midi::defaultMultiPatchNumber, &Midi::multiEditDelay, &Midi::multiVoiceDelay, &Midi::multiModeDelay,
               &Midi::smartAllNotesOff, &Midi::synthTypeIsMatrix12, &Midi::automationTable);
         apply(&AllUsersSettings::uiConfig, &AllUsersSettings::UiConfiguration::knobLedBorderColor);
         apply(&AllUsersSettings::randomizerConfig, &Randomizer::vco2FmNoiseSync, &Randomizer::vcoFreq,

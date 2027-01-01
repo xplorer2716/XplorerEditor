@@ -71,6 +71,26 @@ patch also holds the zones and one vibrato.
   - Given a settings file of a former version, When it is read, Then the number is 0 and the other settings do not change.
 - **Dependencies**: RQ-MLT-003, RQ-GUI-086, RQ-SET-002
 
+### RQ-MLT-022: Multi mode delays in the settings
+- **Category**: Functional
+- **EARS Type**: Ubiquitous
+- **Statement**: The application SHALL offer in the MIDI page of its settings three delays of the multi mode, in milliseconds, keep them between sessions, and use them for what it sends in that mode.
+
+  | Field | Default | Waited after |
+  |---|---|---|
+  | `Multi edit delay (ms)` | 50 | a page or a setting |
+  | `Multi voice delay (ms)` | 100 | each message that gives a voice its single patch, or selects a patch |
+  | `Multi mode delay (ms)` | 250 | a change of mode |
+
+- **Detail**: 20 at least; a smaller number becomes 20, an empty field keeps the former one. The delay of the single mode does not change. The plugin has no such fields.
+- **Rationale**: Measured on two computers (FACT-MSR-085, FACT-MSR-086, FACT-MSR-087); adjustable, asked by the owner, 2027-01-01. Below 50 ms, edits can change a stored single patch (FACT-MSR-088).
+- **Priority**: Must
+- **Acceptance Criteria**:
+  - Given other delays accepted in the settings, When the application starts again, Then the fields show them.
+  - Given a settings file of a former version, When it is read, Then the delays are 50, 100 and 250.
+  - Given 5 typed in a field, When the settings are accepted, Then 20 is kept.
+- **Dependencies**: RQ-MLT-018, RQ-SET-002
+
 ### RQ-MLT-004: Voice mixer
 - **Category**: Functional
 - **EARS Type**: Ubiquitous
@@ -275,11 +295,11 @@ patch also holds the zones and one vibrato.
 - **NFR Type**: Reliability
 - **EARS Type**: Ubiquitous
 - **Statement**: The application SHALL have every multi edit applied to the setting it aims at, whatever the order of the edits.
-- **Metric**: 0 wrong value among the 58 after 100 edits that change page each time, at the SysEx delay of the settings, from 50 ms.
-- **Measurement Method**: run on the real Xpander, patch stored then read and compared. At 20 and 30 ms, edits went to the page before (FACT-MSR-007).
+- **Metric**: 0 wrong value among the 58 after 100 edits that change page each time, at the default delays of RQ-MLT-022.
+- **Measurement Method**: run on the real Xpander, patch stored then read and compared. At 30 ms, 16 values were wrong (FACT-MSR-087).
 - **Priority**: Must
 - **Acceptance Criteria**: Given 100 edits on alternate pages, When the patch is stored and read, Then it equals the patch shown.
-- **Dependencies**: RQ-MLT-010, RQ-CTL-020, RQ-NFR-001
+- **Dependencies**: RQ-MLT-010, RQ-MLT-022, RQ-CTL-020, RQ-NFR-001
 
 ### RQ-MLT-019: Visual values by tokens
 - **Category**: Non-Functional

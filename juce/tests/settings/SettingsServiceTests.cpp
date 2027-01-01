@@ -180,6 +180,80 @@ SCENARIO("Settings round-trip through the XML file", "[RQ-SET-001][RQ-SET-002]")
     }
 }
 
+SCENARIO("The settings of the multi mode are kept, and have defaults for an older file", "[RQ-MLT-020][RQ-MLT-022]")
+{
+    GIVEN("settings saved with other values than the defaults")
+    {
+        const auto dir = freshTempDir("xpl_settings_multi");
+        {
+            XmlSettingsService service(dir.string());
+            auto settings = service.allUsersSettings();
+            settings.midiConfig.defaultMultiPatchNumber = 12;
+            settings.midiConfig.multiEditDelay = 60;
+            settings.midiConfig.multiVoiceDelay = 120;
+            settings.midiConfig.multiModeDelay = 300;
+            service.saveSettings(settings);
+        }
+
+        WHEN("the file is read again")
+        {
+            XmlSettingsService service(dir.string());
+            const auto& midi = service.allUsersSettings().midiConfig;
+
+            THEN("the values are back")
+            {
+                CHECK(midi.defaultMultiPatchNumber == 12);
+                CHECK(midi.multiEditDelay == 60);
+                CHECK(midi.multiVoiceDelay == 120);
+                CHECK(midi.multiModeDelay == 300);
+            }
+        }
+    }
+
+    GIVEN("a file of a version without multi mode")
+    {
+        const auto dir = freshTempDir("xpl_settings_before_multi");
+        std::ofstream(dir / XmlSettingsService::SETTINGS_FILE_NAME) <<
+            R"(<?xml version="1.0" encoding="utf-8"?>
+<AllUsersSettings>
+  <MidiConfig><SysexTransmitDelay>45</SysexTransmitDelay><EditingProgramNumber>7</EditingProgramNumber></MidiConfig>
+  <UiConfig/>
+  <RandomizerConfig/>
+</AllUsersSettings>)";
+        XmlSettingsService service(dir.string());
+        const auto& midi = service.allUsersSettings().midiConfig;
+
+        THEN("the number is 0, the delays are the measured ones, and the rest is as written")
+        {
+            CHECK(midi.defaultMultiPatchNumber == 0);
+            CHECK(midi.multiEditDelay == 50);
+            CHECK(midi.multiVoiceDelay == 100);
+            CHECK(midi.multiModeDelay == 250);
+            CHECK(midi.sysexTransmitDelay == 45);
+            CHECK(midi.editingProgramNumber == 7);
+        }
+    }
+
+    GIVEN("one value changed by this program, another one in the file meanwhile")
+    {
+        auto inFile = defaultAllUsersSettings();
+        const auto before = inFile;
+        auto after = before;
+        after.midiConfig.multiModeDelay = 400;
+        inFile.midiConfig.defaultMultiPatchNumber = 5;
+
+        WHEN("the changes are applied")
+        {
+            applyChanges(inFile, before, after);
+            THEN("both are kept")
+            {
+                CHECK(inFile.midiConfig.multiModeDelay == 400);
+                CHECK(inFile.midiConfig.defaultMultiPatchNumber == 5);
+            }
+        }
+    }
+}
+
 SCENARIO("A .NET XmlSerializer file imports unchanged", "[RQ-SET-006]")
 {
     GIVEN("a settings file as the reference application writes it")
