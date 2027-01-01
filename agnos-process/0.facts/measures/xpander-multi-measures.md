@@ -104,3 +104,10 @@ It still answered the requests of patches. System exclusive is thus concerned by
 
 ## Gestures of the panel sent with ECHO off
 With ECHO off and SYSTEMX on, Xplorer follows the controls turned on the Xpander. Tried by the owner on 2027-01-01, in single patch mode as asked.
+
+## Edits not stored kept when the mode changes
+Multi patch 99, TRANSPOSE of voice 1 set to +12 on the panel and not stored, then SINGLE, then MULTI: voice 1 still +12. Tried once by the owner on 2027-01-01, read on the screen.
+
+## Multi patch loaded again when its number is typed again
+Same patch, voice 1 at +12 not stored, 99 typed again on the keypad: voice 1 back to its value before the edit. Tried once by the owner on 2027-01-01, read on the
+screen. Typed on the panel; a program change received by MIDI was not tried.

@@ -44,12 +44,14 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Event-driven
 - **Statement**: WHEN a multi patch number from 0 to 99 is chosen in the MULTI tab, the application SHALL select that patch on the Xpander, read it and show its 58 values.
-- **Entry in the mode**, by the tab or by the panel: the application selects a number itself, since the Xpander does not report the one it holds (FACT-MSR-044): the default one the first time (RQ-MLT-020), then the last one used in the session.
+- **Entry in the mode**, by the tab or by the panel: the first time in the session, the application selects the default number (RQ-MLT-020), since the Xpander does not report the one it holds (FACT-MSR-044). The next times, it selects nothing: the Xpander kept its patch and its edits (FACT-MSR-074), and a selection would lose them (FACT-MSR-075).
+- **Number already selected**: chosen again, it loads the stored patch again, as on the panel (FACT-MSR-075).
 - **Rationale**: The editor and the synthesizer must start from the same patch. A request gives the stored patch (FACT-MSR-064).
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given the witness patch of FACT-MSR-047 in M01, When the user chooses 1, Then each control shows the value of FACT-MSR-040.
   - Given the default number 12, When MULTI is entered for the first time, Then multi patch 12 is selected on the Xpander, read and shown.
+  - Given an edit not stored, When the user goes to SINGLE then back to MULTI, Then no patch is selected and the tab still shows the edit.
   - Given the number 99, When the user presses +, Then multi patch 0 is selected.
   - Given no answer, When the wait ends, Then the user is told and the former values stay.
 - **Dependencies**: RQ-MLT-014, RQ-MLT-020, RQ-CTL-007
@@ -134,7 +136,7 @@ patch also holds the zones and one vibrato.
 - **Statement**: WHEN the user accepts a name in the rename window while the MULTI tab is selected, the application SHALL write the multi patch shown, with this name, under its number in the Xpander, then select it and read it again.
 - **Detail**: same command and window as for a single patch (`Rename`, F9), which acts on the selected tab. Up to 8 characters, ASCII 32 to 95; lower case letters become capitals; a shorter name is completed with spaces.
 - **Consequence**: the edits not stored are stored with the name, as for a single patch.
-- **Rationale**: Asked by the owner, 2027-01-01. A dump is stored as sent (FACT-MSR-063); the name cannot be edited at a known place (FACT-MSR-066).
+- **Rationale**: Asked by the owner, 2027-01-01. A dump is stored as sent (FACT-MSR-063), and the number typed again loads the stored patch (FACT-MSR-075, tried on the panel; by MIDI to be checked with the code). The name cannot be edited at a known place (FACT-MSR-066).
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given multi patch 10, When the user names it `split`, Then the name read in multi patch 10 is `SPLIT` and 3 spaces.
@@ -180,12 +182,13 @@ patch also holds the zones and one vibrato.
 ### RQ-MLT-013: Warning before losing edits
 - **Category**: Functional
 - **EARS Type**: Event-driven
-- **Statement**: WHEN the user asks in the application for another multi patch, another mode or the end of the application while the multi patch holds edits not stored, the application SHALL ask whether to continue before it sends anything.
+- **Statement**: WHEN the user asks in the application to load a multi patch, the same or another, or to end the application while the multi patch holds edits not stored, the application SHALL ask whether to continue before it sends anything.
 - **Limit**: a change made on the panel of the Xpander cannot be held back: no question is asked.
-- **To be tried**: whether the Xpander keeps its edits when the mode changes. If it does, the question at the change of mode is removed.
+- **Change of mode**: no question, the edits are kept (FACT-MSR-074).
 - **Priority**: Should
 - **Acceptance Criteria**:
   - Given an edit not stored, When the user chooses another patch and cancels, Then the patch, the values and the Xpander are unchanged.
+  - Given an edit not stored, When the user selects the SINGLE tab, Then no question is asked.
   - Given no edit since the last reading or storage, When the user chooses another patch, Then no question is asked.
 - **Dependencies**: RQ-MLT-003
 

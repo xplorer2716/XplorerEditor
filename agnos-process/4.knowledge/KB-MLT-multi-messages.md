@@ -1,7 +1,7 @@
 ---
 type: concept
 synth: both
-sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046, FACT-MSR-053, FACT-MSR-062 to FACT-MSR-072
+sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046, FACT-MSR-053, FACT-MSR-062 to FACT-MSR-075
 updated: 2027-01-01
 ---
 # KB-MLT: Messages of the multi mode
@@ -47,5 +47,6 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **Two values of single patch 00 depend on the page shown** (FACT-MSR-071): two backups can differ without any change in the memory.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
+- **The edits survive a change of mode** (FACT-MSR-074), not the same number typed again (FACT-MSR-075): on the way back to MULTI, the editor must select nothing.
 - **Comparison**: MULTI sent in multi mode on an edited patch compares it with the stored one; the Xpander then refuses a store and a change of patch
   (FACT-OWM-087, FACT-OWM-216, not tried by MIDI). The editor must thus know the mode, or go through SINGLE then MULTI, before any edit.

@@ -55,3 +55,6 @@ Two tabs tied to the mode of the Xpander, plugin later: see the [overview](KB-ML
 
 ## [2027-01-01] ingest | Requirements of the multi editor
 Choices of the owner and nature of the example screens added to the [overview](KB-MLT-overview.md); requirements written, RQ-MLT-001 to RQ-MLT-020.
+
+## [2027-01-01] ingest | Edits kept between the modes
+Two trials of the owner: FACT-MSR-074, FACT-MSR-075. Overview and messages pages corrected, RQ-MLT-003, 009 and 013 adjusted.
