@@ -49,3 +49,6 @@ was on (FACT-MSR-072): the explanation by SYSTEMX given above was wrong.
 
 ## [2027-01-01] ingest | Gestures of the panel with ECHO off
 Xplorer still follows the panel (FACT-MSR-073): ECHO can stay off.
+
+## [2027-01-01] query | Choices of the owner for the editor
+Two tabs tied to the mode of the Xpander, plugin later: see the [overview](KB-MLT-overview.md). Check of the wiki at the end of the session done.
