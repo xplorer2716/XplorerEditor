@@ -19,12 +19,13 @@ to FACT-OWM-156). It does not hold the sounds.
 - First know the MIDI messages, then specify the edition.
 - All the tests run on an **Xpander**. The Matrix-12 may differ and cannot be checked: the program must tell them apart by the synth type of the settings.
 
+## State
+The dump of the Xpander and its messages in multi mode, both ways, are measured (FACT-MSR-040 to FACT-MSR-070). Enough to specify the edition for the Xpander.
+
 ## Open questions
-Questions 3 to 6 are for the check program, `juce/tools/capture_midi/check_multi.py` (RQ-TST-011, TASK-MLT-008).
-1. What does the screen of the Xpander show for M01 to M03? Read in the backup: `+_#8+)K@`, `0,B0T^QF`, `#U_7L:_J`.
-2. What does the Xpander do with a value out of range, such as single patch 127?
-3. Is a multi patch sent by the editor taken as it is? A bank with 100 of them leaves the memory equal, but it held the same ones (FACT-MSR-006).
-4. Does a request return the edits not stored? Expected: no.
-5. Does the Xpander accept a value sent with the buttons `08` to `0D` on every multi page?
-6. Which of `0E 04` and `0E 08` is the + key?
-7. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
+1. What does the Xpander do with a value out of range, such as single patch 127? Most patches never programmed hold some.
+2. Does a multi dump change the sound being played? Seen on a single patch only: no (FACT-MSR-004).
+3. Can the cursor of the name be moved from outside?
+4. Which delay is enough? Only 100 ms was tried in multi mode; single mode: wrong at 20 and 30 ms on this virtual machine (FACT-MSR-007).
+5. Why did single patch 00 change during the check (FACT-MSR-070)? It never was the target of a message.
+6. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.

@@ -35,3 +35,7 @@ check program sends one of the two messages and asks for the number shown.
 ## [2027-01-01] ingest | Comparison mode
 Raised by the owner, in the manual: FACT-OWM-087, FACT-OWM-088, FACT-OWM-216. Corrected: the advice to press MULTI before every store was wrong, in the procedure,
 the messages page and the check program.
+
+## [2027-01-01] ingest | Messages accepted by the Xpander
+Check program on the real Xpander: FACT-MSR-055 to FACT-MSR-070 (TASK-MLT-008). Every multi setting is accepted from outside, by movement or by value; only the name
+depends on the cursor. Open: single patch 00 changed by 2 values without being a target.

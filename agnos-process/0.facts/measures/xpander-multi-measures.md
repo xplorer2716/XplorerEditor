@@ -4,7 +4,7 @@
 Xpander of the owner of the project, ESI M8U interface. The owner set a multi patch on the front panel, each value chosen beforehand, while every message
 sent by the synthesizer was recorded (`xpander-multi-capture.txt`, 1099 messages, TASK-MLT-007). Nothing was sent to it. The patch was stored in M01,
 then the whole memory received; `xpander-multi-witness-m01.syx` is its dump. One instrument. Nothing here was tried on a Matrix-12.
-The owner then read M01 on the screen: pan, CV/MIDI and vibrato (wave, two sources) are those given below. Only the order of the + and - keys is not confirmed.
+The owner then read M01 on the screen: pan, CV/MIDI and vibrato (wave, two sources) are those given below.
 
 ## Fields of the multi patch dump proven by the witness patch
 58 values, each in two bytes, bits 0 to 6 then bit 7. Set on the panel, then read in the dump, voices 1 to 6 or zones 1 to 3 in order:
@@ -48,7 +48,7 @@ With PATCH EDIT 1 selected and single patch 21 on this voice, STORE 01 sent `F0 
 21, and voice 1 of the multi patch held 1 instead of 21. After MULTI, STORE 01 sent the same message and wrote multi patch 01.
 
 ## Messages of the plus and minus keys
-The owner was asked to press + then -, an order not confirmed: the Xpander sent `F0 10 02 0E 04 F7`, then `F0 10 02 0E 08 F7`.
+The Xpander sent `F0 10 02 0E 04 F7` and `F0 10 02 0E 08 F7`. Which key is which: see "Message of the plus key".
 
 ## Zone modes, pan and waves proven by the second witness patch
 Second patch, set on the panel, stored in M02 and read in the memory received, 2027-01-01 (`xpander-multi-capture-2.txt`, 162 messages;
@@ -58,3 +58,40 @@ with each value read in the two patches.
 - 12-17 pan: RIGHT for voice 1, DIR (its own output) for voice 2 read 6 7. Order: LEFT, LF2, LF1, MID, RT1, RT2, RIGHT, DIR.
 - 20 wave of the vibrato: NOISE read 5. Order: TRIANGLE, UP SAW, DOWN SAW, SQUARE, RANDOM, NOISE.
 Zone modes are on page 102, knobs 1, 3 and 5 for zones 1, 2 and 3.
+
+## Conditions of the multi mode check of 2027-01-01
+Messages sent to the same Xpander by `juce/tools/capture_midi/check_multi.py` (RQ-TST-011, TASK-MLT-008), 100 ms after each one, on multi patch 99, one
+run. Each result is read in the memory, by a request of the patch. Detail: `xpander-multi-check-report.md`. Nothing here was tried on a Matrix-12.
+
+## Multi patch requested alone and written by a dump
+`F0 10 02 00 01 63 F7` gives the dump of multi patch 99. A multi dump sent alone, without a store, is stored as sent: the 58 values read back are the same.
+
+## Request of a patch gives the stored patch, not the edits
+After 45 edits not stored, a request of multi patch 99 gave the stored values; after the store, the edited ones. Same result in 3 runs.
+
+## Multi patch edited from outside in three ways
+After a page select, `F0 10 02 0A 00 <control> 00 <rot> <val> F7` changed each value as wanted, on volume, pan, transpose, CV/MIDI, both subpages of the
+vibrato, zone input, limits and mode, in each of these ways:
+- knob `18` to `1D` with a movement, up to 12 steps in one message, value 0;
+- button `08` to `0D`, movement 0, with the value itself;
+- knob `18` to `1D`, movement 0, with the value itself.
+Transpose takes its value as a signed number of 8 bits. The lag was tried with top button `00` and the value 1 only.
+
+## Name edited from outside at the place of the cursor
+On page 89, knob 3 changed the character where the cursor had been left, the eighth: by movement (8 to 9) and by value (85, the letter U). Moving the cursor
+from outside was not tried.
+
+## Single patch of a voice changed from outside
+`F0 10 02 0D 04 00 F7` (PATCH EDIT 1), program change 42, `F0 10 02 0D 02 00 F7` (MULTI), then store: voice 1 of the multi patch held 42, and single patch 99
+was unchanged.
+
+## Echo of the messages received
+The Xpander sends back each page select, mode button and program change that it receives, the same bytes, and adds the page select of the mode entered.
+For each page edit received it sends `F0 10 02 0A 00 F7`, without content: this is the short message seen before.
+
+## Message of the plus key
+Multi patch 10 selected, `F0 10 02 0E 04 F7` sent: the screen showed 11. So `04` is + and `08` is -.
+
+## Single patch 00 changed during the check, not explained
+After the check, 2 values of 196 of single patch 00 (`OBERHEIM`) were not those saved before it: place 103 from 8 to 0, place 105 from 0 to 8. Read again 4 times:
+the same. No message sent named patch 00 nor stored in it. The 199 other patches were equal. The same patch was equal in the three memories received before.
