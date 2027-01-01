@@ -1,0 +1,2 @@
+# RQ-IDX-010: the hashes of the source documents and of their index depend on the exact bytes
+agnos-process/0.facts/** -text

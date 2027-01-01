@@ -1,0 +1,48 @@
+# PLAN-IDX-001: Source fact index
+
+## Overview
+Port of the fact engine of SuperJX, adapted to the Xpander and to a public repository, then its first two sources.
+
+## References
+- **Requirements**: RQ-IDX-001 to RQ-IDX-015
+- **ADRs**: ADR-IDX-001
+
+---
+
+## Tasks
+
+### TASK-IDX-001: Port the fact generator
+- **Tier**: L
+- **Status**: Done
+- **Description**: Registry, declared sources with rights and reliability, extractors, tests.
+- **Requirement refs**: RQ-IDX-001 to RQ-IDX-006, RQ-IDX-008 to RQ-IDX-010, RQ-IDX-012 to RQ-IDX-015
+- **ADR refs**: ADR-IDX-001
+- **Acceptance Criteria**: those of these requirements
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: New tests seen failing, then 42 passed, none skipped (Tesseract present).
+- **Assumptions**: A source gives its reliability as a whole; what is measured goes into a source of its own.
+
+### TASK-IDX-002: Port the fact search
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Search with the reliability of each fact.
+- **Requirement refs**: RQ-IDX-007, RQ-IDX-009, RQ-IDX-011, RQ-IDX-015
+- **ADR refs**: ADR-IDX-001
+- **Acceptance Criteria**: those of these requirements
+- **Dependencies**: TASK-IDX-001
+- **Assignee**: AI
+- **Verification**:
+- **Assumptions**:
+
+### TASK-IDX-003: Index the MIDI specification
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: First two sources, both public: the specification and `XpanderSysEx.h`. Project rules for the use of facts.
+- **Requirement refs**: RQ-IDX-005, RQ-IDX-007, RQ-IDX-012 to RQ-IDX-015
+- **ADR refs**: ADR-IDX-001
+- **Acceptance Criteria**: those of these requirements on the real files
+- **Dependencies**: TASK-IDX-001, TASK-IDX-002
+- **Assignee**: AI
+- **Verification**:
+- **Assumptions**:
