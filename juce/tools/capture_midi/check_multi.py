@@ -36,6 +36,8 @@ MULTI_VALUES = 58
 MEMORY_PATCHES = 200
 MEMORY_BYTES = 52200  # FACT-MSR-005
 
+PAGE_VCO_1 = 0x20
+
 TEST_PROGRAM = 99
 OTHER_PROGRAM = 98
 KEY_TEST_PROGRAM = 10
@@ -174,9 +176,10 @@ class Link:
         return None
 
     def memory(self):
-        """RQ-TST-011: every patch of the memory, by type and number; stops when nothing comes any more."""
+        """RQ-TST-011: every patch of the memory, by type and number; stops when nothing comes any more.
+        Always from the same page: two values of the dump of single patch 00 depend on the page shown (FACT-MSR-071)."""
         self.receive()
-        self.send(sysex(COMMAND_ALL_DATA, 0))
+        self.send(sysex(COMMAND_PAGE_SELECT, PAGE_VCO_1, 0), sysex(COMMAND_ALL_DATA, 0))
         patches = {}
         deadline = self._clock() + MEMORY_IDLE_SECONDS
         while self._clock() < deadline and len(patches) < MEMORY_PATCHES:

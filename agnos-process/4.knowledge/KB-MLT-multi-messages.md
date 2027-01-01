@@ -1,7 +1,7 @@
 ---
 type: concept
 synth: both
-sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046, FACT-MSR-053, FACT-MSR-062 to FACT-MSR-070
+sources: FACT-MID-059 to FACT-MID-082, FACT-OWM-089, FACT-MSR-003 to FACT-MSR-008, FACT-MSR-040 to FACT-MSR-046, FACT-MSR-053, FACT-MSR-062 to FACT-MSR-072
 updated: 2027-01-01
 ---
 # KB-MLT: Messages of the multi mode
@@ -41,10 +41,10 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **A knob gives only its movement** (FACT-MSR-042): to follow the panel, the editor must start from the right values and add the movements within the limits.
 - **The value itself can be sent** for every multi setting (FACT-MSR-065): the editor need not know the former one. This is the simplest way.
 - **The name is edited at the cursor of the Xpander** (FACT-MSR-066), whose place is unknown to the editor. A dump of the whole patch is surer for the name.
-- **Each message sent comes back** (FACT-MSR-068): the editor must not take the echo for a gesture on the panel. The return of an edit has no content.
-  Not to be confused with the **ECHO option**, which sends back what comes in **except** system exclusive (FACT-MID-019), and which the user manual of Xplorer asks to
-  leave off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019), not ECHO. The returns of SysEx thus come probably from SYSTEMX, those of
-  program changes from ECHO or PATCH: to settle by a trial with ECHO off.
+- **With the ECHO option on, each message sent comes back** (FACT-MSR-068); off, nothing does (FACT-MSR-072). Measured against FACT-MID-019, which excludes system
+  exclusive from ECHO. The user manual of Xplorer asks to leave it off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019); that they still
+  come with ECHO off is to confirm, the captures having been made with ECHO on.
+- **Two values of single patch 00 depend on the page shown** (FACT-MSR-071): two backups can differ without any change in the memory.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
 - **Comparison**: MULTI sent in multi mode on an edited patch compares it with the stored one; the Xpander then refuses a store and a change of patch

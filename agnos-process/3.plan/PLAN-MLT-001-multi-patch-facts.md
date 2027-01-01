@@ -109,14 +109,14 @@ Gathers what the documents say about the multi patches, before any requirement o
 
 ### TASK-MLT-008: Check the messages received by the Xpander
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Program that sends the messages of the multi mode to the Xpander and reads what its memory then holds: request of one multi patch, dump, remote edition in three ways, patch of a voice, store.
 - **Requirement refs**: RQ-TST-011
 - **ADR refs**: None
 - **Acceptance Criteria**: Given the memory saved, When a multi patch is edited and written in M99, Then the patch read back holds the values sent, And M99 is put back at the end.
 - **Dependencies**: TASK-MLT-007
 - **Assignee**: AI, Human (instrument)
-- **Verification**: Program: 10 tests passed on a simulated Xpander, none skipped; on a MIDI loop without synthesizer, it stops before any write. Xpander: 44 of 45 edits right in each of 3 ways; the last one, the name, went to the place of the cursor; request, dump, patch of a voice and + key right. M99 and single patch 99 put back. **Left**: 2 values of single patch 00 changed, cause unknown (FACT-MSR-070), not put back.
+- **Verification**: Program: 11 tests passed on a simulated Xpander, none skipped; on a MIDI loop without synthesizer, it stops before any write. Xpander: 44 of 45 edits right in each of 3 ways; the last one, the name, went to the place of the cursor; request, dump, patch of a voice and + key right. M99 and single patch 99 put back. The memory is equal to the saved one: the difference reported in single patch 00 came from the page shown (FACT-MSR-071), now the same at both readings.
 - **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01. Single patch 99 is written only to repair it, if a store replaced it.
 
 ### TASK-MLT-011: Index the measures on the Xpander

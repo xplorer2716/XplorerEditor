@@ -1134,7 +1134,7 @@ TASK-MLT-009|62-73|Done|Separate the knowledge sheets
 TASK-MLT-006|74-85|Done|Describe the differences of the Matrix-12
 TASK-MLT-010|86-97|Done|Structure the knowledge wiki
 TASK-MLT-007|98-109|Done|Capture the messages of the multi mode
-TASK-MLT-008|110-121|In Progress|Check the messages received by the Xpander
+TASK-MLT-008|110-121|Done|Check the messages received by the Xpander
 TASK-MLT-011|122-132|Done|Index the measures on the Xpander
 @agnos-process/3.plan/PLAN-MLT-002-bank-reception-feedback.md
 PLAN-MLT-002|1-24||Bank reception feedback

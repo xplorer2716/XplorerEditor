@@ -88,11 +88,16 @@ was unchanged.
 ## Echo of the messages received
 The Xpander sends back each page select, mode button and program change that it receives, the same bytes, and adds the page select of the mode entered.
 For each page edit received it sends `F0 10 02 0A 00 F7`, without content: this is the short message seen before.
-Limit: the state of the ECHO option of the Xpander was not noted, so the cause of these returns is not known.
+ECHO was on (owner): see "Messages sent back only when ECHO is on".
 
 ## Message of the plus key
 Multi patch 10 selected, `F0 10 02 0E 04 F7` sent: the screen showed 11. So `04` is + and `08` is -.
 
-## Single patch 00 changed during the check, not explained
-After the check, 2 values of 196 of single patch 00 (`OBERHEIM`) were not those saved before it: place 103 from 8 to 0, place 105 from 0 to 8. Read again 4 times:
-the same. No message sent named patch 00 nor stored in it. The 199 other patches were equal. The same patch was equal in the three memories received before.
+## Two values of the dump of single patch 00 depend on the page shown
+Places 103 and 105 of the dump of single patch 00 (last point of TRACK 1, first point of TRACK 2) change with the page shown when it is requested; the memory
+does not change. Read on 2027-01-01: VCO 1 8 and 0, VOLUME 25 and 24 (9 times), PAN 24 and 16 (twice), TRACK 1 14 and 0, TRACK 2 14 and 16.
+Back on VCO 1, the whole memory was twice equal to the one saved before. The other 199 patches never differed. Which values are the true ones is not known.
+
+## Messages sent back only when ECHO is on
+With ECHO on, the Xpander sent back the messages it received (see "Echo of the messages received"). With ECHO off, it sent back nothing: note off, page select.
+It still answered the requests of patches. System exclusive is thus concerned by ECHO, against what FACT-MID-019 says.

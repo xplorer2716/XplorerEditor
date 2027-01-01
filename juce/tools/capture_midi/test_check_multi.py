@@ -25,7 +25,7 @@ class FakeXpander:
         for program in range(100):
             self.memory[0, program] = [program] * SINGLE_VALUES
             self.memory[1, program] = [0] * 50 + [65 + program % 20] * 8
-        self.program, self.voice, self.page, self.cursor = 0, None, None, 0
+        self.program, self.voice, self.page = 0, None, (0x20, 0)
         self.edited = list(self.memory[1, 0])
         self.single_mode, self.comparing = self.faults.get("starts_in_single", False), False
         self.refused = 0
@@ -45,7 +45,10 @@ class FakeXpander:
 
     def dump(self, key):
         """RQ-TST-011: dump of a stored patch."""
-        return ck.make_dump(*key, self.memory[key])
+        values = list(self.memory[key])
+        if key == (0, 0) and self.page != (0x20, 0):
+            values[103] = 25  # FACT-MSR-071: depends on the page shown
+        return ck.make_dump(*key, values)
 
     def send(self, message):
         """RQ-TST-011: act on a message."""
@@ -176,6 +179,11 @@ class CheckTests(unittest.TestCase):
                 results, _ = run(synth)
                 self.assertEqual(0, synth.refused)
                 self.assertIn("VOLUME 1: right", "\n".join(results))
+
+    def test_page_shown_does_not_look_like_a_change(self):
+        # Given single patch 00 whose dump depends on the page shown, When checked, Then the memory is found equal
+        results, _ = run(FakeXpander())
+        self.assertIn("Memory at the end: equal to the saved one", "\n".join(results))
 
     def test_refused_way_is_reported(self):
         # Given a pan that ignores the buttons, When checked, Then only this way is reported as ignored

@@ -42,3 +42,7 @@ depends on the cursor. Open: single patch 00 changed by 2 values without being a
 
 ## [2027-01-01] query | ECHO option
 Asked by the owner. ECHO does not concern system exclusive (FACT-MID-019); following the panel needs SYSTEMX. The word "echo" was ambiguous in the messages page.
+
+## [2027-01-01] ingest | Single patch 00 and ECHO
+Single patch 00 never changed: two values of its dump follow the page shown (FACT-MSR-071, which replaces FACT-MSR-070, retired). The messages came back because ECHO
+was on (FACT-MSR-072): the explanation by SYSTEMX given above was wrong.
