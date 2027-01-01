@@ -17,7 +17,7 @@ settle the structure of FACT-XSH-089, which is `ASSUMED` and wrong on two points
 
 | Values | Field | Values possible | Level |
 |---|---|---|---|
-| 0-5 | Transpose, voices 1 to 6 | -24 to +24, signed 8 bits | measured |
+| 0-5 | Transpose, voices 1 to 6 | -36 to +24, signed 8 bits | measured; -36 seen on the panel, against the manual (FACT-MSR-076) |
 | 6-11 | Volume | 0 to 63 | measured |
 | 12-17 | Pan | 0 LEFT, 1 LF2, 2 LF1, 3 MID, 4 RT1, 5 RT2, 6 RIGHT, 7 DIR (its own output) | measured |
 | 18 | Vibrato speed | 0 to 63 | measured |

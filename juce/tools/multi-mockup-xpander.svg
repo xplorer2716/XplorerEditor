@@ -90,7 +90,7 @@
 <text x="61.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 1</text>
 <path d="M209.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M95.07 304.63 A11.5 11.5 0 1 1 111.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M95.07 304.63 A11.5 11.5 0 0 1 92.58 292.10" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M95.07 304.63 A11.5 11.5 0 0 1 97.98 286.25" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="103.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">-12</text>
 <text x="103.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M95.07 384.63 A11.5 11.5 0 1 1 111.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
@@ -123,7 +123,7 @@
 <text x="257.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 1</text>
 <path d="M405.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M291.07 304.63 A11.5 11.5 0 1 1 307.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M291.07 304.63 A11.5 11.5 0 0 1 299.20 285.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M291.07 304.63 A11.5 11.5 0 0 1 304.42 286.25" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="299.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
 <text x="299.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M291.07 384.63 A11.5 11.5 0 1 1 307.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
@@ -156,7 +156,7 @@
 <text x="453.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 2</text>
 <path d="M601.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M487.07 304.63 A11.5 11.5 0 1 1 503.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M487.07 304.63 A11.5 11.5 0 0 1 495.20 285.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M487.07 304.63 A11.5 11.5 0 0 1 500.42 286.25" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="495.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
 <text x="495.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M487.07 384.63 A11.5 11.5 0 1 1 503.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
@@ -189,7 +189,7 @@
 <text x="649.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 2</text>
 <path d="M797.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M683.07 304.63 A11.5 11.5 0 1 1 699.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M683.07 304.63 A11.5 11.5 0 0 1 691.20 285.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M683.07 304.63 A11.5 11.5 0 0 1 696.42 286.25" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="691.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
 <text x="691.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M683.07 384.63 A11.5 11.5 0 1 1 699.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
@@ -222,7 +222,7 @@
 <text x="845.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 3</text>
 <path d="M993.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M879.07 304.63 A11.5 11.5 0 1 1 895.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M879.07 304.63 A11.5 11.5 0 1 1 897.82 292.10" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M879.07 304.63 A11.5 11.5 0 1 1 898.56 294.70" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="887.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">+12</text>
 <text x="887.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M879.07 384.63 A11.5 11.5 0 1 1 895.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
@@ -255,7 +255,7 @@
 <text x="1041.0" y="261.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">MIDI 10</text>
 <path d="M1189.0 255.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
 <path d="M1075.07 304.63 A11.5 11.5 0 1 1 1091.33 304.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
-<path d="M1075.07 304.63 A11.5 11.5 0 0 1 1083.20 285.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<path d="M1075.07 304.63 A11.5 11.5 0 0 1 1088.42 286.25" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
 <text x="1083.2" y="320.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
 <text x="1083.2" y="332.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSPOSE</text>
 <path d="M1075.07 384.63 A11.5 11.5 0 1 1 1091.33 384.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>

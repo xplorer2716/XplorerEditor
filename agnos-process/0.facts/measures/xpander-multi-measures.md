@@ -111,3 +111,11 @@ Multi patch 99, TRANSPOSE of voice 1 set to +12 on the panel and not stored, the
 ## Multi patch loaded again when its number is typed again
 Same patch, voice 1 at +12 not stored, 99 typed again on the keypad: voice 1 back to its value before the edit. Tried once by the owner on 2027-01-01, read on the
 screen. Typed on the panel; a program change received by MIDI was not tried.
+
+## Range of the transpose on the panel
+On the Xpander of the owner, the transpose of a voice can be set from -36 to +24, seen on the panel on 2027-01-01. The owner's manual of the Xpander says two octaves
+each way (FACT-OWM-146); that of the Matrix-12 says -36 to +24 (FACT-MTX-478). Not tried by MIDI.
+
+## Zone limits pushed by each other on the panel
+When the low limit of a zone is raised up to the high one and further, both go up with the same value. Seen by the owner on the panel on 2027-01-01. The other way
+round, the high limit lowered below the low one, is written for the Matrix-12 (FACT-MTX-252) and was not reported. Not tried by MIDI.

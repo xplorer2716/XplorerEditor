@@ -59,6 +59,7 @@ CAP_HEIGHT = 0.716
 NARROW = "Roboto Condensed, Arial Narrow, Arial"  # combo font of the program, if installed
 NOTES = 128
 VOICES_PER_HUE = 2
+TRANSPOSE_LOW, TRANSPOSE_HIGH = -36, 24
 WHITE_STEPS = (0, 2, 4, 5, 7, 9, 11)
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 LOWEST_OCTAVE = -2
@@ -292,7 +293,7 @@ def draw_mixer(sheet, voices):
             sheet.add("</g>")
             sheet.combo(x + inset, top + 47, width - 2 * inset, number)
             sheet.combo(x + inset, top + 73, width - 2 * inset, voice.source, hue_of(voice.source))
-        transpose = ((voice.transpose + 24) / 48, "TRANSPOSE" if wide else "TRANSP.", f"{voice.transpose:+d}" if voice.transpose else "0")
+        transpose = ((voice.transpose - TRANSPOSE_LOW) / (TRANSPOSE_HIGH - TRANSPOSE_LOW), "TRANSPOSE" if wide else "TRANSP.", f"{voice.transpose:+d}" if voice.transpose else "0")
         pan = (voice.pan / (len(PANS) - 1), "PAN", PANS[voice.pan])
         if wide:
             sheet.knob(x + width * 0.3, top + 96, *transpose)

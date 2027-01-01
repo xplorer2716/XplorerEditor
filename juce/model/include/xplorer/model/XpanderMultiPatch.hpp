@@ -60,7 +60,8 @@ namespace xplorer::model
         /// Within the limits of the setting, even when the dump is not: see
         /// isValid(). These four throw std::out_of_range on an unknown name.
         [[nodiscard]] int value(const std::string& settingName) const;
-        /// Change made by the user: to be sent.
+        /// Change made by the user: to be sent. A limit of a zone that passes the
+        /// other one takes it along, as on the panel. [RQ-MLT-006]
         void setValue(const std::string& settingName, int value);
         /// Change made on the panel: not to be sent back.
         void setValueUnchanged(const std::string& settingName, int value);
@@ -77,6 +78,7 @@ namespace xplorer::model
 
     private:
         void change(const std::string& settingName, int value, bool isToSend);
+        void store(std::size_t index, int value, bool isToSend);
 
         mutable std::mutex _mutex; // the two arrays; each parameter has its own
         std::array<std::uint8_t, VALUE_COUNT> _bytes{};

@@ -17,10 +17,9 @@ comments of FACT-XSH-089, not tested, and already wrong for the Xpander.
 | Zones | 3, pages 99 to 102 | 6, pages 80 to 84; no page is listed for the sixth, perhaps 85 | documented, FACT-MID-016, FACT-MID-129 to FACT-MID-133 |
 | Page of the name | 105 (MISC), then 89: measured, FACT-MSR-041 | 88 "Misc Name" and 105 "Name" | documented, FACT-MID-134, FACT-MID-145; 105 is thus not its own |
 | Source of a voice | zones 1-3, CV 1-6, MIDI 1-16 | zones 1-6, MIDI 1-16, no CV | documented, FACT-MID-016, FACT-MTX-480 |
-| Transpose | -24 to +24 | **-36** to +24 | documented, FACT-MTX-478 |
 | Detune of each voice | none in the dump | **-31 to +31**, a quarter-tone each way, on its own page | documented, FACT-MTX-484 |
 | Eighth position of the pan | DIR, the output of the voice | OFF; the output of the voice with an optional kit | documented, FACT-MTX-479 |
-| Limits of a zone | 0 to 127 | 0 to 127; the low one cannot pass the high one | documented, FACT-MTX-251, FACT-MTX-252 |
+| Transpose, limits of a zone and their coupling | FACT-MSR-076, FACT-MSR-077 | the same | documented, FACT-MTX-478, FACT-MTX-251, FACT-MTX-252 |
 | Volume, vibrato, zone modes, name | see the format page | the same values or choices | documented, FACT-MTX-249, FACT-MTX-250, FACT-MTX-482, FACT-MTX-483, FACT-MTX-485 |
 | Options of a zone | none | keyboard, MIDI in, MIDI out, voice rob, controllers | documented, FACT-MID-016, FACT-MTX-254, FACT-MTX-255 |
 | Zones in the dump | by field: inputs, limits, modes | zone by zone | assumed |

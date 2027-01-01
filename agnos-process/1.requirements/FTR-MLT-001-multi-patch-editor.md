@@ -79,14 +79,14 @@ patch also holds the zones and one vibrato.
   | Setting | Values |
   |---|---|
   | Single patch | 0 to 99, with its name (RQ-MLT-005) |
-  | Transpose | -24 to +24 semitones |
+  | Transpose | -36 to +24 semitones |
   | Pan | LEFT, LF2, LF1, MID, RT1, RT2, RIGHT, DIR |
   | Volume | 0 to 63 |
   | Source | ZONE 1 to 3, CV 1 to 6, MIDI 1 to 16 |
 
 - **Look**: the volume is a vertical fader; transpose, pan and volume always show their value.
 - **Colours**: the columns go two by two, in the colours of the zones in order: voices 1 and 2 as zone 1, 3 and 4 as zone 2, and so on. This does not tell which zone plays the voice: the source box does, in the colour of its zone, grey for CV and MIDI.
-- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-144 to FACT-OWM-146, FACT-OWM-150. Look and colours: owner, 2027-01-01. No detune: the dump has no place for it.
+- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-144, FACT-OWM-145, FACT-OWM-150. The lowest transpose is that of the instrument (owner, 2027-01-01): FACT-OWM-146 says -24. Look and colours: owner, 2027-01-01. No detune: the dump has no place for it.
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given a multi patch read, When the tab is shown, Then the 6 columns show the 30 values of the voices.
@@ -113,7 +113,8 @@ patch also holds the zones and one vibrato.
 - **EARS Type**: Ubiquitous
 - **Statement**: The MULTI tab SHALL show for each zone its input (1 to 16, OMNI), its low and high limits (0 to 127) and its mode (ROTATE, REASSIGN, RESET, UNI-LOW, UNI-HIGH, UNI-LAST).
 - **Colours**: each zone has its own, shared by its settings and its bar. The separators VOICES and ZONES have two different colours.
-- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-152 to FACT-OWM-154. FACT-MID-016 gives 1 to 127 for the limits, the owner's manual 0 to 127: the latter is kept, 0 to be tried on the Xpander.
+- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-152 to FACT-OWM-154. FACT-MID-016 gives 1 to 127 for the limits, the owner's manual 0 to 127: the latter is right, 0 was accepted by the Xpander (TASK-MLT-016).
+- **Limits**: a limit that passes the other one takes it along, both then having the same value, as on the panel (owner, 2027-01-01).
 - **Priority**: Must
 - **Acceptance Criteria**: Given a multi patch read, When the tab is shown, Then the 3 zones show their 12 values, and each limit also shows its note name.
 - **Dependencies**: RQ-GUI-032, RQ-MLT-016, RQ-DSN-001
@@ -122,10 +123,11 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Event-driven
 - **Statement**: WHEN the user drags an end of the bar of a zone, drawn above a keyboard of 128 notes, the application SHALL set the limit of that zone to the note reached.
-- **Detail**: one bar for each zone, so that overlaps are seen (FACT-OWM-155). An end stops at the other end of its bar. Each bar carries its number: colour is not its only mark.
+- **Detail**: one bar for each zone, so that overlaps are seen (FACT-OWM-155). An end that passes the other one takes it along (RQ-MLT-006). Each bar carries its number: colour is not its only mark.
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given zone 2 from 50 to 60, When its right end is dragged to note 72, Then the high limit shows 72 and is sent.
+  - Given zone 2 from 50 to 60, When its left end is dragged to note 72, Then both limits show 72 and are sent.
   - Given a limit changed by its control or on the panel, When the value arrives, Then the bar follows.
   - Given a patch whose low limit is above the high one, When it is read, Then both values are shown unchanged and the bar is marked empty.
 - **Dependencies**: RQ-MLT-006, RQ-DSN-001, RQ-DSN-051

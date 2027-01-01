@@ -33,7 +33,8 @@ namespace xplorer::model
         constexpr int PATCH_PLACE = 44;
         constexpr int NAME_PLACE = 50;
 
-        // Limits: FACT-MSR-040, FACT-MSR-053.
+        // Limits: FACT-MSR-040, FACT-MSR-053, FACT-MSR-076.
+        constexpr int TRANSPOSE_MIN = -36; // three octaves down, against FACT-OWM-146
         constexpr int TRANSPOSE_MAX = 24;
         constexpr int LEVEL_MAX = 63; // volume, vibrato speed, amplitude and amounts
         constexpr int PAN_MAX = 7;    // DIR, its own output
@@ -100,7 +101,7 @@ namespace xplorer::model
         {
             using enum EnumPages;
             std::vector<MultiSetting> settings;
-            addVoices(settings, "TRANSPOSE", TRANSPOSE_PLACE, TRANSPOSE, -TRANSPOSE_MAX, TRANSPOSE_MAX);
+            addVoices(settings, "TRANSPOSE", TRANSPOSE_PLACE, TRANSPOSE, TRANSPOSE_MIN, TRANSPOSE_MAX);
             addVoices(settings, "VOLUME", VOLUME_PLACE, VOLUME, 0, LEVEL_MAX);
             addVoices(settings, "PAN", PAN_PLACE, PAN, 0, PAN_MAX);
             addVibrato(settings);
@@ -248,14 +249,35 @@ namespace xplorer::model
         change(settingName, value, false);
     }
 
-    // The byte follows the parameter, whose limits apply. A value out of range is
-    // replaced even by the limit that stood for it: the parameter does not see a
-    // change then, and has to be told. [RQ-MLT-014, DEC-MLT-003]
+    // As on the panel, a limit that passes the other one takes it along: the
+    // settings are in the order of the dump, low then high for each zone.
+    // [RQ-MLT-006, FACT-MSR-077]
     void XpanderMultiPatch::change(const std::string& settingName, int value, bool isToSend)
     {
         const auto index = indexOf(settingName);
-        auto& parameter = *_parameters[index];
         const std::lock_guard lock(_mutex);
+        store(index, value, isToSend);
+
+        const int place = settings()[index].place;
+        if (place < LIMITS_PLACE || place >= MODE_PLACE)
+        {
+            return;
+        }
+        const bool isLow = (place - LIMITS_PLACE) % CONTROLS_PER_ZONE == 0;
+        const auto low = isLow ? index : index - 1;
+        if (_parameters[low]->value() > _parameters[low + 1]->value())
+        {
+            store(isLow ? low + 1 : low, _parameters[index]->value(), isToSend);
+        }
+    }
+
+    // The byte follows the parameter, whose limits apply. A value out of range is
+    // replaced even by the limit that stood for it: the parameter does not see a
+    // change then, and has to be told. [RQ-MLT-014, DEC-MLT-003]
+    // Called with the lock held.
+    void XpanderMultiPatch::store(std::size_t index, int value, bool isToSend)
+    {
+        auto& parameter = *_parameters[index];
         if (isToSend)
         {
             parameter.setValue(value);

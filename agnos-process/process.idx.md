@@ -26,28 +26,28 @@ RQ-IDX-016|151-161||Knowledge wiki structure
 RQ-IDX-010|164-174||Index generation reproducibility
 RQ-IDX-011|175-184||Fact search response time
 @agnos-process/1.requirements/FTR-MLT-001-multi-patch-editor.md
-FTR-MLT-001|1-291||Multi patch editor
+FTR-MLT-001|1-293||Multi patch editor
 RQ-MLT-001|24-36||Mode selection by tabs
 RQ-MLT-002|37-45||Tab following the panel
 RQ-MLT-003|46-61||Multi patch selection
 RQ-MLT-020|62-73||Default multi patch number
 RQ-MLT-004|74-96||Voice mixer
 RQ-MLT-005|97-110||Single patch names
-RQ-MLT-006|111-120||Zone settings
-RQ-MLT-007|121-132||Zone ranges on a keyboard
-RQ-MLT-008|133-142||Vibrato settings
-RQ-MLT-009|143-156||Multi patch name
-RQ-MLT-010|157-167||Live edition of settings
-RQ-MLT-011|168-180||Edits made on the panel
-RQ-MLT-012|181-191||Safe multi patch storage
-RQ-MLT-013|192-204||Warning before losing edits
-RQ-MLT-014|205-216||Multi patch dump format
-RQ-MLT-015|217-228||Multi mode refusal on Matrix-12
-RQ-MLT-016|229-239||Layout by voice count
-RQ-MLT-017|240-254||Edited single patch protection
-RQ-MLT-021|255-268||Unavailable commands in multi mode
-RQ-MLT-018|271-281||Edit accuracy across pages
-RQ-MLT-019|282-291||Visual values by tokens
+RQ-MLT-006|111-121||Zone settings
+RQ-MLT-007|122-134||Zone ranges on a keyboard
+RQ-MLT-008|135-144||Vibrato settings
+RQ-MLT-009|145-158||Multi patch name
+RQ-MLT-010|159-169||Live edition of settings
+RQ-MLT-011|170-182||Edits made on the panel
+RQ-MLT-012|183-193||Safe multi patch storage
+RQ-MLT-013|194-206||Warning before losing edits
+RQ-MLT-014|207-218||Multi patch dump format
+RQ-MLT-015|219-230||Multi mode refusal on Matrix-12
+RQ-MLT-016|231-241||Layout by voice count
+RQ-MLT-017|242-256||Edited single patch protection
+RQ-MLT-021|257-270||Unavailable commands in multi mode
+RQ-MLT-018|273-283||Edit accuracy across pages
+RQ-MLT-019|284-293||Visual values by tokens
 @agnos-process/1.requirements/FTR-VST-001-vst3-host-integration.md
 FTR-VST-001|1-305||VST3 host integration
 RQ-VST-001|15-23||Plugin and standalone deliverables

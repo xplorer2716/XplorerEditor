@@ -285,6 +285,88 @@ SCENARIO("A value out of its range is told and kept until it is changed", "[RQ-M
     }
 }
 
+SCENARIO("A transpose goes from three octaves down to two octaves up", "[RQ-MLT-004]")
+{
+    GIVEN("a new patch")
+    {
+        XpanderMultiPatch patch;
+        const auto name = voiceSetting(1, "TRANSPOSE");
+
+        WHEN("it is set below the lowest value, then above the highest")
+        {
+            patch.setValue(name, -40);
+            const int lowest = patch.value(name);
+            const auto dump = patch.toByteArray(0);
+            patch.setValue(name, 30);
+
+            THEN("it stops at -36, written as a signed number, and at +24 (FACT-MSR-076)")
+            {
+                CHECK(lowest == -36);
+                CHECK(dump == withValue(XpanderMultiPatch().toByteArray(0), 0, 220));
+                CHECK(patch.value(name) == 24);
+            }
+        }
+    }
+}
+
+SCENARIO("A limit of a zone pushes the other one", "[RQ-MLT-006]")
+{
+    GIVEN("zone 2 of the first witness patch, from 50 to 60")
+    {
+        XpanderMultiPatch patch;
+        patch.fromByteArray(witness());
+        const auto low = zoneSetting(2, "LOW");
+        const auto high = zoneSetting(2, "HIGH");
+
+        WHEN("the low limit goes above the high one")
+        {
+            patch.setValue(low, 72);
+
+            THEN("both are equal, and both wait to be sent (FACT-MSR-077)")
+            {
+                CHECK(patch.value(low) == 72);
+                CHECK(patch.value(high) == 72);
+                CHECK(patch.parameterMap().at(high).changed());
+                CHECK(patch.toByteArray(1) == withValue(withValue(witness(), 37, 72), 38, 72));
+            }
+        }
+
+        WHEN("the high limit goes below the low one on the panel")
+        {
+            patch.setValueUnchanged(high, 40);
+
+            THEN("both are equal, and nothing waits to be sent")
+            {
+                CHECK(patch.value(low) == 40);
+                CHECK(patch.value(high) == 40);
+                CHECK_FALSE(patch.parameterMap().at(low).changed());
+            }
+        }
+
+        WHEN("the low limit moves without reaching the high one")
+        {
+            patch.setValue(low, 59);
+
+            THEN("the high limit and the other zones do not move")
+            {
+                CHECK(patch.toByteArray(1) == withValue(witness(), 37, 59));
+            }
+        }
+    }
+
+    GIVEN("a patch read with its low limit above the high one")
+    {
+        const auto dump = withValue(witness(), 37, 100);
+        XpanderMultiPatch patch;
+        patch.fromByteArray(dump);
+
+        THEN("it is kept as it is")
+        {
+            CHECK(patch.toByteArray(1) == dump);
+        }
+    }
+}
+
 SCENARIO("A dump that is not a multi patch of the Xpander is refused", "[RQ-MLT-014]")
 {
     GIVEN("a patch already read")

@@ -68,7 +68,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Acceptance Criteria**: Given the Xpander of the owner, When the check runs, Then each point is measured and recorded as a fact, and multi patch 99 is put back.
 - **Dependencies**: TASK-MLT-015
 - **Assignee**: AI, run with the owner
-- **Verification**: Program ready, `check_multi_editor.py`: 9 tests on a simulated Xpander, and the 25 of the former tools, pass, none skipped. First run on the real Xpander, virtual machine: every point right at 100 ms; the patches of the voices wrong at 50 ms, the 100 edits right at 50 ms and wrong at 30 ms. Single patch 97 changed by one value (place 74, 0 to 73) though no message named it: cause unknown. The program now tells after which group a patch changes; second run to do outside the virtual machine.
+- **Verification**: Program ready, `check_multi_editor.py`: 9 tests on a simulated Xpander, and the 25 of the former tools, pass, none skipped. First run on the real Xpander, virtual machine: every point right at 100 ms; the patches of the voices wrong at 50 ms, the 100 edits right at 50 ms and wrong at 30 ms. Single patch 97 changed by one value (place 74, 0 to 73) though no message named it: cause unknown. The program now tells after which group a patch changes; second run to do outside the virtual machine. Still to measure by MIDI: transpose -36 (FACT-MSR-076), and each zone limit pushed past the other (FACT-MSR-077).
 - **Assumptions**: -
 
 ### TASK-MLT-017: Add the multi patch model
@@ -80,8 +80,8 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Acceptance Criteria**: those of RQ-MLT-014, with the two witness patches and the 100 patches of FACT-BKP-001
 - **Dependencies**: TASK-MLT-015
 - **Assignee**: AI
-- **Verification**: 10 new scenarios, written with or before the code: the 102 real dumps come back byte for byte, the values of the two witness patches are those noted, values out of range are told and kept, 6 kinds of wrong dumps are refused. Headless suite on Windows, Debug: 171 tests pass, none skipped; no warning.
-- **Assumptions**: A new patch plays every voice on zone 1. A character that the Xpander does not have becomes a space. The single patch of a voice is a setting without page, whose sending comes with TASK-MLT-018.
+- **Verification**: 12 new scenarios, written with or before the code: the 102 real dumps come back byte for byte, the values of the two witness patches are those noted, values out of range are told and kept, 6 kinds of wrong dumps are refused. Headless suite on Windows, Debug: 171 tests pass, none skipped; no warning.
+- **Assumptions**: A new patch plays every voice on zone 1. The high limit of a zone pushes the low one, as the owner saw the low one push the high one. A character that the Xpander does not have becomes a space. The single patch of a voice is a setting without page, whose sending comes with TASK-MLT-018.
 
 ### TASK-MLT-018: Send the multi edits
 - **Tier**: L

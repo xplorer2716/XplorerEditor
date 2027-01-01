@@ -67,3 +67,6 @@ The name OBERHEIM was right: the Xpander holds it, and the backup, older, holds 
 
 ## [2027-01-01] ingest | Owner's manual of the Matrix-12
 Source MTX. Settled: detune of each voice and its range, transpose down to -36, pan OFF. Still unknown: its dump.
+
+## [2027-01-01] ingest | Transpose and zone limits seen by the owner
+Transpose down to -36 on the Xpander too; the limits push each other. The range -24 to +24 came from the manual and was wrongly marked as measured.
