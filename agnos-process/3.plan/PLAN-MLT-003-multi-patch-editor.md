@@ -85,15 +85,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-018: Send the multi edits
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Adds `MultiPatchEditor`, the state of the panel and the sequences of the queue: mode, selection, edits, single patch of a voice, storage.
 - **Requirement refs**: RQ-MLT-001, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-012, RQ-MLT-018, RQ-MLT-022
 - **ADR refs**: ADR-MLT-001 (DEC-MLT-004 to DEC-MLT-008)
 - **Acceptance Criteria**: those of these requirements, on the simulated Xpander; the messages of the single patch do not change
 - **Dependencies**: TASK-MLT-016, TASK-MLT-017, TASK-MLT-021
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 10 new scenarios on a simulated Xpander made from the measures: entry from each mode, every setting at its place, sequences not cut, storage and renaming without another patch written, delays kept, messages of the single mode unchanged. Debug on Windows: the 184 headless tests, the window and the plugin tests pass, none skipped. Not yet run on the real Xpander: with TASK-MLT-019, which reads the answers.
+- **Assumptions**: A selection sent after a change of mode keeps the delay of the mode, as it was measured.
 
 ### TASK-MLT-019: Follow the panel in multi mode
 - **Tier**: L

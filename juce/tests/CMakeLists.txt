@@ -59,6 +59,7 @@ target_link_libraries(xpl_tests_settings PRIVATE
 catch_discover_tests(xpl_tests_settings)
 
 add_executable(xpl_tests_controller
+    controller/MultiPatchEditorTests.cpp
     controller/XpanderControllerTests.cpp)
 target_compile_definitions(xpl_tests_controller PRIVATE
     XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")

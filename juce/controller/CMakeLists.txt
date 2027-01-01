@@ -1,7 +1,9 @@
 # xpl_controller layer library: XpanderController port [RQ-CTL, ADR-JUC-002]
 add_library(xpl_controller STATIC
     src/LibraryInfo.cpp
+    src/MultiPatchEditor.cpp
     src/PageSubPageHelper.cpp
+    src/PanelState.cpp
     src/XpanderController.cpp
     src/XpanderControllerMidiEvents.cpp)
 target_include_directories(xpl_controller PUBLIC include)

@@ -32,7 +32,7 @@ the same message has two meanings by what is selected on its panel (FACT-MSR-044
 
 ### DEC-MLT-006: Message sequence as one queue entry
 - **Statement**: The queue SHALL use an entry that holds several messages, sent in a row with the delays of RQ-MLT-022, for the mode, the patch selection and the single patch of a voice.
-- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. After a change of mode, 100 ms lost edits and stores, 250 ms did not (FACT-MSR-085); the other messages need 100 ms (FACT-MSR-086). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. After a sequence, the page is unknown and selected again.
+- **Rationale**: An edit between PATCH EDIT and MULTI would reach the single patch. After a change of mode, 100 ms lost edits and stores, 250 ms did not (FACT-MSR-085); the other messages need 100 ms (FACT-MSR-086). In the queue, the edits of the single patch leave before the mode changes, and the window never waits. After a sequence, the page is unknown and selected again. A stop of the controller waits for the entries of the multi mode: a sequence cut in the middle would leave a voice selected.
 
 ### DEC-MLT-007: Tracked state of the panel
 - **Statement**: `MultiPatchEditor` SHALL use one object holding the mode, the voice selected and the comparison, updated by each message sent or received, for choosing what to send before a selection.

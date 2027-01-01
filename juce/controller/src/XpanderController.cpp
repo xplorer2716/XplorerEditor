@@ -41,6 +41,7 @@
 #include <filesystem>
 #include <fstream>
 #include <thread>
+#include <utility>
 
 namespace xplorer::controller
 {
@@ -91,7 +92,14 @@ namespace xplorer::controller
                                          std::string productNameAndVersion)
         : AbstractController(backend, std::make_unique<XpanderTone>(), std::move(dispatcher)),
           _settingsService(settingsService),
-          _productNameAndVersion(std::move(productNameAndVersion))
+          _productNameAndVersion(std::move(productNameAndVersion)),
+          _multi({[this](std::unique_ptr<midiapp::model::AbstractParameter> entry)
+                  {
+                      ++_waitingMultiEntries;
+                      enqueueParameter(std::move(entry));
+                  },
+                  [this] { return tone().midiChannel(); },
+                  [this]() -> const settings::AllUsersSettings::MidiConfiguration& { return this->settings().midiConfig; }})
     {
         clearClipboard();
     }
@@ -146,6 +154,7 @@ namespace xplorer::controller
 
     void XpanderController::start()
     {
+        _waitingMultiEntries = 0; // the queue starts empty
         if (_firstStart)
         {
             _firstStart = false;
@@ -164,6 +173,7 @@ namespace xplorer::controller
 
     void XpanderController::stop()
     {
+        finishMultiEntries(); // the queue is emptied below
         if (settings().midiConfig.smartAllNotesOff)
         {
             sendAllNotesOffToSynthOutput(); // [RQ-CTL-060]
@@ -1102,9 +1112,24 @@ namespace xplorer::controller
                 _tickHandler(); // [RQ-VST-024, ADR-VST-001 (DEC-VST-007)]
             }
             scanChangedParametersIntoQueue();
+            _multi.scanChanges(); // after the single patch [ADR-MLT-001 (DEC-MLT-005)]
 
             std::unique_ptr<midiapp::model::AbstractParameter> parameterToSend;
-            if (!dequeueParameter(parameterToSend) || !verifySynthOutputDevice())
+            if (!dequeueParameter(parameterToSend))
+            {
+                continue;
+            }
+            if (isMultiEntry(*parameterToSend))
+            {
+                const bool goesOn = sendMultiEntry(*parameterToSend, stopToken);
+                --_waitingMultiEntries;
+                if (!goesOn)
+                {
+                    break;
+                }
+                continue;
+            }
+            if (!verifySynthOutputDevice())
             {
                 continue;
             }
@@ -1119,6 +1144,78 @@ namespace xplorer::controller
                 }
             }
             sendDataToSynthOutputDevice(parameterToSend->message());
+        }
+    }
+
+    // --- multi mode in the transmit thread [ADR-MLT-001 (DEC-MLT-005, DEC-MLT-006)] -------------
+
+    // A sequence, or a setting of a page of the multi mode. [FACT-MSR-041]
+    bool XpanderController::isMultiEntry(const midiapp::model::AbstractParameter& entry)
+    {
+        if (dynamic_cast<const MessageSequence*>(&entry) != nullptr)
+        {
+            return true;
+        }
+        const auto* parameter = dynamic_cast<const XpanderParameter*>(&entry);
+        return parameter != nullptr && parameter->page() >= xpl::util::toUnderlying(EnumPages::NAME_XP)
+               && parameter->page() <= xpl::util::toUnderlying(EnumPages::VIB);
+    }
+
+    // As for the single patch, the page first when it differs; but never faster
+    // than the delay of the multi edits. [RQ-MLT-018, RQ-MLT-022]
+    bool XpanderController::sendMultiEntry(const midiapp::model::AbstractParameter& entry,
+                                           const std::stop_token& stopToken)
+    {
+        if (!verifySynthOutputDevice())
+        {
+            return true;
+        }
+        if (const auto* sequence = dynamic_cast<const MessageSequence*>(&entry))
+        {
+            return sendSequence(*sequence, stopToken);
+        }
+        const auto& parameter = dynamic_cast<const XpanderParameter&>(entry);
+        const int delay = std::max(parameterTransmitDelay(), settings().midiConfig.multiEditDelay);
+        if (needsPageSelect(_pageSubPageHelper, parameter))
+        {
+            sendDataToSynthOutputDevice(parameter.pageSelectMessage());
+            _pageSubPageHelper.updatePageSubPage(parameter.page(), parameter.subPage());
+            if (!waitFor(stopToken, delay))
+            {
+                return false;
+            }
+        }
+        sendDataToSynthOutputDevice(parameter.message());
+        return waitFor(stopToken, delay - parameterTransmitDelay()); // the next turn waits for the rest
+    }
+
+    // Afterwards the page is not known: the Xpander changes it with the mode and
+    // the patch. [RQ-MLT-018]
+    bool XpanderController::sendSequence(const MessageSequence& sequence, const std::stop_token& stopToken)
+    {
+        constexpr int UNKNOWN_PAGE = xpl::util::toUnderlying(EnumPages::UNKNOWN);
+        for (const auto& step : sequence.steps())
+        {
+            sendDataToSynthOutputDevice(step.message);
+            if (!waitFor(stopToken, step.delayAfter))
+            {
+                return false;
+            }
+        }
+        _pageSubPageHelper.updatePageSubPage(UNKNOWN_PAGE, UNKNOWN_PAGE);
+        return true;
+    }
+
+    // A sequence cut in the middle would leave a voice selected, or the Xpander in
+    // another mode than the editor believes. [RQ-MLT-012]
+    void XpanderController::finishMultiEntries() const
+    {
+        constexpr std::chrono::seconds LONGEST_WAIT{3};
+        constexpr int LOOK_PERIOD = 5;
+        const auto end = std::chrono::steady_clock::now() + LONGEST_WAIT;
+        while (isRunning() && isSendingMulti() && std::chrono::steady_clock::now() < end)
+        {
+            sleepMs(LOOK_PERIOD);
         }
     }
 

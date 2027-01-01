@@ -6,12 +6,14 @@
 
 #include "midiapp/controller/AbstractController.hpp"
 #include "xplorer/controller/AllDataDumpRequestState.hpp"
+#include "xplorer/controller/MultiPatchEditor.hpp"
 #include "xplorer/controller/PageSubPageHelper.hpp"
 #include "xplorer/controller/XpanderControllerEvents.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 #include "xplorer/model/XpanderToneIO.hpp"
 #include "xplorer/settings/SettingsService.hpp"
 
+#include <atomic>
 #include <condition_variable>
 #include <functional>
 #include <memory>
@@ -93,6 +95,11 @@ namespace xplorer::controller
         void increaseCurrentProgramNumber();
         void decreaseCurrentProgramNumber();
         void sendProgrammerModeSinglePatch();
+
+        // --- multi patch [ADR-MLT-001 (DEC-MLT-004)] -------------------------
+        [[nodiscard]] MultiPatchEditor& multi() { return _multi; }
+        /// True while messages of the multi mode wait in the queue.
+        [[nodiscard]] bool isSendingMulti() const { return _waitingMultiEntries > 0; }
 
         // --- randomize / morph [RQ-CTL-050..051] ----------------------------
         void randomizeTone(const midiapp::controller::RandomizeToneArguments& arguments) override;
@@ -243,6 +250,13 @@ namespace xplorer::controller
                                                                model::EnumModulationEditCommands& command,
                                                                int& value);
 
+        // the multi mode in the sending thread [DEC-MLT-005, DEC-MLT-006]
+        [[nodiscard]] static bool isMultiEntry(const midiapp::model::AbstractParameter& entry);
+        /// False when the thread has to stop.
+        bool sendMultiEntry(const midiapp::model::AbstractParameter& entry, const std::stop_token& stopToken);
+        bool sendSequence(const MessageSequence& sequence, const std::stop_token& stopToken);
+        void finishMultiEntries() const;
+
         // event notification (posted through the dispatcher)
         void notifyFullToneChangeEvent();
         void notifyPageChangeEvent(int page, int subPage);
@@ -281,6 +295,8 @@ namespace xplorer::controller
         AllDataDumpRequestState _allDataDumpRequestState;
         std::string _clipboardSource;
         bool _firstStart = true;
+        std::atomic<int> _waitingMultiEntries{0};
+        MultiPatchEditor _multi;
 
         std::function<void(const FullToneChangeEvent&)> _fullToneChangeHandler;
         std::function<void(const PageChangeEvent&)> _pageChangeHandler;

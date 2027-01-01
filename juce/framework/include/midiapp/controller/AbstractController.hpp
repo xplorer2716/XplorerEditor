@@ -143,6 +143,8 @@ namespace midiapp::controller
         /// Interruptible wait honoring both the transmit delay and stop
         /// requests; returns false when stopping.
         bool waitForTransmitDelay(std::stop_token stopToken);
+        /// The same for another delay. [RQ-MLT-022]
+        bool waitFor(std::stop_token stopToken, int milliseconds);
 
         void scanChangedParametersIntoQueue();
         void enqueueParameter(std::unique_ptr<model::AbstractParameter> parameter);

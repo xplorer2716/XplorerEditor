@@ -26,7 +26,7 @@ RQ-IDX-016|151-161||Knowledge wiki structure
 RQ-IDX-010|164-174||Index generation reproducibility
 RQ-IDX-011|175-184||Fact search response time
 @agnos-process/1.requirements/FTR-MLT-001-multi-patch-editor.md
-FTR-MLT-001|1-313||Multi patch editor
+FTR-MLT-001|1-316||Multi patch editor
 RQ-MLT-001|24-36||Mode selection by tabs
 RQ-MLT-002|37-45||Tab following the panel
 RQ-MLT-003|46-61||Multi patch selection
@@ -38,17 +38,17 @@ RQ-MLT-006|131-141||Zone settings
 RQ-MLT-007|142-154||Zone ranges on a keyboard
 RQ-MLT-008|155-164||Vibrato settings
 RQ-MLT-009|165-178||Multi patch name
-RQ-MLT-010|179-189||Live edition of settings
-RQ-MLT-011|190-202||Edits made on the panel
-RQ-MLT-012|203-213||Safe multi patch storage
-RQ-MLT-013|214-226||Warning before losing edits
-RQ-MLT-014|227-238||Multi patch dump format
-RQ-MLT-015|239-250||Multi mode refusal on Matrix-12
-RQ-MLT-016|251-261||Layout by voice count
-RQ-MLT-017|262-276||Edited single patch protection
-RQ-MLT-021|277-290||Unavailable commands in multi mode
-RQ-MLT-018|293-303||Edit accuracy across pages
-RQ-MLT-019|304-313||Visual values by tokens
+RQ-MLT-010|179-192||Live edition of settings
+RQ-MLT-011|193-205||Edits made on the panel
+RQ-MLT-012|206-216||Safe multi patch storage
+RQ-MLT-013|217-229||Warning before losing edits
+RQ-MLT-014|230-241||Multi patch dump format
+RQ-MLT-015|242-253||Multi mode refusal on Matrix-12
+RQ-MLT-016|254-264||Layout by voice count
+RQ-MLT-017|265-279||Edited single patch protection
+RQ-MLT-021|280-293||Unavailable commands in multi mode
+RQ-MLT-018|296-306||Edit accuracy across pages
+RQ-MLT-019|307-316||Visual values by tokens
 @agnos-process/1.requirements/FTR-VST-001-vst3-host-integration.md
 FTR-VST-001|1-305||VST3 host integration
 RQ-VST-001|15-23||Plugin and standalone deliverables
@@ -1196,7 +1196,7 @@ TASK-MLT-014|38-49|Done|Draw the multi tab mockup
 TASK-MLT-015|50-61|Done|Decide the multi editor architecture
 TASK-MLT-016|62-73|Done|Try the mode messages on the Xpander
 TASK-MLT-017|74-85|Done|Add the multi patch model
-TASK-MLT-018|86-97|Not Started|Send the multi edits
+TASK-MLT-018|86-97|Done|Send the multi edits
 TASK-MLT-019|98-109|Not Started|Follow the panel in multi mode
 TASK-MLT-020|110-121|Not Started|Read the single patch names
 TASK-MLT-021|122-133|Done|Add the multi mode settings

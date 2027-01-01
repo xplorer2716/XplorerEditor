@@ -180,10 +180,13 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Event-driven
 - **Statement**: WHEN a setting of RQ-MLT-004 to RQ-MLT-008 is changed in the MULTI tab, the application SHALL send its new value to the edited multi patch of the Xpander, without storing it.
+- **Outside the multi mode**: a setting changed while the Xpander is in single mode waits for the multi mode to come back.
+- **Stop of the sending**, as when the settings open: the messages already asked leave first, within 3 seconds.
 - **Rationale**: The effect must be heard. All these values are accepted from outside (FACT-MSR-065, FACT-MSR-067).
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given each setting changed once, When the patch is stored on the Xpander and read, Then each value is the one shown.
+  - Given a single patch chosen for a voice, When the sending stops at once, Then the voice has its patch and is not left selected.
   - Given a single patch chosen for a voice, When it has been sent, Then no voice stays selected on the Xpander and no single patch of the memory changed.
 - **Dependencies**: RQ-MLT-018, RQ-NFR-001
 

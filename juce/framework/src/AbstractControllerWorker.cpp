@@ -35,9 +35,15 @@ namespace midiapp::controller
 
     bool AbstractController::waitForTransmitDelay(std::stop_token stopToken)
     {
+        return waitFor(std::move(stopToken), _parameterTransmitDelay);
+    }
+
+    // [RQ-FMW-040, RQ-MLT-022]
+    bool AbstractController::waitFor(std::stop_token stopToken, int milliseconds)
+    {
         std::unique_lock lock(_workerWakeMutex);
         _workerWake.wait_for(lock, stopToken,
-                             std::chrono::milliseconds(_parameterTransmitDelay),
+                             std::chrono::milliseconds(milliseconds),
                              [&stopToken] { return stopToken.stop_requested(); });
         return !stopToken.stop_requested();
     }
