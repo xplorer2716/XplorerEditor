@@ -117,5 +117,5 @@ On the Xpander of the owner, the transpose of a voice can be set from -36 to +24
 each way (FACT-OWM-146); that of the Matrix-12 says -36 to +24 (FACT-MTX-478). Not tried by MIDI.
 
 ## Zone limits pushed by each other on the panel
-When the low limit of a zone is raised up to the high one and further, both go up with the same value. Seen by the owner on the panel on 2027-01-01. The other way
-round, the high limit lowered below the low one, is written for the Matrix-12 (FACT-MTX-252) and was not reported. Not tried by MIDI.
+When the low limit of a zone is raised up to the high one and further, both go up with the same value. The high limit lowered
+below the low one takes it along in the same way. Both seen by the owner on the panel on 2027-01-01, as written for the Matrix-12 (FACT-MTX-252). Not tried by MIDI.
