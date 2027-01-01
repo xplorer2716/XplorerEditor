@@ -34,3 +34,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Assignee**: AI
 - **Verification**: New test seen failing, then 43 generator tests passed, none skipped. The facts of the earlier sources are unchanged.
 - **Assumptions**: None
+
+### TASK-MLT-004: Describe the multi patch format
+- **Tier**: M
+- **Status**: Done
+- **Description**: Sheet of the fields of a multi patch, their possible values and the next test, from two real backups (`KB-MLT-multi-patch-format.md`).
+- **Requirement refs**: RQ-IDX-015, RQ-CTL-026
+- **ADR refs**: None
+- **Acceptance Criteria**: Given two full backups, When their multi patches are compared, Then each of the 58 values has a field, its possible values and its level of proof.
+- **Dependencies**: TASK-MLT-001
+- **Assignee**: AI
+- **Verification**: 100 multi patches of 58 values read in each backup; highest value of each place listed; one patch differs, by its name only.
+- **Assumptions**: The order of the choices is that of FACT-XSH-089, not checked.
