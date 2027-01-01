@@ -2,7 +2,7 @@
 
 <!-- TASK-VST-003, RQ-VST-024, ADR-VST-001 (DEC-VST-007) -->
 
-Evidence of `agnos-process/1.requirements/KB-VST-transmit-queue-report.md`. Prototype code, not built by the project.
+Evidence of `agnos-process/4.knowledge/KB-VST-transmit-queue-report.md`. Prototype code, not built by the project.
 
 - `Bench.cpp [seconds]`: backlog, age of the values and delay of a matrix command under automation.
 - `Fuzz.cpp <mode> <automation> <first seed> <runs>`: random matrix edits, compared with a simulated Xpander. Mode 0: queue of today; 1: first proposal, rejected; 2: queue with table, not kept.

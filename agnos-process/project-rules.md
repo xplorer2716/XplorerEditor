@@ -2,6 +2,13 @@
 
 Added to the AGNOS process.
 
+## Facts and knowledge (RQ-IDX-015)
+
+- `agnos-process/0.facts/` holds the **facts**: source documents given as input, to rely on, within the reliability each fact carries.
+- `agnos-process/4.knowledge/` holds the **knowledge** sheets, `KB-<TRI>-<subject>.md`: data inferred or deduced, **not verified**.
+- No requirement, decision or code rests on a knowledge sheet alone: confirm the point first by a fact, a dump or a test on the instrument.
+- A new sheet goes into `4.knowledge/`, never into `1.requirements/`.
+
 ## Source facts (FTR-IDX-001, ADR-IDX-001)
 
 - `agnos-process/0.facts/` holds the source documents, cited by permanent identifiers `FACT-<TRI>-<NNN>`: `<TRI>` is the source. These

@@ -58,3 +58,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Assignee**: AI
 - **Verification**: 1 new fact, FACT-BKP-001, 593 unchanged, 0 retired; second run: same bytes. Found by `MOOGBASS`. 43 generator tests and 14 search tests passed, none skipped.
 - **Assumptions**: This file is the backup of 2027-01-01 of TASK-MLT-004: same date, and multi 00 is named `AAAAAAAA`. Its multi 01 is not the witness patch.
+
+### TASK-MLT-009: Separate the knowledge sheets
+- **Tier**: S
+- **Status**: Done
+- **Description**: The owner moved the `KB-*` sheets from `1.requirements/` to `4.knowledge/`; their paths and the project rules follow.
+- **Requirement refs**: RQ-IDX-015
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the sheets moved, When the repository is searched, Then no path leads to their former place.
+- **Dependencies**: None
+- **Assignee**: Human (move), AI (paths, rules)
+- **Verification**: N/A (Tier S)
+- **Assumptions**: None

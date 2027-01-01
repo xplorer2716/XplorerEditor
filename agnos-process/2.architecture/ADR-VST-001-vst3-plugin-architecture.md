@@ -5,7 +5,7 @@ Accepted (owner, 2026-12-30)
 
 ## Context
 FTR-VST-001 asks for a VST3 plugin from the code of the standalone application. The window owns the whole session today,
-the sending queue, which the modulation matrix depends on, keeps every edit in order, and one paged control stands for several parameters (`agnos-process/1.requirements/KB-VST-vst3-knowledge-base.md`). SuperJX,
+the sending queue, which the modulation matrix depends on, keeps every edit in order, and one paged control stands for several parameters (`agnos-process/4.knowledge/KB-VST-vst3-knowledge-base.md`). SuperJX,
 of the same owner, already ships both products; its decisions are reused where the synthesizer allows it. The plugin
 window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
@@ -37,7 +37,7 @@ window follows the design system (RQ-DSN-*, ADR-JUC-014).
 
 ### DEC-VST-007: Host values through the transmit queue
 - **Statement**: The sending thread SHALL take all the changed values of the mailbox at each tick and put them in the existing transmit queue for playing them as those of a knob (RQ-VST-024, RQ-VST-028).
-- **Rationale**: Decision of the owner: the queue keeps the increments of a movement and the order that the modulation matrix needs. ADR-JUC-005 and the application are unchanged. Measured with a simulated synthesizer: 0 wrong matrix in 60 runs (`agnos-process/1.requirements/KB-VST-transmit-queue-report.md`).
+- **Rationale**: Decision of the owner: the queue keeps the increments of a movement and the order that the modulation matrix needs. ADR-JUC-005 and the application are unchanged. Measured with a simulated synthesizer: 0 wrong matrix in 60 runs (`agnos-process/4.knowledge/KB-VST-transmit-queue-report.md`).
 
 ### DEC-VST-008: JSON state with patch bytes
 - **Statement**: The plugin SHALL use a JSON text with a format number, the SysEx bytes of the patch in hexadecimal, the MIDI settings and the window size for its state (RQ-VST-009, RQ-VST-010, RQ-VST-014).
