@@ -26,7 +26,8 @@ Three layers: the sources (`0.facts/`, never rewritten), the wiki (`4.knowledge/
 
 - `agnos-process/0.facts/` holds the source documents, cited by permanent identifiers `FACT-<TRI>-<NNN>`: `<TRI>` is the source. These
   identifiers are not in `process.idx.md`.
-- **This repository is public**: no document enters `0.facts/` without its origin, its rights and the owner's agreement to publish it.
+- **This repository is public**: no document enters `0.facts/` without its origin, its rights and the owner's agreement to publish it. Otherwise,
+  declare it `local` in sources.json and add it to .gitignore: it stays on the computer, outside Git and the index (RQ-IDX-017).
 - Search with the `facts-search` skill before opening a file of `0.facts/`.
 - Cite the facts used, in `Rationale`, `Dependencies` or a code comment, beside the requirement identifier, never instead of it.
 - No requirement on a format, a message or a value rests on an `ASSUMED` fact alone: confirm it first with dumps or on the instrument.

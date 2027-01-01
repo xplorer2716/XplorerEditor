@@ -11,7 +11,7 @@ Implements FTR-IDX-001 (ADR-IDX-001). Ported from SuperJX. Never edit `facts.jso
 
 **A document put in `0.facts/` is published at the next push.** Before copying one, ask the owner for its origin and its rights. A manual of a
 manufacturer, or any file of the private repository `OberheimXpanderKnowledgeBase`, is not publishable without the owner's explicit
-agreement. Never write `"public": true` without it. The generator checks the declaration, not the truth of it, and does not stop a commit.
+agreement. Never write `"public": true` without it: declare the document `local` instead. The generator checks the declaration, not the truth of it, and does not stop a commit.
 
 ## Procedure
 
@@ -31,6 +31,7 @@ Run from the project's root. `<python>` is `.claude/skills/facts-index/.venv/Scr
    | `origin` | Address and version, or the person who gave it |
    | `rights` | Licence, holder or permission |
    | `public` | `true` only if it may be published |
+   | `local` | Optional. `true`, with `public` at `false`, for a document never published: add it to `.gitignore` too; no fact comes from it (RQ-IDX-017) |
    | `reliability` | `assumed` not checked; `documented` official or reworked document; `dumps` confirmed by real dumps; `measured` tried on the instrument |
    | `ocr` | Optional. Tesseract language (`eng`, `fra`) for a scan or a photograph |
    | `rows` | Optional. `true` when each line of the document is a table row |

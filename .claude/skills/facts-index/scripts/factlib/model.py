@@ -7,7 +7,7 @@ INDEX_FOLDER = "_index"
 
 @dataclass(frozen=True)
 class Source:
-    """One declared source: its trigram, the files it covers, its rights and its reliability (DEC-IDX-003, DEC-IDX-010, DEC-IDX-011)."""
+    """One declared source: its trigram, the files it covers, its rights and its reliability (DEC-IDX-003, DEC-IDX-010, DEC-IDX-011, DEC-IDX-012)."""
     tri: str
     title: str
     paths: tuple
@@ -17,6 +17,7 @@ class Source:
     reliability: str = ""
     ocr: str = ""
     rows: bool = False
+    local: bool = False
 
 
 @dataclass(frozen=True)

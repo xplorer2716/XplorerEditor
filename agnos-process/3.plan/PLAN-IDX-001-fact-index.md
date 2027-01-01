@@ -46,3 +46,15 @@ Port of the fact engine of SuperJX, adapted to the Xpander and to a public repos
 - **Assignee**: AI
 - **Verification**: 314 facts. Real index: 'page select', the page row of LFO 2 and the multi patch structure, marked ASSUMED, are found. Second run: same bytes.
 - **Assumptions**: Both files are published already, under GPL-3.0, by the same owner. Left out of the SonarCloud analysis, as documents.
+
+### TASK-IDX-004: Accept local sources
+- **Tier**: L
+- **Status**: Done
+- **Description**: Lets a document that cannot be published stay declared in `0.facts/`, outside Git and the index. First use: GForce and Arturia files.
+- **Requirement refs**: RQ-IDX-008, RQ-IDX-014, RQ-IDX-017
+- **ADR refs**: ADR-IDX-001 (DEC-IDX-012)
+- **Acceptance Criteria**: those of RQ-IDX-017
+- **Dependencies**: TASK-IDX-001
+- **Assignee**: AI
+- **Verification**: 2 new tests, failing before the code and passing after; the 45 tests of the generator pass, none skipped. Generator: exit code 0, 668 facts unchanged, none from the 9 local files; `git status` no longer shows them.
+- **Assumptions**: The owner asked that these files leave source control; the `local` mark is the means chosen for it.

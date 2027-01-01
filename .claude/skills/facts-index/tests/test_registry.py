@@ -106,6 +106,22 @@ class RegistryTest(unittest.TestCase):
                     build_facts.build(self.root)
                 self.assertFalse(self.registry.exists())
 
+    def test_local_source_stays_out_of_the_index(self):
+        """RQ-IDX-017: Given a source marked local and not public, When built, Then its files are accepted and give no fact."""
+        local = {"tri": "CCC", "title": "Source C", "paths": ["c/*"], **RIGHTS, "public": False, "local": True}
+        (self.root / "_index" / "sources.json").write_text(json.dumps([*SOURCES, local]), encoding="utf-8")
+        self.add("c/kept.bin")
+        build_facts.build(self.root)
+        self.assertEqual(set(self.facts()), {"a/m.bin", "b/n.bin"})
+
+    def test_source_both_local_and_public_writes_nothing(self):
+        """RQ-IDX-017: Given a source marked local and public, When built, Then it is named and nothing is written."""
+        both = {**SOURCES[0], "local": True}
+        (self.root / "_index" / "sources.json").write_text(json.dumps([both, SOURCES[1]]), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "AAA.*local"):
+            build_facts.build(self.root)
+        self.assertFalse(self.registry.exists())
+
     def test_second_run_is_byte_identical(self):
         """RQ-IDX-010: Given unchanged inputs, When built twice, Then the registry bytes are the same."""
         build_facts.build(self.root)

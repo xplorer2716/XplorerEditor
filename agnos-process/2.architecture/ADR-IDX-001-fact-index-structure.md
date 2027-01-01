@@ -54,8 +54,11 @@ sources that are not validated.
 - **Statement**: The search SHALL use the field `reliability` of `_index/sources.json` for showing how far each fact is proven.
 - **Rationale**: The level belongs to the way the information was obtained; what is measured goes into a source of its own (RQ-IDX-015).
 
-## Consequences
-- **Easier**: finding, citing and comparing what the documents say, and knowing what is proven.
+### DEC-IDX-012: Local mark on declared sources
+- **Statement**: The generator SHALL use the field `local` of `_index/sources.json` for leaving the files of a source out of the index.
+- **Rationale**: The document stays declared with its rights, and its text cannot reach the repository through the index (RQ-IDX-017).
+
+## Consequences- **Easier**: finding, citing and comparing what the documents say, and knowing what is proven.
 - **Harder**: each document must be declared, with its rights.
 - **Constrained**: the index reports contradictions and does not settle them: a requirement or a decision does. Repeated titles are numbered in order, so a text inserted before them can move an identifier.
 - `FACT` is not an AGNOS artifact type: see `agnos-process/project-rules.md`.

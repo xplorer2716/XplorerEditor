@@ -119,11 +119,11 @@ Model: the index of SuperJX, same owner and licence; the requirements 001 to 012
 ### RQ-IDX-014: Refusal of unpublishable documents
 - **Category**: Functional
 - **EARS Type**: Unwanted-behavior
-- **Statement**: IF a source is not declared publishable, THEN the generator SHALL name it, write nothing and end with a non-zero exit code.
+- **Statement**: IF a source is neither declared publishable nor local (RQ-IDX-017), THEN the generator SHALL name it, write nothing and end with a non-zero exit code.
 - **Limit**: the generator does not stop a file from being committed: it is run before the commit.
 - **Rationale**: The repository is public (owner, 2027-01-01), and `OberheimXpanderKnowledgeBase` is private.
 - **Priority**: Must
-- **Acceptance Criteria**: Given a source whose `public` mark is false or absent, When the generator runs, Then neither index nor converted text is written.
+- **Acceptance Criteria**: Given a source that is not local and whose `public` mark is false or absent, When the generator runs, Then neither index nor converted text is written.
 - **Dependencies**: RQ-IDX-013
 
 ### RQ-IDX-015: Reliability of each source
@@ -135,6 +135,18 @@ Model: the index of SuperJX, same owner and licence; the requirements 001 to 012
 - **Priority**: Must
 - **Acceptance Criteria**: Given a fact of `XpanderSysEx.h`, When it is displayed, Then `ASSUMED` is shown And given an unknown level, When the generator runs, Then nothing is written.
 - **Dependencies**: RQ-IDX-007, RQ-IDX-013
+
+### RQ-IDX-017: Local sources outside the index
+- **Category**: Functional
+- **EARS Type**: State-driven
+- **Statement**: WHILE a source is declared local, the generator SHALL accept its files and take nothing from them into the index or the converted texts.
+- **Detail**: these files are also listed in `.gitignore`, by hand. A source both local and publishable is refused.
+- **Rationale**: Documents of others, useful to look at, that are not to be published (owner, 2027-01-01).
+- **Priority**: Must
+- **Acceptance Criteria**:
+  - Given a local source, When the generator runs, Then it succeeds and no fact cites its files.
+  - Given a source both local and publishable, When the generator runs, Then it is named and nothing is written.
+- **Dependencies**: RQ-IDX-008, RQ-IDX-013, RQ-IDX-014
 
 ### RQ-IDX-016: Knowledge wiki structure
 - **Category**: Functional

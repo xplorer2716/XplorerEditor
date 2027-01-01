@@ -156,3 +156,8 @@ agnos-process/_sessionstate/session.yaml
 # Fact index: tools of the generator, and search database rebuilt on demand [RQ-IDX-011]
 .claude/skills/facts-index/.venv/
 agnos-process/0.facts/_index/cache/
+
+# Sources marked "local" in sources.json: property of others, never published [RQ-IDX-017]
+agnos-process/0.facts/ArtuaiM12Vst/
+agnos-process/0.facts/GForceM12Vst/
+agnos-process/0.facts/ArturiaPigments-1.png

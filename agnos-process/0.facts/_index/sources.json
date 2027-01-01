@@ -43,5 +43,25 @@
     "rights": "Measures of the project; publication here decided by the owner on 2027-01-01",
     "public": true,
     "reliability": "measured"
+  },
+  {
+    "tri": "GFM",
+    "title": "Screens of the GForce plugin that simulates a Matrix-12: examples of presentation, not an editor",
+    "paths": ["GForceM12Vst/*"],
+    "origin": "Pictures of the GForce Matrix-12 plugin, given by the owner of the project on 2027-01-01, address not recorded",
+    "rights": "GForce, no licence known; kept out of Git by the owner of the project, 2027-01-01",
+    "public": false,
+    "local": true,
+    "reliability": "assumed"
+  },
+  {
+    "tri": "ART",
+    "title": "Arturia plugins: simulation of a Matrix-12, its filter sold as an effect (M12-Filter), and Pigments: examples of presentation",
+    "paths": ["ArtuaiM12Vst/*", "ArturiaPigments-1.png"],
+    "origin": "Pictures and user manual of Arturia plugins, given by the owner of the project on 2027-01-01, address not recorded",
+    "rights": "Arturia, all rights reserved; the manual forbids its reproduction without written permission of Arturia; pictures: no licence known. Kept out of Git by the owner of the project, 2027-01-01",
+    "public": false,
+    "local": true,
+    "reliability": "assumed"
   }
 ]

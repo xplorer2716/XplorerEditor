@@ -15,9 +15,11 @@ class UndeclaredFilesError(Exception):
 
 
 def _faults(source):
-    """What keeps a source out of a public index (RQ-IDX-013, RQ-IDX-014, RQ-IDX-015)."""
+    """What keeps a source out of a public index (RQ-IDX-013, RQ-IDX-014, RQ-IDX-015, RQ-IDX-017)."""
     faults = [f"{field} is missing" for field in ("origin", "rights") if not str(getattr(source, field)).strip()]
-    if source.public is not True:
+    if source.local is True and source.public is True:
+        faults.append("local and public are both true: a local source is never published")
+    if source.public is not True and source.local is not True:
         faults.append('public is not true: this repository is public, so the document must not be in it')
     if source.reliability not in RELIABILITY:
         faults.append(f"reliability must be one of {', '.join(RELIABILITY)}")
@@ -39,7 +41,7 @@ def load_sources(root):
 
 
 def list_files(root):
-    """Gives every source file in a fixed order; the first matching source owns it (RQ-IDX-001, RQ-IDX-008)."""
+    """Gives every source file in a fixed order; the first matching source owns it, a local one is left out (RQ-IDX-001, RQ-IDX-008, RQ-IDX-017)."""
     sources = load_sources(root)
     names = sorted(
         path.relative_to(root).as_posix() for path in root.rglob("*")
@@ -47,10 +49,10 @@ def list_files(root):
     files, undeclared = [], []
     for name in names:
         owner = next((s for s in sources if any(fnmatchcase(name, pattern) for pattern in s.paths)), None)
-        if owner:
-            files.append(SourceFile(root, name, owner))
-        else:
+        if owner is None:
             undeclared.append(name)
+        elif owner.local is not True:
+            files.append(SourceFile(root, name, owner))
     if undeclared:
         raise UndeclaredFilesError(f"files declared by no source of {SOURCES_FILE}:\n  " + "\n  ".join(undeclared))
     return files
