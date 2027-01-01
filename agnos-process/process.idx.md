@@ -1124,7 +1124,7 @@ TASK-GUI-064|155-162|Done — owner-confirmed against the running app ("good")|F
 @agnos-process/3.plan/PLAN-IDX-001-fact-index.md
 PLAN-IDX-001|1-48||Source fact index
 TASK-IDX-001|14-25|Done|Port the fact generator
-TASK-IDX-002|26-37|Not Started|Port the fact search
+TASK-IDX-002|26-37|Done|Port the fact search
 TASK-IDX-003|38-48|Not Started|Index the MIDI specification
 @agnos-process/3.plan/PLAN-QLT-001-named-constants-and-menu-identity.md
 PLAN-QLT-001|1-154||Named Constants and Single-Source Menu Identity

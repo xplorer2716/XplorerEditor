@@ -25,15 +25,15 @@ Port of the fact engine of SuperJX, adapted to the Xpander and to a public repos
 
 ### TASK-IDX-002: Port the fact search
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Search with the reliability of each fact.
 - **Requirement refs**: RQ-IDX-007, RQ-IDX-009, RQ-IDX-011, RQ-IDX-015
 - **ADR refs**: ADR-IDX-001
 - **Acceptance Criteria**: those of these requirements
 - **Dependencies**: TASK-IDX-001
 - **Assignee**: AI
-- **Verification**:
-- **Assumptions**:
+- **Verification**: 14 tests passed, none skipped once the index is built; 20 queries under 1 s each.
+- **Assumptions**: None
 
 ### TASK-IDX-003: Index the MIDI specification
 - **Tier**: M
