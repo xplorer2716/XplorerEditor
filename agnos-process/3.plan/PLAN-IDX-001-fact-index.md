@@ -37,12 +37,12 @@ Port of the fact engine of SuperJX, adapted to the Xpander and to a public repos
 
 ### TASK-IDX-003: Index the MIDI specification
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: First two sources, both public: the specification and `XpanderSysEx.h`. Project rules for the use of facts.
 - **Requirement refs**: RQ-IDX-005, RQ-IDX-007, RQ-IDX-012 to RQ-IDX-015
 - **ADR refs**: ADR-IDX-001
 - **Acceptance Criteria**: those of these requirements on the real files
 - **Dependencies**: TASK-IDX-001, TASK-IDX-002
 - **Assignee**: AI
-- **Verification**:
-- **Assumptions**:
+- **Verification**: 314 facts. Real index: 'page select', the page row of LFO 2 and the multi patch structure, marked ASSUMED, are found. Second run: same bytes.
+- **Assumptions**: Both files are published already, under GPL-3.0, by the same owner. Left out of the SonarCloud analysis, as documents.
