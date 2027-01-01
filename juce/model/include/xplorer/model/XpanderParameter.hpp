@@ -93,6 +93,24 @@ namespace xplorer::model
         XpanderModMatrixParameter(const XpanderModMatrixParameter& other) = default;
     };
 
+    /// The single patch of a voice of a multi patch. No page holds it: its
+    /// message is only the PATCH EDIT button of the voice, and the value goes
+    /// into the program change that follows. Not to be sent alone: a voice left
+    /// selected makes a store write a single patch. [RQ-MLT-010, RQ-MLT-012]
+    class XpanderVoicePatchParameter final : public XpanderParameter
+    {
+    public:
+        /// @param voice from 1
+        XpanderVoicePatchParameter(const std::string& name, int voice, int minValue, int maxValue);
+
+        [[nodiscard]] std::unique_ptr<AbstractParameter> clone() const override;
+
+    private:
+        XpanderVoicePatchParameter(const XpanderVoicePatchParameter& other) = default;
+
+        void updateMessageFromValue() override {/* the value is not in the message */}
+    };
+
     /// A full single-patch dump wrapped as a parameter so it rides the same
     /// transmit queue; value/min/max are meaningless. Always constructed
     /// changed so it is sent immediately. [RQ-MOD-013]

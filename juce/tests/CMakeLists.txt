@@ -41,6 +41,7 @@ target_link_libraries(xpl_tests_framework PRIVATE
 catch_discover_tests(xpl_tests_framework)
 
 add_executable(xpl_tests_model
+    model/XpanderMultiPatchTests.cpp
     model/XpanderParameterTests.cpp
     model/XpanderSinglePatchTests.cpp
     model/XpanderToneTests.cpp

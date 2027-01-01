@@ -1,6 +1,7 @@
 # xpl_model layer library: Xpander tone, parameters, SysEx I/O [RQ-MOD, ADR-JUC-002]
 add_library(xpl_model STATIC
     src/LibraryInfo.cpp
+    src/XpanderMultiPatch.cpp
     src/XpanderParameter.cpp
     src/XpanderSinglePatch.cpp
     src/XpanderTone.cpp

@@ -1,5 +1,8 @@
 #include "xplorer/model/XpanderParameter.hpp"
 
+#include "xpl/util/EnumUtils.hpp"
+#include "xplorer/model/XpanderConstants.hpp"
+
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -105,6 +108,37 @@ namespace xplorer::model
     std::unique_ptr<midiapp::model::AbstractParameter> XpanderModMatrixParameter::clone() const
     {
         return std::unique_ptr<AbstractParameter>(new XpanderModMatrixParameter(*this));
+    }
+
+    // --- XpanderVoicePatchParameter -------------------------------------------
+
+    namespace
+    {
+        // F0 10 02 0D <bits 0-6> <bit 7> F7: bit 2 for voice 1, to bit 7 for voice 6.
+        // [FACT-MID-078, FACT-MSR-067]
+        MidiMessage makeVoiceButtonMessage(int voice)
+        {
+            constexpr unsigned VOICE_1_BIT = 0x04;
+            constexpr unsigned LOW_BITS = 0x7F;
+            const unsigned bits = VOICE_1_BIT << static_cast<unsigned>(voice - 1);
+            return MidiMessage::sysEx(std::vector<std::uint8_t>{
+                0xF0, 0x10, 0x02, 0x0D, static_cast<std::uint8_t>(bits & LOW_BITS),
+                static_cast<std::uint8_t>(bits >> 7U), 0xF7});
+        }
+    }
+
+    // [RQ-MLT-010]
+    XpanderVoicePatchParameter::XpanderVoicePatchParameter(const std::string& name, int voice, int minValue,
+                                                           int maxValue)
+        : XpanderParameter(name, xpl::util::toUnderlying(EnumPages::UNKNOWN), 0, minValue, maxValue, 1,
+                           makeVoiceButtonMessage(voice), minValue)
+    {
+    }
+
+    // [RQ-MLT-010]
+    std::unique_ptr<midiapp::model::AbstractParameter> XpanderVoicePatchParameter::clone() const
+    {
+        return std::unique_ptr<AbstractParameter>(new XpanderVoicePatchParameter(*this));
     }
 
     // --- XpanderFullToneParameter -------------------------------------------
