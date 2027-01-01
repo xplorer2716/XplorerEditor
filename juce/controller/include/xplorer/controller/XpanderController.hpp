@@ -8,6 +8,7 @@
 #include "xplorer/controller/AllDataDumpRequestState.hpp"
 #include "xplorer/controller/MultiPatchEditor.hpp"
 #include "xplorer/controller/PageSubPageHelper.hpp"
+#include "xplorer/controller/SinglePatchNames.hpp"
 #include "xplorer/controller/XpanderControllerEvents.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 #include "xplorer/model/XpanderToneIO.hpp"
@@ -98,6 +99,10 @@ namespace xplorer::controller
 
         // --- multi patch [ADR-MLT-001 (DEC-MLT-004)] -------------------------
         [[nodiscard]] MultiPatchEditor& multi() { return _multi; }
+        /// Filled in the background in multi mode. [RQ-MLT-005]
+        [[nodiscard]] const SinglePatchNames& singlePatchNames() const { return _names; }
+        /// A name was read, or changed: its number.
+        void setSinglePatchNameHandler(std::function<void(int)> handler) { _singlePatchNameHandler = std::move(handler); }
         /// True while messages of the multi mode wait in the queue.
         [[nodiscard]] bool isSendingMulti() const { return _multi.isWaitingForTick() || _waitingMultiEntries > 0; }
 
@@ -264,6 +269,9 @@ namespace xplorer::controller
         bool sendMultiEntry(const midiapp::model::AbstractParameter& entry, const std::stop_token& stopToken);
         bool sendSequence(const MessageSequence& sequence, const std::stop_token& stopToken);
         void finishMultiEntries() const;
+        void askNextName(); // [RQ-MLT-005]
+        /// Takes the name of a single patch dump, sent or received. [RQ-MLT-005]
+        void learnName(const common::midi::MidiMessage& message);
 
         // event notification (posted through the dispatcher)
         void notifyFullToneChangeEvent();
@@ -305,6 +313,7 @@ namespace xplorer::controller
         bool _firstStart = true;
         std::atomic<int> _waitingMultiEntries{0};
         MultiPatchEditor _multi;
+        SinglePatchNames _names;
 
         std::function<void(const FullToneChangeEvent&)> _fullToneChangeHandler;
         std::function<void(const PageChangeEvent&)> _pageChangeHandler;
@@ -313,5 +322,6 @@ namespace xplorer::controller
         std::function<void(EnumMidiDevice)> _midiActivityHandler;
         std::function<void()> _multiModeChangeHandler;
         std::function<void()> _multiPatchChangeHandler;
+        std::function<void(int)> _singlePatchNameHandler;
     };
 }

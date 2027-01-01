@@ -240,6 +240,25 @@ namespace xplorer::controller
             }
             return false; // the single patch has no use for it either
         }
+        // The answer to a name asked, even in single mode again: never for the
+        // edited patch. Any other single patch tells its name too. [RQ-MLT-005, DEC-MLT-010]
+        constexpr std::size_t NUMBER_INDEX = 5;
+        if (isSinglePatchProgramDumpSysex(message) && message.size() > NUMBER_INDEX)
+        {
+            const bool isForItsName = _names.isAsked(message[NUMBER_INDEX], SinglePatchNames::Clock::now());
+            learnName(message);
+            if (isForItsName && !isReceivingAllDataDump())
+            {
+                return true;
+            }
+        }
+        // STORE pressed on the panel, which can write a single patch. [FACT-MSR-045]
+        constexpr std::size_t STORE_SIZE = 6;
+        if (message.size() == STORE_SIZE && startsWith(message, {0xF0, 0x10, 0x02, 0x07}))
+        {
+            _names.forget(message[STORE_SIZE - 2]);
+            return false;
+        }
         // The answer can come after a return to the single mode. [RQ-MLT-003]
         if (isMultiPatchProgramDumpSysex(message) && !isReceivingAllDataDump() && _multi.isLoading())
         {

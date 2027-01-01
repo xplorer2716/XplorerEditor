@@ -4,6 +4,7 @@ add_library(xpl_controller STATIC
     src/MultiPatchEditor.cpp
     src/PageSubPageHelper.cpp
     src/PanelState.cpp
+    src/SinglePatchNames.cpp
     src/XpanderController.cpp
     src/XpanderControllerMidiEvents.cpp)
 target_include_directories(xpl_controller PUBLIC include)

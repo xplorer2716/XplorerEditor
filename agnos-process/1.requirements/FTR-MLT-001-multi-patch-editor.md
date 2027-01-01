@@ -137,7 +137,7 @@ patch also holds the zones and one vibrato.
 - **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-152 to FACT-OWM-154. FACT-MID-016 gives 1 to 127 for the limits, the owner's manual 0 to 127: the latter is right, 0 was accepted by the Xpander (TASK-MLT-016).
 - **Limits**: a limit that passes the other one takes it along, both then having the same value, as on the panel (owner, 2027-01-01).
 - **Priority**: Must
-- **Acceptance Criteria**: Given a multi patch read, When the tab is shown, Then the 3 zones show their 12 values, and each limit also shows its note name.
+- **Acceptance Criteria**: Given a multi patch read, When the tab is shown, Then the 3 zones show their 12 values, and each limit also shows its note name, note 60 being C3 as in the piano window (owner, 2027-01-01).
 - **Dependencies**: RQ-GUI-032, RQ-MLT-016, RQ-DSN-001
 
 ### RQ-MLT-007: Zone ranges on a keyboard

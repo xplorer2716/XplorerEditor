@@ -71,7 +71,8 @@ namespace
             {
                 return 1; // nothing was written
             }
-            checkEverySetting();
+            checkEverySetting(); // while the names are read
+            checkNames();
             checkVisitToSingleMode();
             checkVoices();
             checkSelection();
@@ -145,6 +146,36 @@ namespace
                     _multi.setValue(setting.name, setting.minValue + (setting.place * 7 + round * 11) % range);
                 }
                 tell("every setting changed, round " + std::to_string(round), isPlayedAsShown());
+            }
+        }
+
+        /// [RQ-MLT-005]
+        void checkNames()
+        {
+            constexpr int COUNT = model::constants::SINGLE_TONES_MAX_COUNT;
+            const auto& names = _controller.singlePatchNames();
+            const auto countKnown = [&]
+            {
+                int known = 0;
+                for (int number = 0; number < COUNT; ++number)
+                {
+                    known += names.name(number).has_value() ? 1 : 0;
+                }
+                return known;
+            };
+            const auto start = std::chrono::steady_clock::now();
+            const int before = countKnown();
+            while (countKnown() < COUNT && std::chrono::steady_clock::now() < start + 60s)
+            {
+                std::this_thread::sleep_for(50ms);
+            }
+            const auto elapsed =
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+            tell("names read: " + std::to_string(before) + " during the edits, then " + std::to_string(countKnown()) + " after "
+                     + std::to_string(elapsed) + " ms more", countKnown() == COUNT);
+            for (int number = 0; number < COUNT; ++number)
+            {
+                std::cout << "NAME " << number << " " << names.name(number).value_or("?") << "\n";
             }
         }
 

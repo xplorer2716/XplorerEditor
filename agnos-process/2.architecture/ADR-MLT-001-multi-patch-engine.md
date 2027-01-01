@@ -48,7 +48,7 @@ the same message has two meanings by what is selected on its panel (FACT-MSR-044
 
 ### DEC-MLT-010: Single patch names read when idle
 - **Statement**: `MultiPatchEditor` SHALL use requests of single patches, one at a time and only while the queue is empty, for filling a table of 100 names.
-- **Rationale**: The patches of the shown voices first, then the others, about 25 s in all, estimated from the size of a dump and 100 ms of delay. An answer requested for its name never replaces the edited patch. A restored memory empties the table (RQ-MLT-005).
+- **Rationale**: The patches of the shown voices first, then the others, 13 s in all on the Xpander. An answer requested for its name never replaces the edited patch. A restored memory empties the table (RQ-MLT-005).
 
 ## Consequences
 - **Easier**: adding the format of the Matrix-12, or the plugin, which has the same controller.

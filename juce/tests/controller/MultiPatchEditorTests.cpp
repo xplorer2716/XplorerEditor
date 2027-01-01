@@ -41,6 +41,11 @@ namespace
             REQUIRE(controller.setSynthInputDevice(SYNTH_IN));
             REQUIRE(controller.setAutomationInputDevice(AUTOMATION_IN));
             multi.setEnabled(true);
+            for (int number = 0; number < model::constants::SINGLE_TONES_MAX_COUNT; ++number)
+            {
+                // No name is left to read: these scenarios count the messages.
+                const_cast<controller::SinglePatchNames&>(controller.singlePatchNames()).learn(number, "KNOWN");
+            }
             controller.setMultiModeChangeHandler([this] { ++modeChanges; });
             controller.setMultiPatchChangeHandler([this] { ++patchChanges; });
             controller.start();

@@ -35,6 +35,7 @@
 #include "midiapp/service/Logger.hpp"
 #include "common/midi/SysexStreamIterator.hpp"
 #include "xpl/util/EnumUtils.hpp"
+#include "xplorer/model/XpanderSinglePatch.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -109,6 +110,7 @@ namespace xplorer::controller
                   },
                   [this]
                   {
+                      _names.tryAgain(); // the synth is there
                       if (_multiPatchChangeHandler)
                       {
                           postEvent(_multiPatchChangeHandler);
@@ -854,6 +856,7 @@ namespace xplorer::controller
     void XpanderController::sendDataToSynthOutputDevice(const MidiMessage& message)
     {
         sendToSynthOutput(message);
+        learnName(message); // a patch stored, or a bank sent [RQ-MLT-005]
         notifyMidiDataSendReceiveEvent(EnumMidiDevice::SynthOutputDevice); // [RQ-CTL-027]
     }
 
@@ -883,6 +886,7 @@ namespace xplorer::controller
             const std::lock_guard lock(_patchReadMutex);
             _lateProgram.reset(); // from here, an answer is wanted [RQ-VST-035]
         }
+        _names.giveUp(programNumber); // the same answer, but for the edited patch [DEC-MLT-010]
         if (verifySynthOutputDevice())
         {
             const std::vector<std::uint8_t> programDumpRequest{
@@ -1132,6 +1136,7 @@ namespace xplorer::controller
             std::unique_ptr<midiapp::model::AbstractParameter> parameterToSend;
             if (!dequeueParameter(parameterToSend))
             {
+                askNextName();
                 continue;
             }
             if (isMultiEntry(*parameterToSend))
@@ -1220,6 +1225,43 @@ namespace xplorer::controller
         }
         _pageSubPageHelper.updatePageSubPage(UNKNOWN_PAGE, UNKNOWN_PAGE);
         return true;
+    }
+
+    // In multi mode only, when the queue is empty and no answer is expected: an
+    // edit always goes first. One name for each answer, thus at the pace of the
+    // synth. [RQ-MLT-005, ADR-MLT-001 (DEC-MLT-010)]
+    void XpanderController::askNextName()
+    {
+        if (!_multi.isActive() || _multi.isLoading() || isReceivingAllDataDump() || !verifySynthOutputDevice())
+        {
+            return;
+        }
+        std::vector<int> shown;
+        for (int voice = 1; voice <= model::XpanderMultiPatch::VOICE_COUNT; ++voice)
+        {
+            shown.push_back(_multi.patch().value(model::voiceSetting(voice, "PATCH")));
+        }
+        if (const auto number = _names.askNext(shown, SinglePatchNames::Clock::now()))
+        {
+            sendDataToSynthOutputDevice(MidiMessage::sysEx(std::vector<std::uint8_t>{
+                common::midi::SYSEX_START, 0x10, 0x02, 0x00, 0x00, static_cast<std::uint8_t>(*number),
+                common::midi::SYSEX_END}));
+        }
+    }
+
+    // [RQ-MLT-005]
+    void XpanderController::learnName(const MidiMessage& message)
+    {
+        constexpr std::size_t NUMBER_INDEX = 5;
+        if (message.size() != model::XpanderSinglePatch::SINGLE_PATCH_LENGTH || !isSinglePatchProgramDumpSysex(message))
+        {
+            return;
+        }
+        const int number = message[NUMBER_INDEX];
+        if (_names.learn(number, XpanderTone::getNameFromByteArray(message.toBytes())) && _singlePatchNameHandler)
+        {
+            postEvent([handler = _singlePatchNameHandler, number] { handler(number); });
+        }
     }
 
     // A sequence cut in the middle would leave a voice selected, or the Xpander in

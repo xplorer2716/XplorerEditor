@@ -109,15 +109,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-020: Read the single patch names
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Fills the table of names while nothing else is sent.
 - **Requirement refs**: RQ-MLT-005
 - **ADR refs**: ADR-MLT-001 (DEC-MLT-010)
 - **Acceptance Criteria**: those of RQ-MLT-005 on the names and the order of sending
 - **Dependencies**: TASK-MLT-019
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 5 new scenarios: shown patches first, one request at a time, edits before names, late answers kept away from the edited patch, names changed by a storage. Real Xpander, 2027-01-01: the 100 names equal those of the memory, read in 13 s; the 18 checks of the engine are right while they are read. Debug on Windows: the 196 headless tests, the window and the plugin tests pass, none skipped.
+- **Assumptions**: A synthesizer silent three times is not asked any more until its next message about a multi patch.
 
 ### TASK-MLT-021: Add the multi mode settings
 - **Tier**: M

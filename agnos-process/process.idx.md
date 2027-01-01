@@ -1198,7 +1198,7 @@ TASK-MLT-016|62-73|Done|Try the mode messages on the Xpander
 TASK-MLT-017|74-85|Done|Add the multi patch model
 TASK-MLT-018|86-97|Done|Send the multi edits
 TASK-MLT-019|98-109|Done|Follow the panel in multi mode
-TASK-MLT-020|110-121|Not Started|Read the single patch names
+TASK-MLT-020|110-121|Done|Read the single patch names
 TASK-MLT-021|122-133|Done|Add the multi mode settings
 TASK-MLT-022|134-145|Not Started|Add the mode tabs
 TASK-MLT-023|146-157|Not Started|Build the mixer screen
