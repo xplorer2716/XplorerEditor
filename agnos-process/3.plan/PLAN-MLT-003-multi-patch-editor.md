@@ -133,15 +133,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-022: Add the mode tabs
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Adds the strip, its tokens and the new window height; disables MULTI for a Matrix-12. Changes RQ-SCL-001 and RQ-SCL-002.
 - **Requirement refs**: RQ-MLT-001, RQ-MLT-002, RQ-MLT-015, RQ-MLT-019, RQ-SCL-001, RQ-SCL-002
 - **ADR refs**: ADR-MLT-002 (DEC-MLT-011, DEC-MLT-012)
 - **Acceptance Criteria**: those of RQ-MLT-001, RQ-MLT-002 and RQ-MLT-015; the window of the plugin does not change
 - **Dependencies**: TASK-MLT-019
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 4 new scenarios on a simulated Xpander, for the criteria of RQ-MLT-001, RQ-MLT-002 and RQ-MLT-015 and the place of the strip at each scale; the sizes of RQ-SCL-001 and RQ-SCL-002 are checked. Debug on Windows: the 303 scenarios of all the programs pass, those of the plugin window unchanged, none skipped. The look is to be checked by the owner.
+- **Assumptions**: The tabs refuse a change of mode while a bank is received: the answer about a multi patch would be taken for one of the bank. After a passage by the type Matrix-12, the mode of the Xpander is taken as unknown.
 
 ### TASK-MLT-023: Build the mixer screen
 - **Tier**: L

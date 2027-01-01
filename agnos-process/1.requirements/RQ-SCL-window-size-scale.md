@@ -18,8 +18,9 @@ RQ-GUI-005/RQ-GUI-037.
   content width of 1440 logical px**, and on launch, with no window geometry
   previously persisted, the main window SHALL open at that 1x size. The
   height SHALL be derived from the width so the logical canvas keeps its
-  aspect ratio (RQ-GUI-037) — the width is the authority — giving **1440×922**
-  (898 px of canvas plus the 24 px menu-bar strip).
+  aspect ratio (RQ-GUI-037) — the width is the authority — giving **1440×954**
+  (930 px for the canvas and the strip of the mode tabs under it, RQ-MLT-001,
+  plus the 24 px menu-bar strip). Before that strip: 1440×922.
 - **Rationale**: the JUCE build launches at 1260 px wide, which the owner
   reports as markedly narrower than the .NET editor they are used to; that
   editor was measured launching at ≈1473 px (2026-08-02). 1440 was chosen
@@ -39,14 +40,14 @@ RQ-GUI-005/RQ-GUI-037.
   anywhere else.
 - **Acceptance Criteria** (Gherkin):
   - *Given* no prior window geometry is stored, *When* the application
-    launches, *Then* the main window's content size is exactly 1440×922
+    launches, *Then* the main window's content size is exactly 1440×954
     logical px.
   - *Given* that launch, *When* the View menu is opened, *Then* the **1x**
     entry is the checked one.
   - *Given* that launch, *When* the canvas is measured, *Then* it fills the
     content area below the menu bar with no perceptible letterbox band.
-- **Dependencies**: RQ-GUI-001, RQ-GUI-005, RQ-GUI-037; ADR-JUC-006,
-  ADR-JUC-013, ADR-JUC-025
+- **Dependencies**: RQ-GUI-001, RQ-GUI-005, RQ-GUI-037, RQ-MLT-001; ADR-JUC-006,
+  ADR-JUC-013, ADR-JUC-025, ADR-MLT-002 (DEC-MLT-012)
 
 ---
 
@@ -62,11 +63,11 @@ RQ-GUI-005/RQ-GUI-037.
 
   | Preset | Content size | Canvas render scale |
   |---|---|---|
-  | 1x | 1440 × 922 | ≈1.143 |
-  | 1.25x | 1800 × 1147 | ≈1.429 |
-  | 1.5x | 2160 × 1371 | ≈1.714 |
-  | 1.75x | 2520 × 1596 | **exactly 2.000** |
-  | 2x | 2880 × 1821 | ≈2.286 |
+  | 1x | 1440 × 954 | ≈1.143 |
+  | 1.25x | 1800 × 1187 | ≈1.429 |
+  | 1.5x | 2160 × 1419 | ≈1.714 |
+  | 1.75x | 2520 × 1652 | **exactly 2.000** |
+  | 2x | 2880 × 1885 | ≈2.286 |
 
 - **Rationale**: a mouse-dragged resize gives no repeatable geometry; a menu
   preset gives a stated one on demand, and lets the user step through sizes
@@ -79,7 +80,7 @@ RQ-GUI-005/RQ-GUI-037.
   ratios could be chosen for ergonomics alone.
 - **Note — reach of the upper presets.** 1x fits a 1920×1080 display; 1.25x
   and 1.5x need ≈1440 px of height; 1.75x needs more than a 2560×1440 panel
-  offers (1596 px of content height) and 2x targets 4K. **WHEN the selected
+  offers (1652 px of content height) and 2x targets 4K. **WHEN the selected
   preset does not fit the display the window is on, the application SHALL
   switch to full screen instead** of opening an oversized window that spills
   off the visible area — full screen is the closest available equivalent to
@@ -92,7 +93,7 @@ RQ-GUI-005/RQ-GUI-037.
   - *Given* the View menu is opened, *Then* five scale entries (1x, 1.25x,
     1.5x, 1.75x, 2x) are listed alongside Full Screen (RQ-SCL-003).
   - *Given* the user selects the 1.5x entry, *When* the window resizes,
-    *Then* the content size is exactly 2160×1371 logical px.
+    *Then* the content size is exactly 2160×1419 logical px.
   - *Given* the window is at one of the five preset sizes, *When* the View
     menu is opened, *Then* that entry is shown as checked and no other is.
   - *Given* the window was resized by dragging, *When* the View menu is

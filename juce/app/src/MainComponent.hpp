@@ -7,6 +7,7 @@
 #include "BoundControls.hpp"
 #include "DesignTokens.hpp"
 #include "DisplayPanel.hpp"
+#include "ModeTabs.hpp"
 #include "VfdDisplayHelper.hpp"
 #include "ModMatrixPanel.hpp"
 #include "PageFamilyBlock.hpp"
@@ -38,7 +39,8 @@ namespace xplorer::app
 
     /// Places the logical canvas in `area`, as large as its proportions allow.
     /// [RQ-GUI-005, RQ-VST-019]
-    [[nodiscard]] juce::AffineTransform canvasTransform(juce::Rectangle<int> area);
+    /// @param height the canvas, and what is drawn under it at its scale
+    [[nodiscard]] juce::AffineTransform canvasTransform(juce::Rectangle<int> area, int height = LOGICAL_CANVAS_HEIGHT);
 
     class MainComponent final : public juce::Component,
                                 public juce::MenuBarModel,
@@ -89,6 +91,14 @@ namespace xplorer::app
         /// Receives its single patches, one file each. [RQ-CTL-004, RQ-GUI-084]
         void receiveSinglePatches(const std::string& folder);
 
+        /// Shows the editor of a mode and puts the Xpander in it. Nothing while a
+        /// bank is exchanged. [RQ-MLT-001, ADR-MLT-002 (DEC-MLT-011)]
+        void chooseMode(EditorMode mode);
+        [[nodiscard]] EditorMode shownMode() const { return _shownMode; }
+        [[nodiscard]] bool isMultiAvailable() const; // [RQ-MLT-015]
+        /// Called after each change of mode, by the tab or by the panel. [RQ-MLT-002]
+        std::function<void()> onModeShown;
+
     private:
         /// What is being received: its events do not say. [RQ-GUI-084]
         struct Reception
@@ -117,6 +127,7 @@ namespace xplorer::app
         void onProjectReplaced() override;
         void onSendingProgress(int done, int total) override;
         void onProjectSoundDiffers(int programNumber) override;
+        void onMultiModeChanged() override; // [RQ-MLT-002]
 
         void openSettingsDialog();
         void showSettingsWindow();
@@ -253,6 +264,7 @@ namespace xplorer::app
             std::array<juce::int64, LED_COUNT> _litUntil{}; // 0 = dark
         };
         LedPanelComponent _midiLed;
+        EditorMode _shownMode = EditorMode::Single; // [RQ-MLT-001]
         juce::Component _shield; // takes the clicks while the session is busy [RQ-VST-025]
     };
 
@@ -270,7 +282,8 @@ namespace xplorer::app
     }
 
     /// Resizable host: a menu bar strip on top, the uniformly-scaled canvas
-    /// below. Also the window-wide drop target for .syx files (reference
+    /// below, and the tabs of the modes under it. [RQ-MLT-001, ADR-MLT-002 (DEC-MLT-011)]
+    /// Also the window-wide drop target for .syx files (reference
     /// MainForm AllowDrop). [RQ-GUI-008, RQ-GUI-005]
     class ScaledCanvasComponent final : public juce::Component,
                                         public juce::FileDragAndDropTarget
@@ -293,7 +306,11 @@ namespace xplorer::app
         void filesDropped(const juce::StringArray& files, int x, int y) override;
 
     private:
+        void refreshTabs();
+
         MainComponent _canvas;
         juce::MenuBarComponent _menuBar;
+        ModeTabs _modeTabs;
+        juce::TooltipWindow _tooltips{this}; // why a tab is disabled [RQ-MLT-015]
     };
 }

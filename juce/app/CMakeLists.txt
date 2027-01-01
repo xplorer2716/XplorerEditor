@@ -50,6 +50,7 @@ target_sources(XplorerApp PRIVATE
     src/DesignTokens.hpp
     src/SessionFactory.cpp
     src/MainComponent.cpp
+    src/ModeTabs.cpp
     src/LoggingSink.cpp
     src/BackgroundRenderer.cpp
     src/ShortcutIcons.cpp

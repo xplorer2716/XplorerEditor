@@ -392,6 +392,42 @@ namespace xplorer::app
             });
     }
 
+    // The tab first: it goes back to the mode shown when the choice is refused. An
+    // answer about a multi patch would be taken for one of the bank being
+    // received. [RQ-MLT-001, ADR-MLT-002 (DEC-MLT-011)]
+    void MainComponent::chooseMode(EditorMode mode)
+    {
+        if (!_session.isBusy() && !_controller.isReceivingAllDataDump())
+        {
+            auto& multi = _controller.multi();
+            if (mode == EditorMode::Multi)
+            {
+                multi.enterMulti();
+            }
+            else
+            {
+                multi.enterSingle();
+            }
+        }
+        onMultiModeChanged();
+    }
+
+    // [RQ-MLT-015]
+    bool MainComponent::isMultiAvailable() const
+    {
+        return _controller.multi().isEnabled();
+    }
+
+    // The engine follows both the tab and the panel. [RQ-MLT-001, RQ-MLT-002]
+    void MainComponent::onMultiModeChanged()
+    {
+        _shownMode = _controller.multi().isActive() ? EditorMode::Multi : EditorMode::Single;
+        if (onModeShown)
+        {
+            onModeShown();
+        }
+    }
+
     // [RQ-GUI-084]
     void MainComponent::onSendingProgress(int done, int total)
     {
@@ -1704,13 +1740,13 @@ namespace xplorer::app
                   "selected in its MIDI ENABLES page.");
     }
 
-    // Uniform scale, aspect ratio preserved, canvas centred. [RQ-GUI-005, RQ-VST-019]
-    juce::AffineTransform canvasTransform(juce::Rectangle<int> area)
+    // Uniform scale, aspect ratio preserved, canvas centred. [RQ-GUI-005, RQ-VST-019, RQ-MLT-001]
+    juce::AffineTransform canvasTransform(juce::Rectangle<int> area, int height)
     {
         const auto scale = juce::jmin(static_cast<float>(area.getWidth()) / LOGICAL_CANVAS_WIDTH,
-                                      static_cast<float>(area.getHeight()) / LOGICAL_CANVAS_HEIGHT);
+                                      static_cast<float>(area.getHeight()) / static_cast<float>(height));
         const auto scaledWidth = LOGICAL_CANVAS_WIDTH * scale;
-        const auto scaledHeight = LOGICAL_CANVAS_HEIGHT * scale;
+        const auto scaledHeight = static_cast<float>(height) * scale;
         return juce::AffineTransform::scale(scale).translated(
             static_cast<float>(area.getX()) + (static_cast<float>(area.getWidth()) - scaledWidth) * 0.5F,
             static_cast<float>(area.getY()) + (static_cast<float>(area.getHeight()) - scaledHeight) * 0.5F);
@@ -1721,6 +1757,10 @@ namespace xplorer::app
     {
         addAndMakeVisible(_menuBar);
         addAndMakeVisible(_canvas);
+        addAndMakeVisible(_modeTabs);
+        _modeTabs.onChosen = [this](EditorMode mode) { _canvas.chooseMode(mode); };
+        _canvas.onModeShown = [this] { refreshTabs(); };
+        refreshTabs();
         // So the menu shortcuts still arrive when no control holds focus --
         // this is where an unfocused key event stops. [ADR-JUC-032 (DEC-JUC-099)]
         setWantsKeyboardFocus(true);
@@ -1739,7 +1779,16 @@ namespace xplorer::app
         auto area = getLocalBounds();
         _menuBar.setBounds(area.removeFromTop(MENU_BAR_HEIGHT));
 
-        _canvas.setTransform(canvasTransform(area)); // [RQ-GUI-005]
+        const auto transform = canvasTransform(area, LOGICAL_CANVAS_HEIGHT + MODE_TABS_HEIGHT);
+        _canvas.setTransform(transform); // [RQ-GUI-005]
+        _modeTabs.setBounds(0, LOGICAL_CANVAS_HEIGHT, LOGICAL_CANVAS_WIDTH, MODE_TABS_HEIGHT);
+        _modeTabs.setTransform(transform); // [RQ-MLT-001]
+    }
+
+    // [RQ-MLT-001, RQ-MLT-002, RQ-MLT-015]
+    void ScaledCanvasComponent::refreshTabs()
+    {
+        _modeTabs.show(_canvas.shownMode(), _canvas.isMultiAvailable());
     }
 
     void ScaledCanvasComponent::paint(juce::Graphics& g)

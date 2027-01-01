@@ -165,6 +165,8 @@ namespace xplorer::app
         _controller.setAllDataDumpProgressionHandler(
             [toListener](const controller::AllDataDumpProgressionEvent& event)
             { toListener([&event](SessionListener& listener) { listener.onAllDataDumpProgression(event); }); });
+        _controller.setMultiModeChangeHandler(
+            [toListener] { toListener([](SessionListener& listener) { listener.onMultiModeChanged(); }); }); // [RQ-MLT-002]
         _controller.setMidiActivityHandler(
             [toListener](controller::EnumMidiDevice device)
             { toListener([device](SessionListener& listener) { listener.onMidiActivity(device); }); });
@@ -186,7 +188,7 @@ namespace xplorer::app
         _isStarted = true;
     }
 
-    // [RQ-VST-017]
+    // [RQ-VST-017, RQ-MLT-015]
     void Session::applySettings()
     {
         const auto apply = [this]
@@ -210,6 +212,12 @@ namespace xplorer::app
         if (_product == Product::Plugin)
         {
             reportClosedPorts();
+            return;
+        }
+        _controller.multi().setEnabled(!_settingsService->allUsersSettings().midiConfig.synthTypeIsMatrix12);
+        if (_audience->listener != nullptr)
+        {
+            _audience->listener->onMultiModeChanged();
         }
     }
 

@@ -413,11 +413,11 @@ RQ-QLT-018|381-398||MEDIUM-impact SonarCloud issues are resolved or triaged
 RQ-QLT-019|399-416||LOW-impact SonarCloud issues are resolved or triaged
 RQ-QLT-020|417-434||Source structure extraction from syntax trees
 @agnos-process/1.requirements/RQ-SCL-window-size-scale.md
-FTR-SCL-001|1-209||Window Size & Scale Management
-RQ-SCL-001|13-52||Reference (1x) window size
-RQ-SCL-002|53-114||View menu — scale presets
-RQ-SCL-003|115-146||View menu — Full Screen
-RQ-SCL-004|147-209||VFD glyph grid on whole device pixels
+FTR-SCL-001|1-210||Window Size & Scale Management
+RQ-SCL-001|13-53||Reference (1x) window size
+RQ-SCL-002|54-115||View menu — scale presets
+RQ-SCL-003|116-147||View menu — Full Screen
+RQ-SCL-004|148-210||VFD glyph grid on whole device pixels
 @agnos-process/1.requirements/RQ-SET-settings.md
 FTR-SET-001|1-40||Settings Service
 RQ-SET-001|5-9||Settings persistence location
@@ -1201,7 +1201,7 @@ TASK-MLT-018|86-97|Done|Send the multi edits
 TASK-MLT-019|98-109|Done|Follow the panel in multi mode
 TASK-MLT-020|110-121|Done|Read the single patch names
 TASK-MLT-021|122-133|Done|Add the multi mode settings
-TASK-MLT-022|134-145|Not Started|Add the mode tabs
+TASK-MLT-022|134-145|Done|Add the mode tabs
 TASK-MLT-023|146-157|Not Started|Build the mixer screen
 TASK-MLT-024|158-169|Not Started|Build the zone screen
 TASK-MLT-025|170-181|Not Started|Adapt the commands to the mode

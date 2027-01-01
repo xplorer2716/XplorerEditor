@@ -58,6 +58,9 @@ namespace xplorer::app
         /// The ports and the sound are about to be replaced: what would put the
         /// former ones back must close. Never called in the application. [RQ-VST-029]
         virtual void onProjectReplaced() {/* only a window with dialogs has something to close */}
+        /// SINGLE or MULTI was pressed on the panel, or the settings forbid the
+        /// multi mode: see controller().multi(). [RQ-MLT-002, RQ-MLT-015]
+        virtual void onMultiModeChanged() {/* only a window with tabs follows it */}
     };
 
     /// Applies the persisted MIDI settings to the controller (device

@@ -43,7 +43,9 @@ namespace xplorer::controller
 
         explicit MultiPatchEditor(Link link) : _link(std::move(link)) {}
 
+        /// What the panel shows is not known any more after it. [RQ-MLT-015]
         void setEnabled(bool isEnabled);
+        [[nodiscard]] bool isEnabled() const;
         /// In multi mode: what comes from the synth and from the automation input
         /// is for this patch, and not for the single one. [RQ-MLT-017, DEC-MLT-009]
         [[nodiscard]] bool isActive() const;

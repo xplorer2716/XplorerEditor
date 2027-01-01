@@ -32,6 +32,10 @@ namespace xplorer::app
     /// inside the content area and every window height carries it.
     inline constexpr int MENU_BAR_HEIGHT = 24;
 
+    /// The strip of the SINGLE and MULTI tabs under the canvas, in canvas px: it
+    /// is scaled with it. Application only. [RQ-MLT-001, ADR-MLT-002 (DEC-MLT-012)]
+    inline constexpr int MODE_TABS_HEIGHT = 28;
+
     /// The application's 1x display scale, as a content width in logical px.
     /// Owner-chosen (2026-08-02): the .NET reference was measured launching at
     /// ~1473 px because WinForms DPI-autoscaled it, so its declared
@@ -47,8 +51,8 @@ namespace xplorer::app
     };
 
     /// The window content size for a View-menu scale. Width is a plain
-    /// multiple of WINDOW_WIDTH_AT_1X; height is whatever preserves the canvas
-    /// aspect ratio, plus the menu bar. Sole authority for "what size is scale
+    /// multiple of WINDOW_WIDTH_AT_1X; height is whatever preserves the aspect
+    /// ratio of the canvas with its mode tabs, plus the menu bar. Sole authority for "what size is scale
     /// N" — the launch size and every menu preset both come through here.
     /// [DEC-JUC-063]
     [[nodiscard]] WindowSize windowSizeForScale(float scale);

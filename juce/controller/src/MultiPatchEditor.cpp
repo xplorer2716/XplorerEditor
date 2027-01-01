@@ -57,7 +57,20 @@ namespace xplorer::controller
     void MultiPatchEditor::setEnabled(bool isEnabled)
     {
         const std::lock_guard lock(_mutex);
+        if (_isEnabled && !isEnabled)
+        {
+            _outbox.clear(); // else it would wait for ever
+            _awaited.reset();
+            _panel = PanelState{};
+        }
         _isEnabled = isEnabled;
+    }
+
+    // [RQ-MLT-015]
+    bool MultiPatchEditor::isEnabled() const
+    {
+        const std::lock_guard lock(_mutex);
+        return _isEnabled;
     }
 
     // [RQ-MLT-017]

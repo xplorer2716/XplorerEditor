@@ -146,6 +146,12 @@ namespace xplorer::app::tokens
         inline constexpr float vfdBezelInnerWidth = 3.0F;  // width of that inner shadow
         inline constexpr float vfdBezelRimDark = 0.5F;  // alpha of the dark hairline on the bezel's TOP outer edge
         inline constexpr float vfdBezelRimLight = 0.18F;  // alpha of the light hairline on the BOTTOM outer edge. Dark-top/light-bottom is the inverse of the raised-plate relief (RQ-DSN-094) — under light from above that inversion IS the difference between a recess and a bump, so the two must never converge
+        inline constexpr int modeTabsHeight = 28;  // strip of the SINGLE and MULTI tabs; same value as MODE_TABS_HEIGHT of ControlTable.hpp, checked at build time
+        inline constexpr int modeTabWidth = 122;  // one tab
+        inline constexpr int modeTabGap = 6;  // between two tabs
+        inline constexpr int modeTabHeight = 23;  // one tab; the strip goes on below it
+        inline constexpr int modeTabMarkHeight = 3;  // accent line at the bottom of the selected tab
+        inline constexpr int panelMargin = 48;  // from the edge of the canvas to the content of the MULTI tab, and to the first mode tab
     }
 
     // -----------------------------------------------------------------
@@ -293,6 +299,12 @@ namespace xplorer::app::tokens
         inline constexpr float vfdBezelInnerWidth = global::vfdBezelInnerWidth;
         inline constexpr float vfdBezelRimDark = global::vfdBezelRimDark;
         inline constexpr float vfdBezelRimLight = global::vfdBezelRimLight;
+        inline constexpr int modeTabsHeight = global::modeTabsHeight;
+        inline constexpr int modeTabWidth = global::modeTabWidth;
+        inline constexpr int modeTabGap = global::modeTabGap;
+        inline constexpr int modeTabHeight = global::modeTabHeight;
+        inline constexpr int modeTabMarkHeight = global::modeTabMarkHeight;
+        inline constexpr int panelMargin = global::panelMargin;
     }
 
 }

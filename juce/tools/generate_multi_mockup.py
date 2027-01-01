@@ -50,10 +50,12 @@ FS_SMALL, FS_DENSE, FS_COMBO = _number("textSmall"), _number("textDense"), _numb
 LABEL_GAP, LEAD_STUB = _number("sectionLabelGap", "component"), _number("sectionLeadStub", "component")
 KEY, KEY_GAP = _number("shortcutButtonSize", "component"), _number("shortcutButtonGap", "component")
 
-WIDTH, CANVAS_HEIGHT, TAB_HEIGHT = 1260, 786, 28
+WIDTH, CANVAS_HEIGHT, TAB_HEIGHT = 1260, 786, _number("modeTabsHeight", "component")
+TAB_W, TAB_GAP, TAB_H = (_number(n, "component") for n in ("modeTabWidth", "modeTabGap", "modeTabHeight"))
+TAB_MARK, MARGIN = _number("modeTabMarkHeight", "component"), _number("panelMargin", "component")
 HEIGHT = CANVAS_HEIGHT + TAB_HEIGHT
 RAIL = 28
-LEFT, RIGHT = 48, 1212
+LEFT, RIGHT = MARGIN, WIDTH - MARGIN
 COMBO_H, BLOCK_H, KNOB = 21, 26, 29
 CAP_HEIGHT = 0.716
 NARROW = "Roboto Condensed, Arial Narrow, Arial"  # combo font of the program, if installed
@@ -364,12 +366,12 @@ def draw_tabs(sheet):
     """Tabs of the two modes, under the panel. [RQ-MLT-001]"""
     sheet.rect(0, CANVAS_HEIGHT, WIDTH, TAB_HEIGHT, BASE, radius=0)
     for i, label in enumerate(("SINGLE", "MULTI")):
-        x, selected = LEFT + i * 128, label == "MULTI"
-        sheet.control(label, x, CANVAS_HEIGHT, 122, 24)
-        sheet.rect(x, CANVAS_HEIGHT - RADIUS, 122, 24, _colour("panelPlateBot") if selected else RECESSED, "none" if selected else BORDER, width=THIN)
+        x, selected = LEFT + i * (TAB_W + TAB_GAP), label == "MULTI"
+        sheet.control(label, x, CANVAS_HEIGHT, TAB_W, TAB_H)
+        sheet.rect(x, CANVAS_HEIGHT - RADIUS, TAB_W, TAB_H + RADIUS, _colour("panelPlateBot") if selected else RECESSED, "none" if selected else BORDER, width=THIN)
         if selected:
-            sheet.rect(x, CANVAS_HEIGHT + 20, 122, 3, ACCENT, radius=0)
-        sheet.text(x + 61, CANVAS_HEIGHT + 15, label, FS_BLOCK, TITLE if selected else CAPTION, bold=selected)
+            sheet.rect(x, CANVAS_HEIGHT + TAB_H - TAB_MARK, TAB_W, TAB_MARK, ACCENT, radius=0)
+        sheet.text(x + TAB_W / 2, CANVAS_HEIGHT + 15, label, FS_BLOCK, TITLE if selected else CAPTION, bold=selected)
 
 
 def draw(voices, zones):

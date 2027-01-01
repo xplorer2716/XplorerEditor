@@ -9,7 +9,7 @@
 // so it can be pinned here, with no JUCE window and no screenshot: the launch
 // size and every View-menu preset come through one function, so one set of
 // assertions covers both. [RQ-SCL-001, RQ-SCL-002, ADR-JUC-025 (DEC-JUC-063,
-// DEC-JUC-066, DEC-JUC-068)]
+// DEC-JUC-066, DEC-JUC-068), RQ-MLT-001, ADR-MLT-002 (DEC-MLT-012)]
 
 using namespace xplorer::app;
 
@@ -30,15 +30,15 @@ SCENARIO("The window size for a display scale is derived from the 1x width", "[R
     {
         const auto size = windowSizeForScale(1.0F);
 
-        THEN("the window content is 1440x922")
+        THEN("the window content is 1440x954")
         {
             CHECK(size.width == 1440);
-            CHECK(size.height == 922);
+            CHECK(size.height == 954);
         }
 
-        THEN("the height carries the menu bar on top of the canvas area")
+        THEN("the height carries the menu bar on top of the canvas and of the mode tabs")
         {
-            CHECK(size.height - MENU_BAR_HEIGHT == 898);
+            CHECK(size.height - MENU_BAR_HEIGHT == 930);
         }
     }
 
@@ -49,15 +49,15 @@ SCENARIO("The window size for a display scale is derived from the 1x width", "[R
             // Restated here rather than recomputed, so a change to the formula
             // has to face the numbers the requirement promises the user.
             CHECK(windowSizeForScale(1.0F).width == 1440);
-            CHECK(windowSizeForScale(1.0F).height == 922);
+            CHECK(windowSizeForScale(1.0F).height == 954);
             CHECK(windowSizeForScale(1.25F).width == 1800);
-            CHECK(windowSizeForScale(1.25F).height == 1147);
+            CHECK(windowSizeForScale(1.25F).height == 1187);
             CHECK(windowSizeForScale(1.5F).width == 2160);
-            CHECK(windowSizeForScale(1.5F).height == 1371);
+            CHECK(windowSizeForScale(1.5F).height == 1419);
             CHECK(windowSizeForScale(1.75F).width == 2520);
-            CHECK(windowSizeForScale(1.75F).height == 1596);
+            CHECK(windowSizeForScale(1.75F).height == 1652);
             CHECK(windowSizeForScale(2.0F).width == 2880);
-            CHECK(windowSizeForScale(2.0F).height == 1821);
+            CHECK(windowSizeForScale(2.0F).height == 1885);
         }
     }
 
@@ -72,19 +72,19 @@ SCENARIO("The window size for a display scale is derived from the 1x width", "[R
             // if it ever breaks — NOT a property the ratios were chosen for,
             // and not what makes the VFD crisp (that is ADR-JUC-026).
             CHECK(size.width == 2 * LOGICAL_CANVAS_WIDTH);
-            CHECK(size.height - MENU_BAR_HEIGHT == 2 * LOGICAL_CANVAS_HEIGHT);
+            CHECK(size.height - MENU_BAR_HEIGHT == 2 * (LOGICAL_CANVAS_HEIGHT + MODE_TABS_HEIGHT));
         }
     }
 
     GIVEN("any scale")
     {
-        THEN("the canvas area keeps the canvas aspect ratio to within a pixel")
+        THEN("the canvas and its tabs keep their aspect ratio to within a pixel")
         {
             for (const auto scale : WINDOW_SCALE_PRESETS)
             {
                 const auto size = windowSizeForScale(scale);
                 const auto canvasHeight = size.height - MENU_BAR_HEIGHT;
-                const auto expected = static_cast<double>(size.width) * LOGICAL_CANVAS_HEIGHT
+                const auto expected = static_cast<double>(size.width) * (LOGICAL_CANVAS_HEIGHT + MODE_TABS_HEIGHT)
                                       / LOGICAL_CANVAS_WIDTH;
                 CHECK(std::abs(canvasHeight - expected) <= 0.5);
             }

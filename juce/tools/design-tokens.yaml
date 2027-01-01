@@ -240,6 +240,15 @@ tiers:
     vfdBezelRimDark:     { kind: float, value: 0.5,  note: "alpha of the dark hairline on the bezel's TOP outer edge" }
     vfdBezelRimLight:    { kind: float, value: 0.18, note: "alpha of the light hairline on the BOTTOM outer edge. Dark-top/light-bottom is the inverse of the raised-plate relief (RQ-DSN-094) — under light from above that inversion IS the difference between a recess and a bump, so the two must never converge" }
 
+    # ---- mode tabs under the canvas (RQ-MLT-001, RQ-MLT-019, ADR-MLT-002) ----
+    # Values of the mockup accepted by the owner, multi-mockup-xpander.svg.
+    modeTabsHeight:    { kind: int, value: 28,  note: "strip of the SINGLE and MULTI tabs; same value as MODE_TABS_HEIGHT of ControlTable.hpp, checked at build time" }
+    modeTabWidth:      { kind: int, value: 122, note: "one tab" }
+    modeTabGap:        { kind: int, value: 6,   note: "between two tabs" }
+    modeTabHeight:     { kind: int, value: 23,  note: "one tab; the strip goes on below it" }
+    modeTabMarkHeight: { kind: int, value: 3,   note: "accent line at the bottom of the selected tab" }
+    panelMargin:       { kind: int, value: 48,  note: "from the edge of the canvas to the content of the MULTI tab, and to the first mode tab" }
+
   # -------------------------------------------------------------------
   # TIER 2 — SEMANTIC : roles aliasing globals. Components reference these.
   # -------------------------------------------------------------------
@@ -430,3 +439,11 @@ tiers:
     vfdBezelInnerWidth:  { alias: global.vfdBezelInnerWidth }
     vfdBezelRimDark:     { alias: global.vfdBezelRimDark }
     vfdBezelRimLight:    { alias: global.vfdBezelRimLight }
+
+    # ---- mode tabs (RQ-MLT-001, ADR-MLT-002 (DEC-MLT-011, DEC-MLT-012)) ----
+    modeTabsHeight:    { alias: global.modeTabsHeight }
+    modeTabWidth:      { alias: global.modeTabWidth }
+    modeTabGap:        { alias: global.modeTabGap }
+    modeTabHeight:     { alias: global.modeTabHeight }
+    modeTabMarkHeight: { alias: global.modeTabMarkHeight }
+    panelMargin:       { alias: global.panelMargin }

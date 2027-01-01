@@ -140,6 +140,7 @@ if(XPL_BUILD_APP)
         ../app/src/SessionFactory.cpp
         ../app/src/JuceEventDispatcher.cpp
         ../app/src/MainComponent.cpp
+        ../app/src/ModeTabs.cpp
         ../app/src/PageFamilyBlock.cpp
         ../app/src/VfdDisplayHelper.cpp
         ../app/src/SettingsDialog.cpp
@@ -212,6 +213,8 @@ if(XPL_BUILD_APP)
         # The real window over a simulated MIDI output, closed and reopened as a
         # plugin host does. [RQ-VST-003, ADR-VST-001 (DEC-VST-001)]
         app/SessionWindowTests.cpp
+        # The tabs of the two modes, over a simulated MIDI output. [RQ-MLT-001, RQ-MLT-002, RQ-MLT-015]
+        app/ModeTabsTests.cpp
         ${XPL_WINDOW_SOURCES})
     if(WIN32)
         target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_windows.cpp)
