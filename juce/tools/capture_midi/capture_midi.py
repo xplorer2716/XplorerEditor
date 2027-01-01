@@ -37,10 +37,10 @@ DUMP_HEADER_SIZE = 2
 PROGRAM_CHANGE = 0xC0
 CONTROL_CHANGE = 0xB0
 
-# FACT-MID-082: pages of the multi mode of the Xpander
+# FACT-MID-082, FACT-MSR-041: pages of the multi mode of the Xpander
 PAGE_NAMES = {
     89: "NAME", 96: "TRANSPOSE", 97: "PAN", 98: "CV/MIDI", 99: "ZONE", 100: "ZONE INPUT", 101: "ZONE LIMITS",
-    102: "ZONE MODE", 103: "VOLUME", 104: "VIB", 106: "DETUNE",
+    102: "ZONE MODE", 103: "VOLUME", 104: "VIB", 105: "MISC", 106: "DETUNE",
 }
 # FACT-MID-078, from bit 0
 MODE_BUTTONS = ["SINGLE", "MULTI"] + [f"PATCH EDIT {voice}" for voice in range(1, 7)]

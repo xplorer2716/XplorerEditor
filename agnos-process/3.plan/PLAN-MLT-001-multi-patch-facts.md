@@ -97,15 +97,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 
 ### TASK-MLT-007: Capture the messages of the multi mode
 - **Tier**: M
-- **Status**: In Progress
+- **Status**: Done
 - **Description**: Tool that records what the synthesizer sends and sorts it by page; then the capture of the witness patch on the Xpander, added to the facts as measured.
 - **Requirement refs**: RQ-TST-010, RQ-IDX-001, RQ-IDX-015
 - **ADR refs**: None
 - **Acceptance Criteria**: Given the Xpander in multi mode, When the owner sets the witness patch, Then each message is recorded with its page, And the capture is a fact marked `MEASURED`, for the Xpander only.
 - **Dependencies**: TASK-MLT-006
 - **Assignee**: AI (tool), Human (front panel)
-- **Verification**: Tool: 14 tests passed, none skipped; 5 messages sent through a virtual MIDI loop, all recorded and explained. Capture on the Xpander: to do.
-- **Assumptions**: None
+- **Verification**: Tool: 14 tests passed, none skipped; 5 messages sent through a virtual MIDI loop, all recorded and explained. Xpander: 1099 messages, each of the 11 pages opened recorded; 39 new facts marked `measured`, 602 unchanged. 55 of the 58 values of the dump proven; the 3 zone modes were not set.
+- **Assumptions**: The order + then - of the keys is the one asked of the owner.
 
 ### TASK-MLT-008: Check the messages received by the Xpander
 - **Tier**: M

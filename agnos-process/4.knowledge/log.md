@@ -14,3 +14,7 @@ Asked by the owner: the wiki cites facts, process and code; facts, requirements,
 ## [2027-01-01] ingest | Measures on the Xpander
 What the trials of TASK-VST-016 show of the instrument is now in the facts, FACT-MSR-001 to FACT-MSR-008 (TASK-MLT-011). The hardware validation page keeps
 the results of the plugin; the messages and the overview of the multi mode cite the measures.
+
+## [2027-01-01] ingest | Capture of the witness patch
+1099 messages and the dump of M01: FACT-MSR-009 to FACT-MSR-047 (TASK-MLT-007). The format is proven except the zone modes, pan 6 and 7 and five waves. Corrected:
+page 105 is not only of the Matrix-12; `08` is the - key, so the program is right. New: a knob gives only its movement, a program change has two meanings.

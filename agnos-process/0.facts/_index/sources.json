@@ -38,8 +38,8 @@
   {
     "tri": "MSR",
     "title": "Measures on the Xpander of the owner",
-    "paths": ["measures/xpander-measures.md"],
-    "origin": "Trials of TASK-VST-016 on the Xpander of the owner of the project, 2026-12-30",
+    "paths": ["measures/*.md", "measures/*.txt", "measures/*.syx"],
+    "origin": "Trials of TASK-VST-016, 2026-12-30, and of TASK-MLT-007, 2027-01-01, on the Xpander of the owner of the project",
     "rights": "Measures of the project; publication here decided by the owner on 2027-01-01",
     "public": true,
     "reliability": "measured"

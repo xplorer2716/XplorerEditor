@@ -1,7 +1,7 @@
 ---
 type: procedure
 synth: Xpander
-sources: FACT-OWM-089, FACT-OWM-144 to FACT-OWM-157, FACT-XSH-089
+sources: FACT-OWM-089, FACT-OWM-144 to FACT-OWM-157, FACT-XSH-089, FACT-MSR-040 to FACT-MSR-046
 updated: 2027-01-01
 ---
 # KB-MLT: Witness patch and capture
@@ -35,6 +35,19 @@ M01 is overwritten: its present content is in FACT-BKP-001.
 | Name | `ABCDEFGH` | 50-57: 65 to 72 |
 | Single patches, **last** | PATCH EDIT 1 to 6, then 21, 22, 23, 24, 25, 26 | 44-49: the same |
 
-**Before storing, press MULTI again**: with a voice still selected, STORE writes its single patch into S01 (FACT-MID-074).
+**Before storing, press MULTI again**: with a voice still selected, STORE writes its single patch into S01 (FACT-MID-074, seen: FACT-MSR-045).
 
-A second patch then gives the rest: pan RIGHT and individual output, the other waves, the modes RESET, UNI-LOW and UNI-LAST.
+## Results of 2027-01-01
+All the values above read as expected, except three things set otherwise, which the capture explains:
+- zone 1 input: not turned, left on channel 1, read 0;
+- zone modes: page not opened, left at 0. **Not proven**;
+- voice 1: 1 instead of 21, after a STORE with this voice selected, which also replaced single patch 01 (FACT-MSR-045).
+
+## Second patch, for the rest
+In M02, in the same way:
+
+| Page | Values |
+|---|---|
+| ZONES mode | zones 1 to 3: REASSIGN, RESET, UNI-LAST; write down the order of the choices shown while turning |
+| PAN | voice 1 RIGHT, voice 2 individual output |
+| VIB | wave NOISE; write down the order of the choices |

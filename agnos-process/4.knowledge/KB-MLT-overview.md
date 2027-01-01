@@ -24,5 +24,6 @@ to FACT-OWM-156). It does not hold the sounds.
 2. What does the Xpander do with a value out of range, such as single patch 127?
 3. Is a multi patch sent by the editor taken as it is? A bank with 100 of them leaves the memory equal, but it held the same ones (FACT-MSR-006).
 4. Does a request return the edits not stored? Expected: no.
-5. Which message changes the single patch of one voice?
-6. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
+5. Does the Xpander accept a value sent with the buttons `08` to `0D` on every multi page?
+6. Zone modes: page 102 and values 41 to 43.
+7. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
