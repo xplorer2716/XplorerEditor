@@ -26,7 +26,7 @@ settle the structure of FACT-XSH-089, which is `ASSUMED` and wrong on two points
 | 21 | Vibrato amplitude | 0 to 63 | measured |
 | 22, 23 | Source for the speed, for the amplitude | 0 OFF, 1 LEV2, 2 PED2 | measured 1 and 2 |
 | 24, 25 | Amount for the speed, for the amplitude | 0 to 63, no sign seen | measured |
-| 26-31 | CV/MIDI, voices 1 to 6 | 0-2 zones 1-3, 3-8 CV 1-6, 9-24 MIDI 1-16 | measured |
+| 26-31 | CV/MIDI, voices 1 to 6 | 0-2 zones 1-3, 3-8 CV 1-6, 9-24 MIDI channels 1-16 (`CH` on the screen) | measured |
 | 32-34 | Input, zones 1 to 3 | 0-15 channels 1-16, 16 OMNI | measured |
 | 35-40 | Limits: low then high, zone after zone | 0 to 127 | measured |
 | 41-43 | Mode, zones 1 to 3 | 0 ROTATE, 1 REASSIGN, 2 RESET, 3 UNI-LOW, 4 UNI-HIGH, 5 UNI-LAST | **deduced** |

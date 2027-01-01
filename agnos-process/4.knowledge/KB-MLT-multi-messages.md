@@ -20,7 +20,7 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 | `0B <page> <subpage>` | Page selected | FACT-MID-076 | measured, FACT-MSR-041 |
 | `0D 02 00` / `0D 01 00` | MULTI / SINGLE button | FACT-MID-078 | - |
 | `0D 04 00` to `0D 00 01` | PATCH EDIT buttons 1 to 6, one bit each | FACT-MID-078 | measured; a program change then gives a single patch to the voice, FACT-MSR-044 |
-| `0E <key>` | + and - keys | FACT-MID-079 | `04` is +, `08` is -: measured, FACT-MSR-046, as the program does |
+| `0E <key>` | + and - keys | FACT-MID-079 | `04` then `08` seen (FACT-MSR-046): + then - if the order asked was followed, as the program does; to confirm |
 
 `<rot>` and `<val>`: 8 bits with sign, in two bytes, bits 0 to 6 first.
 

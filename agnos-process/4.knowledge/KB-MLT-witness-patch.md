@@ -28,7 +28,7 @@ M01 is overwritten: its present content is in FACT-BKP-001.
 | TRANSPOSE | +1, +2, +3, -1, -2, -3 | 0-5: 1, 2, 3, 255, 254, 253 |
 | VIB | speed 41, lag on, square, amp 42 | 18-21: 41, 1, 3, 42 |
 | VIB page 2 | speed by LEV2 at 20, amp by PED2 at 30 | 22-25: 1, 2, 20, 30 |
-| CV/MIDI | zone 1, zone 3, CV 1, CV 6, MIDI 1, MIDI 16 | 26-31: gives the order |
+| CV/MIDI | zone 1, zone 3, CV 1, CV 6, CH 1, CH 16 | 26-31: gives the order |
 | ZONES input | channel 2, channel 5, OMNI | 32-34: 1, 4, 16 |
 | ZONES limits | 30-40, 50-60, 70-80 | 35-40: gives the order |
 | ZONES mode | ROTATE, REASSIGN, UNI-HIGH | 41-43: 0, 1, 4 |
@@ -42,6 +42,10 @@ All the values above read as expected, except three things set otherwise, which 
 - zone 1 input: not turned, left on channel 1, read 0;
 - zone modes: page not opened, left at 0. **Not proven**;
 - voice 1: 1 instead of 21, after a STORE with this voice selected, which also replaced single patch 01 (FACT-MSR-045).
+
+## To confirm on the screen, M01
+The order of the settings is not certain (owner). Expected on the screen: PAN LEFT LF2 LF1 MID RT1 RT2; CV/MIDI zone 1, zone 3, CV 1, CV 6, CH 1, CH 16;
+VIB square wave, speed by LEV2, amplitude by PED2. Then press + alone: the message tells `04` or `08`.
 
 ## Second patch, for the rest
 In M02, in the same way:

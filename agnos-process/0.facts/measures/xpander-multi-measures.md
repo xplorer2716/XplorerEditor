@@ -4,6 +4,7 @@
 Xpander of the owner of the project, ESI M8U interface. The owner set a multi patch on the front panel, each value chosen beforehand, while every message
 sent by the synthesizer was recorded (`xpander-multi-capture.txt`, 1099 messages, TASK-MLT-007). Nothing was sent to it. The patch was stored in M01,
 then the whole memory received; `xpander-multi-witness-m01.syx` is its dump. One instrument. Nothing here was tried on a Matrix-12.
+Limit: the values set are those asked of the owner, who is not sure to have followed the order completely; the screen was not noted.
 
 ## Fields of the multi patch dump proven by the witness patch
 58 values, each in two bytes, bits 0 to 6 then bit 7. Set on the panel, then read in the dump, voices 1 to 6 or zones 1 to 3 in order:
@@ -12,7 +13,8 @@ then the whole memory received; `xpander-multi-witness-m01.syx` is its dump. One
 - 12-17 pan: LEFT LF2 LF1 MID RT1 RT2 read 0 1 2 3 4 5.
 - 18-21 vibrato speed 41, lag on, square wave, amplitude 42 read 41 1 3 42.
 - 22-25 speed by LEV2, amplitude by PED2, amounts 20 and 30 read 1 2 20 30: the two sources, then the two amounts.
-- 26-31 CV/MIDI: zone 1, zone 3, CV 1, CV 6, MIDI 1, MIDI 16 read 0 2 3 8 9 24: zones 0-2, CV 3-8, MIDI 9-24.
+- 26-31 CV/MIDI: zone 1, zone 3, CV 1, CV 6, CH 1, CH 16 (the screen shows CH for a MIDI channel) read 0 2 3 8 9 24: zones 0-2, CV 3-8, CH 9-24.
+  The gaps agree: 6 values from 3 to 8 for 6 CV, 16 values from 9 to 24 for 16 channels.
 - 32-34 zone input: channel 5 for zone 2, OMNI for zone 3 read 4 and 16. Zone 1 was not turned and read 0.
 - 35-40 zone limits: 30-40, 50-60, 70-80 read 30 40 50 60 70 80, low then high of each zone.
 - 44-49 single patch of each voice: 22 to 26 read 22 to 26 for voices 2 to 6.
@@ -46,4 +48,4 @@ With PATCH EDIT 1 selected and single patch 21 on this voice, STORE 01 sent `F0 
 21, and voice 1 of the multi patch held 1 instead of 21. After MULTI, STORE 01 sent the same message and wrote multi patch 01.
 
 ## Messages of the plus and minus keys
-The owner was asked to press + then -: the Xpander sent `F0 10 02 0E 04 F7`, then `F0 10 02 0E 08 F7`.
+The owner was asked to press + then -, an order not confirmed: the Xpander sent `F0 10 02 0E 04 F7`, then `F0 10 02 0E 08 F7`.

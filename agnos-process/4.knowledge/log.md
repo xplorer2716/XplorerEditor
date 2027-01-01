@@ -18,3 +18,6 @@ the results of the plugin; the messages and the overview of the multi mode cite 
 ## [2027-01-01] ingest | Capture of the witness patch
 1099 messages and the dump of M01: FACT-MSR-009 to FACT-MSR-047 (TASK-MLT-007). The format is proven except the zone modes, pan 6 and 7 and five waves. Corrected:
 page 105 is not only of the Matrix-12; `08` is the - key, so the program is right. New: a knob gives only its movement, a program change has two meanings.
+
+## [2027-01-01] ingest | Doubt of the owner on the order
+The settings of the witness patch may not follow the order asked. The values agree with it; the screen of M01 and the + key are to be read to confirm.
