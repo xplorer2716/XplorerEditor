@@ -42,8 +42,8 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **The value itself can be sent** for every multi setting (FACT-MSR-065): the editor need not know the former one. This is the simplest way.
 - **The name is edited at the cursor of the Xpander** (FACT-MSR-066), whose place is unknown to the editor. A dump of the whole patch is surer for the name.
 - **With the ECHO option on, each message sent comes back** (FACT-MSR-068); off, nothing does (FACT-MSR-072). Measured against FACT-MID-019, which excludes system
-  exclusive from ECHO. The user manual of Xplorer asks to leave it off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019); that they still
-  come with ECHO off is to confirm, the captures having been made with ECHO on.
+  exclusive from ECHO. The user manual of Xplorer asks to leave it off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019) and
+  not ECHO (FACT-MSR-073).
 - **Two values of single patch 00 depend on the page shown** (FACT-MSR-071): two backups can differ without any change in the memory.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.

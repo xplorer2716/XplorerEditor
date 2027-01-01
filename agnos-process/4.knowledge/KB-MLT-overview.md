@@ -27,5 +27,4 @@ The dump of the Xpander and its messages in multi mode, both ways, are measured 
 2. Does a multi dump change the sound being played? Seen on a single patch only: no (FACT-MSR-004).
 3. Can the cursor of the name be moved from outside?
 4. Which delay is enough? Only 100 ms was tried in multi mode; single mode: wrong at 20 and 30 ms on this virtual machine (FACT-MSR-007).
-5. Do the gestures of the panel still come with ECHO off (FACT-MSR-072)? Expected: yes.
-6. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
+5. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.

@@ -101,3 +101,6 @@ Back on VCO 1, the whole memory was twice equal to the one saved before. The oth
 ## Messages sent back only when ECHO is on
 With ECHO on, the Xpander sent back the messages it received (see "Echo of the messages received"). With ECHO off, it sent back nothing: note off, page select.
 It still answered the requests of patches. System exclusive is thus concerned by ECHO, against what FACT-MID-019 says.
+
+## Gestures of the panel sent with ECHO off
+With ECHO off and SYSTEMX on, Xplorer follows the controls turned on the Xpander. Tried by the owner on 2027-01-01, in single patch mode as asked.
