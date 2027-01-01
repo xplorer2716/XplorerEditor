@@ -56,6 +56,11 @@ class MarkdownTest(unittest.TestCase):
         self.assertIn("- plain item", last.text)
         self.assertEqual(last.pos, "lines 13-17")
 
+    def test_code_closed_on_its_line_hides_no_title(self):
+        """RQ-IDX-012: Given code opened and closed on one line, When extracted, Then the next title opens its section."""
+        facts = self.extract("# T\n```MAXIMUM OF 20```\n## Zones\ntext\n````md\n# not a title\n````\n")
+        self.assertEqual([fact.title for fact in facts], ["T", "T > Zones"])
+
     def test_long_section_keeps_exact_line_ranges(self):
         """RQ-IDX-003: Given a long section, When extracted, Then its parts follow each other without loss."""
         lines = [f"line number {number} of the text" for number in range(200)]

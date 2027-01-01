@@ -7,7 +7,7 @@ from .texts import decode, parts, slug
 
 SECTION_KIND = "section"
 ITEM_KIND = "item"
-FENCE = re.compile(r"\s*(```|~~~)")
+FENCE = re.compile(r"\s*(`{3,}[^`]*$|~~~)")
 TITLE = re.compile(r"(#{1,6})\s+(.+?)\s*#*$")
 ITEM = re.compile(r"[-*] \**([A-Z]{2,5}-[A-Z]{3}-\d{3})\b")
 SHOWN_TITLES = 2
