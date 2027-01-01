@@ -7,6 +7,7 @@
 
 #include "xplorer/app/ComboBoxSizing.hpp"
 
+#include <cmath>
 #include <memory>
 #include <optional>
 #include <string>
@@ -83,10 +84,6 @@ namespace xplorer::app
         // in-place retune equivalent to the rebuild it replaces.
         // [RQ-GUI-068, RQ-GUI-073, ADR-JUC-020 (DEC-JUC-113)]
         setColour(juce::PopupMenu::highlightedBackgroundColourId, colour);
-        // Backup/get-all-single-patches' ProgressWindow and restore's
-        // ThreadWithProgressWindow both resolve this ID against the default
-        // LookAndFeel, so one seed colours both. [RQ-GUI-078, ADR-JUC-011]
-        setColour(juce::ProgressBar::foregroundColourId, colour);
     }
 
     void XplorerLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
@@ -101,7 +98,7 @@ namespace xplorer::app
             juce::Rectangle<int>(x, y, width, height).toFloat().reduced(layout::KNOB_BOUNDS_INSET);
         const auto radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) / 2.0F;
         const auto centre = bounds.getCentre();
-        const auto angle = startAngle + sliderPos * (endAngle - startAngle);
+        const auto angle = std::lerp(startAngle, endAngle, sliderPos);
 
         // No filled knob body: the interior is left transparent so the panel
         // background (with its shading) shows through — only the ring/crown is
@@ -158,13 +155,15 @@ namespace xplorer::app
         }
     }
 
-    void XplorerLookAndFeel::drawRadioBox(juce::Graphics& g, juce::Component&, float x, float y, float w,
-                                          float h, bool ticked, bool isEnabled, bool shouldDrawButtonAsHighlighted)
+    void XplorerLookAndFeel::drawRadioBox(juce::Graphics& g, juce::Component&, juce::Rectangle<float> bounds,
+                                          bool ticked, bool isEnabled, bool shouldDrawButtonAsHighlighted)
     {
         // Circular sibling of drawTickBox; same token palette, AA insets and
         // hover/disabled behaviour so radios and check boxes stay visually
-        // consistent. [RQ-GUI-038, ADR-JUC-016, RQ-GUI-041, RQ-GUI-043, ADR-JUC-017]
-        const auto box = juce::Rectangle<float>(x, y, w, h).reduced(1.0F);
+        // consistent. Takes its bounds as one rectangle rather than four
+        // floats. [RQ-GUI-038, ADR-JUC-016, RQ-GUI-041, RQ-GUI-043, ADR-JUC-017,
+        // RQ-QLT-018, TASK-QLT-018]
+        const auto box = bounds.reduced(1.0F);
         const float disabledMul = isEnabled ? 1.0F : tokens::component::disabledAlpha;
         const bool hovered = isEnabled && shouldDrawButtonAsHighlighted;
 
@@ -200,8 +199,8 @@ namespace xplorer::app
                                                 static_cast<float>(boxSize), static_cast<float>(boxSize));
         if (button.getRadioGroupId() != 0)
         {
-            drawRadioBox(g, button, box.getX(), box.getY(), box.getWidth(), box.getHeight(),
-                        button.getToggleState(), button.isEnabled(), shouldDrawButtonAsHighlighted);
+            drawRadioBox(g, button, box, button.getToggleState(), button.isEnabled(),
+                         shouldDrawButtonAsHighlighted);
         }
         else
         {
@@ -291,11 +290,12 @@ namespace xplorer::app
         // brightness step alone reads as a rendering artefact. The background is
         // deliberately NOT touched, because it is what carries the block
         // identity. [RQ-GUI-052, ADR-JUC-028 (DEC-JUC-078)]
-        const auto frameColour =
-            blockColour.has_value()
-                ? (blockHighlighted ? blockColour->brighter(tokens::semantic::hoverBrighten)
-                                    : *blockColour)
-                : box.findColour(juce::ComboBox::outlineColourId);
+        auto frameColour = box.findColour(juce::ComboBox::outlineColourId);
+        if (blockColour.has_value())
+        {
+            frameColour = blockHighlighted ? blockColour->brighter(tokens::semantic::hoverBrighten)
+                                           : *blockColour;
+        }
         const float frameWidth = (blockColour.has_value() && blockHighlighted)
                                      ? tokens::semantic::strokeDiagram
                                      : tokens::semantic::strokeBorder;
@@ -422,49 +422,5 @@ namespace xplorer::app
         label->setColour(juce::TextEditor::outlineColourId, slider.findColour(juce::Slider::textBoxOutlineColourId));
         label->setColour(juce::TextEditor::highlightColourId, slider.findColour(juce::Slider::textBoxHighlightColourId));
         return label.release();
-    }
-
-    void XplorerLookAndFeel::drawProgressBar(juce::Graphics& g, juce::ProgressBar& progressBar, int width,
-                                             int height, double progress, const juce::String& textToShow)
-    {
-        // Draw the track/fill unchanged, via the base class's own geometry --
-        // an empty label withholds ITS text draw, which is replaced below.
-        juce::LookAndFeel_V4::drawProgressBar(g, progressBar, width, height, progress, juce::String());
-
-        if (textToShow.isEmpty())
-        {
-            return;
-        }
-
-        const auto background = progressBar.findColour(juce::ProgressBar::backgroundColourId);
-        const auto foreground = progressBar.findColour(juce::ProgressBar::foregroundColourId);
-        g.setFont(static_cast<float>(height) * tokens::semantic::progressBarLabelFontRatio);
-
-        const auto determinate =
-            progressBar.getResolvedStyle() == juce::ProgressBar::Style::linear && progress >= 0.0 && progress <= 1.0;
-        if (!determinate)
-        {
-            // Circular style, or an indeterminate/"spinning" linear bar: no
-            // static filled-vs-unfilled split exists to draw the label
-            // against, so fall back to JUCE's own single-colour compromise.
-            g.setColour(juce::Colour::contrasting(background, foreground));
-            g.drawText(textToShow, 0, 0, width, height, juce::Justification::centred, false);
-            return;
-        }
-
-        const auto filledWidth = juce::roundToInt(static_cast<double>(width) * progress);
-        {
-            juce::Graphics::ScopedSaveState clip(g);
-            g.reduceClipRegion(filledWidth, 0, width - filledWidth, height);
-            g.setColour(background.contrasting());
-            g.drawText(textToShow, 0, 0, width, height, juce::Justification::centred, false);
-        }
-        if (filledWidth > 0)
-        {
-            juce::Graphics::ScopedSaveState clip(g);
-            g.reduceClipRegion(0, 0, filledWidth, height);
-            g.setColour(foreground.contrasting());
-            g.drawText(textToShow, 0, 0, width, height, juce::Justification::centred, false);
-        }
     }
 }

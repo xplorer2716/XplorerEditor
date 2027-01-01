@@ -13,6 +13,7 @@
 
 # xerj local search index data (generated, includes master key — never commit)
 .xerj-data/
+xerjdata/
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # VISUAL STUDIO (2015-2026) IDE
@@ -150,3 +151,8 @@ __pycache__/
 
 # Node.js modules (in case any tooling or CI uses npm)
 node_modules/
+agnos-process/_sessionstate/session.yaml
+
+# Fact index: tools of the generator, and search database rebuilt on demand [RQ-IDX-011]
+.claude/skills/facts-index/.venv/
+agnos-process/0.facts/_index/cache/

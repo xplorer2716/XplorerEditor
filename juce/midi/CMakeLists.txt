@@ -6,6 +6,7 @@ add_library(xpl_midi STATIC
     src/LibraryInfo.cpp
     src/MidiMessage.cpp
     src/MockMidiBackend.cpp
+    src/ReservedMidiBackend.cpp
     src/SysexStreamIterator.cpp)
 target_include_directories(xpl_midi PUBLIC include)
 target_link_libraries(xpl_midi PRIVATE xpl::warnings)

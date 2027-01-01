@@ -14,6 +14,7 @@ catch_discover_tests(xpl_tests_smoke)
 add_executable(xpl_tests_midi
     midi/MidiMessageTests.cpp
     midi/MockMidiBackendTests.cpp
+    midi/SerializedOutputPortTests.cpp
     midi/SysexStreamIteratorTests.cpp)
 target_compile_definitions(xpl_tests_midi PRIVATE
     XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
@@ -33,6 +34,7 @@ add_executable(xpl_tests_framework
     framework/DualDictionaryTests.cpp
     framework/AbstractControllerTests.cpp
     framework/ServicesTests.cpp
+    framework/FileUtilsTests.cpp
     framework/PortableFormatTests.cpp)
 target_link_libraries(xpl_tests_framework PRIVATE
     xpl_framework xpl::warnings Catch2::Catch2WithMain)
@@ -89,7 +91,22 @@ add_executable(xpl_tests_app
     # Diagnostic-logger wiring: path/severity resolution is pure string and
     # integer logic, kept JUCE-free for the same reason. [RQ-FMW-070,
     # RQ-SET-008, RQ-BLD-025]
-    app/LoggingConfigResolverTests.cpp)
+    app/LoggingConfigResolverTests.cpp
+    # The session without any window. [RQ-VST-003]
+    app/SessionTests.cpp
+    # Host automation against a simulated Xpander. [RQ-VST-024, RQ-VST-028]
+    app/HostAutomationTests.cpp
+    # Commands that wait for the synth, in the application and in a plugin.
+    # [RQ-VST-012, RQ-VST-025]
+    app/SessionCommandTests.cpp
+    # Settings of a plugin, part project, part user. [RQ-VST-010, RQ-VST-021]
+    app/ProjectSettingsServiceTests.cpp
+    # What the host can automate, and its permanence. [RQ-VST-004, RQ-VST-005]
+    app/HostParameterListTests.cpp
+    # Notes of the host. [RQ-VST-016, RQ-VST-017]
+    app/HostPlayingTests.cpp)
+target_compile_definitions(xpl_tests_app PRIVATE
+    XPL_FIXTURES_DIR="${XPL_FIXTURES_DIR}")
 target_link_libraries(xpl_tests_app PRIVATE
     xpl_app_core xpl::warnings Catch2::Catch2WithMain)
 catch_discover_tests(xpl_tests_app)
@@ -101,6 +118,25 @@ catch_discover_tests(xpl_tests_app)
 # attached, so the development-build assertion cannot fail a run on its own.
 # [RQ-GUI-047, RQ-GUI-048, RQ-DSN-096, ADR-JUC-022 (DEC-JUC-050)]
 if(XPL_BUILD_APP)
+    # The target X11::X11, found for juce/app, is not visible from here, while
+    # these tests link the same code. [RQ-BLD-025, RQ-VST-001]
+    if(UNIX AND NOT APPLE)
+        find_package(X11 REQUIRED)
+    endif()
+
+    # The window and what it needs. The application target does not turn their
+    # warnings into errors, so this one does not either. [RQ-VST-003]
+    set(XPL_WINDOW_SOURCES
+        ../app/src/SessionFactory.cpp
+        ../app/src/JuceEventDispatcher.cpp
+        ../app/src/MainComponent.cpp
+        ../app/src/PageFamilyBlock.cpp
+        ../app/src/VfdDisplayHelper.cpp
+        ../app/src/SettingsDialog.cpp
+        ../app/src/PianoWindow.cpp
+        ../app/src/PianoLabelledKeyboardComponent.cpp)
+    set_source_files_properties(${XPL_WINDOW_SOURCES} PROPERTIES
+        COMPILE_OPTIONS "$<IF:$<CXX_COMPILER_ID:MSVC>,/WX-,-Wno-error>")
     add_executable(xpl_tests_app_juce
         app/ComboBoxRealMetricsTests.cpp
         app/VfdSegmentRendererTests.cpp
@@ -119,6 +155,9 @@ if(XPL_BUILD_APP)
         app/ShortcutIconTests.cpp
         app/DialogIconTests.cpp
         app/BoundRadioGroupTests.cpp
+        # Each bound widget reports a user edit to the registry under its own
+        # parameter name. [RQ-GUI-030, RQ-QLT-017, TASK-QLT-014]
+        app/BoundControlsEditTests.cpp
         app/LedPanelGeometryTests.cpp
         app/DialogsPatchNameTests.cpp
         app/SbomReaderTests.cpp
@@ -159,7 +198,20 @@ if(XPL_BUILD_APP)
         # target rather than the headless one. [RQ-FMW-070, ADR-FMW-001
         # (DEC-FMW-001)]
         app/LoggingSinkTests.cpp
-        ../app/src/LoggingSink.cpp)
+        ../app/src/LoggingSink.cpp
+        # The real window over a simulated MIDI output, closed and reopened as a
+        # plugin host does. [RQ-VST-003, ADR-VST-001 (DEC-VST-001)]
+        app/SessionWindowTests.cpp
+        ${XPL_WINDOW_SOURCES})
+    if(WIN32)
+        target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_windows.cpp)
+    elseif(APPLE)
+        target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_mac.cpp)
+        target_link_libraries(xpl_tests_app_juce PRIVATE "-framework Carbon")
+    else()
+        target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_linux.cpp)
+        target_link_libraries(xpl_tests_app_juce PRIVATE X11::X11)
+    endif()
     target_include_directories(xpl_tests_app_juce PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../app/src)
     # Same JUCE feature switches as the app target, so this test compiles the
@@ -167,14 +219,72 @@ if(XPL_BUILD_APP)
     target_compile_definitions(xpl_tests_app_juce PRIVATE
         JUCE_USE_CURL=0
         JUCE_WEB_BROWSER=0
-        JUCE_STANDALONE_APPLICATION=1)
+        JUCE_STANDALONE_APPLICATION=1
+        JUCE_APPLICATION_NAME_STRING="Xplorer"
+        XPL_VERSION_FULL_STRING="${XPL_VERSION_FULL}")
     # juce_gui_extra + xpl_settings come in with BackgroundRenderer/BlockPalette
     # (BackgroundRenderer.hpp includes juce_gui_extra; BlockPalette.hpp includes
     # AllUsersSettings.hpp), so the paint-order test of RQ-GUI-051 can render the
     # real painter rather than a re-implementation of it. [ADR-JUC-027]
     target_link_libraries(xpl_tests_app_juce PRIVATE
-        xpl_app_core xpl_settings xpl_midi XplorerAssets
-        juce::juce_graphics juce::juce_gui_extra juce::juce_events
+        xpl_app_core xpl_settings xpl_midi_juce XplorerAssets
+        juce::juce_graphics juce::juce_gui_extra juce::juce_events juce::juce_audio_utils
         xpl::warnings Catch2::Catch2WithMain)
     catch_discover_tests(xpl_tests_app_juce)
+
+    # The plugin as its host uses it, with the very code of the product.
+    # [RQ-VST-001, RQ-VST-003, RQ-VST-026]
+    add_executable(xpl_tests_plugin
+        plugin/ProcessorTests.cpp
+        plugin/HostParametersTests.cpp
+        plugin/ProjectStateTests.cpp
+        plugin/PluginWindowTests.cpp
+        # Hidden: draws the pictures of the user manual. [RQ-DOC-001]
+        plugin/ManualPictures.cpp
+        plugin/TransferProgressTests.cpp
+        plugin/ProjectOpeningTests.cpp
+        plugin/RestorationTests.cpp
+        # Code of the application, which the shared target does not have.
+        # [RQ-GUI-085]
+        plugin/ApplicationTests.cpp
+        ../app/src/Application.cpp)
+    target_include_directories(xpl_tests_plugin SYSTEM PRIVATE
+        $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(xpl_tests_plugin PRIVATE
+        $<TARGET_PROPERTY:XplorerApp,COMPILE_DEFINITIONS>)
+    target_link_libraries(xpl_tests_plugin PRIVATE
+        XplorerApp xpl_app_core xpl_midi xpl::warnings Catch2::Catch2WithMain)
+    catch_discover_tests(xpl_tests_plugin)
+
+    # Run by hand, with a real synth. [RQ-TST-009]
+    if(XPL_BUILD_HARDWARE_VALIDATION)
+        add_executable(xpl_hardware_validation hardware/HardwareValidation.cpp)
+        target_include_directories(xpl_hardware_validation SYSTEM PRIVATE
+            $<TARGET_PROPERTY:XplorerApp,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(xpl_hardware_validation PRIVATE
+            $<TARGET_PROPERTY:XplorerApp,COMPILE_DEFINITIONS>)
+        target_link_libraries(xpl_hardware_validation PRIVATE
+            XplorerApp xpl_app_core xpl_midi_juce xpl::warnings)
+    endif()
+
+    # Program of Steinberg that checks a VST3 plugin, in a build of its own.
+    # [RQ-VST-026]
+    include(ExternalProject)
+    set(XPL_VALIDATOR_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/vst3-validator")
+    set(XPL_VALIDATOR_TIMEOUT_SECONDS 300)
+    ExternalProject_Add(xpl_vst3_validator
+        SOURCE_DIR "${vst3validator_SOURCE_DIR}"
+        BINARY_DIR "${XPL_VALIDATOR_FOLDER}"
+        CMAKE_ARGS
+            -DCMAKE_BUILD_TYPE=Release
+            -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF
+            -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF
+            -DSMTG_ENABLE_VST3_HOSTING_EXAMPLES=OFF
+            -DSMTG_RUN_VST_VALIDATOR=OFF
+        BUILD_COMMAND "${CMAKE_COMMAND}" --build "${XPL_VALIDATOR_FOLDER}" --config Release --target validator
+        INSTALL_COMMAND "")
+    add_test(NAME "VST3 validator [RQ-VST-026]"
+        COMMAND "${XPL_VALIDATOR_FOLDER}/bin/Release/validator${CMAKE_EXECUTABLE_SUFFIX}"
+                "$<TARGET_GENEX_EVAL:XplorerApp_VST3,$<TARGET_PROPERTY:XplorerApp_VST3,JUCE_PLUGIN_ARTEFACT_FILE>>")
+    set_tests_properties("VST3 validator [RQ-VST-026]" PROPERTIES TIMEOUT ${XPL_VALIDATOR_TIMEOUT_SECONDS})
 endif()

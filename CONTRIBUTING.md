@@ -57,20 +57,21 @@ tool-neutral and is directly executable by both **GitHub Copilot** and
 **not duplicated in this document**, to avoid multiple copies drifting
 apart:
 
-- **Process definition (tool-neutral, authoritative)**: [.github/instructions/agnos-sw-eng.v2.instructions.md](.github/instructions/agnos-sw-eng.v2.instructions.md) — GitHub Copilot discovers and applies this file natively (standard `.github/instructions/` convention); no extra setup is required for Copilot.
-- **Claude Code entry point**: [CLAUDE.md](CLAUDE.md) — Claude Code does not auto-discover `.github/instructions/`, so this file imports the process definition above and maps its two tool-specific touch points (the user-question tool, the git workflow skill) onto Claude Code's equivalents.
+- **Process definition (tool-neutral, authoritative)**: the `agnos-instructions` skill of the AGNOS plugin, distributed by the [AGNOS marketplace](https://github.com/spashx/agnos-marketplace). Install the plugin in your agent first.
+- **Entry points**: [AGENTS.md](AGENTS.md) (GitHub Copilot) and [CLAUDE.md](CLAUDE.md) (Claude Code) hold the same block, which tells the agent to load that skill.
+- **Getting started**: [agnos-process/AGNOS-GETTING-STARTED.md](agnos-process/AGNOS-GETTING-STARTED.md).
 
 Whichever agent you use, the process it must follow is the same one; only
 the entry point differs.
 
 In short, an AI agent preparing a change here is expected to author or
 reference the relevant requirement (`RQ-*`), architecture decision
-(`ADR-*`) and task (`TASK-*`) artifacts under [process](process), and to
+(`ADR-*`) and task (`TASK-*`) artifacts under [agnos-process](agnos-process), and to
 carry those IDs into commit messages and code comments — read the linked
 instructions for the exact rules rather than relying on this summary.
 
 Pull requests that show signs of AI-agent assistance (e.g. an
-AI-authored-looking description, or changes to `process/`-managed areas)
+AI-authored-looking description, or changes to `agnos-process/`-managed areas)
 without this traceability will be sent back for revision before review —
 see the [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md)
 checklist.

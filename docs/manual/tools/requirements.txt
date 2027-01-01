@@ -1,0 +1,25 @@
+# Tools of the user manual, at fixed versions (RQ-DOC-002, DEC-DOC-002). They are not distributed with Xplorer.
+# The deliveries may write to the repository: pip refuses a file that has another hash.
+pypandoc_binary==1.17 \
+    --hash=sha256:734726dc618ef276343e272e1a6b4567e59c2ef9ef41d5533042deac3b0531f1 \
+    --hash=sha256:76fae066cd2d7e78fb97f0ec8e9e36f437b07187b689b0b415ca18216f8f898a \
+    --hash=sha256:9ada156cb980cd54fd6534231788e668c00dbb591cbd24f0be0bd86812eb8788 \
+    --hash=sha256:d6b620b21c9374e3e48aabd518492bf0776b148442ee28816f6aaf52da3d4387 \
+    --hash=sha256:fcfd28f347ed998dda28823fc6bc24f9310e7fdf3ddceaf925bf0563a100ab5b
+typst==0.15.2 \
+    --hash=sha256:11c6f06b47dd0e3448720d120ab79dd488b83a5c525f66133f8ebc6f909404b1 \
+    --hash=sha256:19d77c2eb4c423f2517f585ce7876bd4fc96d9c2355985c7b1e0943c1b3c4541 \
+    --hash=sha256:36ec8e548bb77763eea79a3fab3982823fa99d5ce98bdcca7fa36888a8fe2015 \
+    --hash=sha256:56c78492487bc538edaaecc8b78d1d6f22d277ba0c142c01f64a58372fa28a27 \
+    --hash=sha256:64b414e202fb9b02ad9be261bc66d472665f1d37ed65c72ab83f3fb14998faac \
+    --hash=sha256:70393c16cd69912a37898716e8a20845ec996aeef0fb11b953126a00e698d881 \
+    --hash=sha256:98b69d80bf15ce36528b89e68a83a5af130071865f0bf96e24c118fa114592ec \
+    --hash=sha256:99fe0916980cab453e60332125e133c737bf3b76efd325b60d055c551e5887a1 \
+    --hash=sha256:9f168900b4a089cf8be40e07c52fb1ad99e628a71343fb2424255f2891c75bca \
+    --hash=sha256:c18b97875072123534fb86455794c7b534deaa1b61dae8fb9b93e0e083a9eff6 \
+    --hash=sha256:d398cc614ae4a3c31499e5ba7e187739906fab00b14144d693208c74772aad76 \
+    --hash=sha256:d6d8a9c7700202fdd8488ffbcbe959d3f730590905bfbbfdcbb781e1c403e923 \
+    --hash=sha256:eb8ad3587e3f1c90a8ef2fd4d6f50d5a1f27d762b31faba6b91cee95fded5f8a \
+    --hash=sha256:ebdc708354082139da59893c5d6dbdd2b30970fbbf4396465756c7e62acfa33a \
+    --hash=sha256:eecc84a47f665f33fcae3923af35f1bac39c10d15f655146bfc5b3d310adcb1a \
+    --hash=sha256:f7a266427df5ca826ebf213e3bcc0b2dca8c43cb8256968f26daa325220a286d

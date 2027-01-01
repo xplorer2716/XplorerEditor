@@ -1,3 +1,21 @@
+## Two products
+
+The archive holds the **application**, which runs alone, the **VST3 plugin** `Xplorer.vst3`, for a host, and the **user
+manual** in PDF, which explains the installation step by step. Copy the
+plugin, whole, to the VST3 folder, then scan the plugins in the host:
+
+| System | Folder |
+|---|---|
+| Windows | `C:\Program Files\Common Files\VST3` |
+| macOS | `~/Library/Audio/Plug-Ins/VST3` |
+| Linux | `~/.vst3` |
+
+On macOS, remove the quarantine of the plugin first:
+
+```
+xattr -dr com.apple.quarantine Xplorer.vst3
+```
+
 ## First launch
 
 These binaries are **not signed**. Xplorer is an AGPL project and carries no paid publisher

@@ -8,20 +8,18 @@
 #include "DesignTokens.hpp"
 #include "DisplayPanel.hpp"
 #include "VfdDisplayHelper.hpp"
-#include "JuceEventDispatcher.hpp"
 #include "ModMatrixPanel.hpp"
 #include "PageFamilyBlock.hpp"
 #include "PianoWindow.hpp"
-#include "ProgressWindow.hpp"
 #include "XplorerLookAndFeel.hpp"
 
 #include <map>
 
 #include "xplorer/app/KnobPresetValues.hpp"
 #include "xplorer/app/ParameterBindingRegistry.hpp"
+#include "xplorer/app/Session.hpp"
 #include "xplorer/controller/XpanderController.hpp"
 #include "xplorer/settings/SettingsService.hpp"
-#include "xpl/midi/JuceMidiBackend.hpp"
 
 #include <juce_gui_extra/juce_gui_extra.h>
 
@@ -38,10 +36,17 @@ namespace xplorer::app
     /// [RQ-SCL-001, RQ-SCL-002, ADR-JUC-025 (DEC-JUC-063, DEC-JUC-064)]
     void applyWindowScale(juce::ResizableWindow& window, float scale);
 
-    class MainComponent final : public juce::Component, public juce::MenuBarModel
+    /// Places the logical canvas in `area`, as large as its proportions allow.
+    /// [RQ-GUI-005, RQ-VST-019]
+    [[nodiscard]] juce::AffineTransform canvasTransform(juce::Rectangle<int> area);
+
+    class MainComponent final : public juce::Component,
+                                public juce::MenuBarModel,
+                                private SessionListener
     {
     public:
-        MainComponent();
+        /// Shows `session`, which must outlive it. [RQ-VST-003]
+        explicit MainComponent(Session& session);
         ~MainComponent() override;
 
         void paint(juce::Graphics& g) override;
@@ -65,6 +70,8 @@ namespace xplorer::app
         /// (setInterceptsMouseClicks(false, false)), so the double click lands
         /// here rather than on the display itself. [RQ-GUI-025]
         void mouseDoubleClick(const juce::MouseEvent& event) override;
+        /// About, by a right click on the background of a plugin. [RQ-VST-018]
+        void mouseDown(const juce::MouseEvent& event) override;
 
         /// Loads a .syx file, dispatching by detected type (single tone ->
         /// load & transmit; all-data dump -> confirm then restore with
@@ -73,14 +80,33 @@ namespace xplorer::app
         /// [RQ-MOD-043, RQ-CTL-001]
         void loadSysexFileByType(const juce::String& filePath);
 
+        /// Sends a bank to the synth, whose patches it overwrites: the user has
+        /// confirmed. [RQ-GUI-026, RQ-GUI-084]
+        void restoreBank(const std::string& path);
+
     private:
         void placeFixedBlockControls();
         void placeStaticLabels();
         void createPageFamilyBlocks();
         void createShortcutButtonsAndDisplay();
-        void onSynthPageChanged(const controller::PageChangeEvent& event);
-        void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event);
+        // SessionListener [RQ-VST-003]
+        void onParameterChanged(const std::string& parameterName, int value) override;
+        void onFullToneChanged() override;
+        void onPageChanged(const controller::PageChangeEvent& event) override;
+        void onModulationEntryChanged(const controller::ModulationEntryChangeEvent& event) override;
+        void onAllDataDumpProgression(const controller::AllDataDumpProgressionEvent& event) override;
+        void onMidiActivity(controller::EnumMidiDevice device) override;
+        void onBusyChanged(bool isBusy) override;
+        void onNotice(const std::string& text) override;
+        void onProjectReplaced() override;
+        void onSendingProgress(int done, int total) override;
+        void onProjectSoundDiffers(int programNumber) override;
+
         void openSettingsDialog();
+        void showSettingsWindow();
+        void spreadShortcutButtons();
+        void synchronizeWithSynth();
+        void showAbout();
         /// The window's current content width, or 0 when not yet parented —
         /// what DEC-JUC-066 ticks the View menu against.
         [[nodiscard]] int currentWindowWidth() const;
@@ -109,6 +135,7 @@ namespace xplorer::app
         /// [RQ-QLT-005]
         void showGotoPatchDialog();
         void showStorePatchDialog();
+        void showSavePatchDialog(); // [RQ-QLT-018, TASK-QLT-018]
 
         // Forwards knob/selector hover to the matrix highlight. A dedicated
         // MouseListener (not MainComponent itself) avoids clashing with the
@@ -143,26 +170,37 @@ namespace xplorer::app
         // binding it to guessed characters. [RQ-GUI-080, ADR-JUC-037]
         std::vector<ResolvedPresetKey> _presetKeys;
 
-        xpl::midi::JuceMidiBackend _backend;
-        std::shared_ptr<JuceEventDispatcher> _dispatcher;
-        std::unique_ptr<settings::XmlSettingsService> _settingsService;
-        std::unique_ptr<controller::XpanderController> _controller;
+        Session& _session;
+        controller::XpanderController& _controller;
+        settings::ISettingsService& _settingsService;
         std::unique_ptr<ParameterBindingRegistry> _registry;
         std::vector<std::unique_ptr<juce::Component>> _controls;
         std::vector<std::unique_ptr<PageFamilyBlock>> _familyBlocks;
         std::unique_ptr<ModMatrixPanel> _matrixPanel;
 
-        std::unique_ptr<XplorerLookAndFeel> _lookAndFeel;
+        /// One look for the windows of the process, gone with the last one: a
+        /// host can show several plugins. [RQ-VST-022, ADR-VST-001 (DEC-VST-011)]
+        struct SharedLook
+        {
+            SharedLook();
+            ~SharedLook();
+            SharedLook(const SharedLook&) = delete;
+            SharedLook& operator=(const SharedLook&) = delete;
+            XplorerLookAndFeel lookAndFeel;
+        };
+        juce::SharedResourcePointer<SharedLook> _sharedLook;
+        XplorerLookAndFeel* _lookAndFeel;
+        juce::Component::SafePointer<juce::DialogWindow> _settingsDialog;
+        juce::ScopedMessageBox _projectQuestion; // goes with the window [RQ-VST-011]
         DisplayPanel _display;
         std::unique_ptr<VfdDisplayHelper> _vfd;
         std::vector<std::unique_ptr<juce::Button>> _shortcutButtons;
-        std::map<std::string, std::function<void()>> _shortcutActions;
+        std::map<std::string, std::function<void()>, std::less<>> _shortcutActions;
         std::unique_ptr<juce::FileChooser> _fileChooser;
         std::unique_ptr<PianoWindow> _pianoWindow;
-        std::unique_ptr<ProgressWindow> _progressWindow;
-        // Reception mode of the in-flight all-data-dump request, so the
-        // progress window shows the right range/labels (event has no mode).
-        bool _allDataDumpModeIsAll = false;
+        // What the bank being received holds, multi patches included or not:
+        // its events do not say. [RQ-GUI-084]
+        bool _isWholeBankAsked = false;
 
         // MIDI traffic LED panel (LedPanelControl port): three round lamps —
         // automation-in green, synth-in blue, synth-out red — each holding
@@ -200,6 +238,7 @@ namespace xplorer::app
             std::array<juce::int64, LED_COUNT> _litUntil{}; // 0 = dark
         };
         LedPanelComponent _midiLed;
+        juce::Component _shield; // takes the clicks while the session is busy [RQ-VST-025]
     };
 
     /// How far LedPanelComponent's bounds must extend past its extracted
@@ -222,7 +261,7 @@ namespace xplorer::app
                                         public juce::FileDragAndDropTarget
     {
     public:
-        ScaledCanvasComponent();
+        explicit ScaledCanvasComponent(Session& session);
         ~ScaledCanvasComponent() override;
 
         void resized() override;

@@ -89,6 +89,29 @@ namespace xplorer::app
         }
     }
 
+    namespace
+    {
+        /// Two arrows chasing each other round a circle: "read again". Each head
+        /// sits at the end of its arc, along the tangent. [RQ-VST-018]
+        void addCircularArrows(juce::Path& p, float cx, float cy, float r)
+        {
+            constexpr float START_DEGREES = 25.0F;
+            constexpr float END_DEGREES = 150.0F;
+            constexpr float HALF_TURN_DEGREES = 180.0F;
+            const float head = r * 0.55F;
+            for (const float turn : {0.0F, HALF_TURN_DEGREES})
+            {
+                const float end = juce::degreesToRadians(END_DEGREES + turn);
+                p.addCentredArc(cx, cy, r, r, 0.0F, juce::degreesToRadians(START_DEGREES + turn), end, true);
+                const juce::Point<float> tip(cx + r * std::sin(end), cy - r * std::cos(end));
+                const juce::Point<float> outwards(std::sin(end), -std::cos(end));
+                const juce::Point<float> backwards(-std::cos(end), -std::sin(end));
+                addPolyline(p, {tip + (backwards + outwards) * (head * 0.72F), tip,
+                                tip + (backwards - outwards) * (head * 0.72F)});
+            }
+        }
+    }
+
     ShortcutIconPaths shortcutIconPaths(ShortcutIcon icon, float boxSize)
     {
         ShortcutIconPaths paths;
@@ -151,6 +174,10 @@ namespace xplorer::app
 
             case ShortcutIcon::MidiSettings:
                 addDinSocket(paths.stroked, paths.filled, cx, cy, r, dot);
+                break;
+
+            case ShortcutIcon::Synchronize:
+                addCircularArrows(paths.stroked, cx, cy, r);
                 break;
         }
 

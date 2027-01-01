@@ -28,10 +28,14 @@
 #include "Dialogs.hpp"
 
 #include "midiapp/service/Logger.hpp"
+// PortableFormat.hpp, not <format>: see its header comment and
+// [RQ-BLD-025, ADR-BLD-004 (DEC-BLD-021)] for why.
+#include "midiapp/service/PortableFormat.hpp"
 #include "xpl/util/EnumUtils.hpp"
 #include "xplorer/app/ControlMetadata.hpp"
 #include "xplorer/app/LoggingConfigResolver.hpp"
 #include "xplorer/app/MidiAutomationTable.hpp"
+#include "xplorer/app/Session.hpp"
 #include "xplorer/model/XpanderTone.hpp"
 #include "xplorer/settings/AllUsersSettings.hpp"
 
@@ -229,7 +233,11 @@ namespace xplorer::app
         class MidiSettingsPage final : public juce::Component
         {
         public:
-            MidiSettingsPage(settings::ISettingsService& settingsService, xpl::midi::MidiBackend& backend)
+            /// A plugin is automated by its host: neither the automation input
+            /// nor the CC table. [RQ-VST-020]
+            MidiSettingsPage(settings::ISettingsService& settingsService, common::midi::MidiBackend& backend,
+                             bool hasControllers)
+                : _hasControllers(hasControllers)
             {
                 const auto& midi = settingsService.allUsersSettings().midiConfig;
 
@@ -239,8 +247,11 @@ namespace xplorer::app
                                midi.synthOutputDeviceName);
                 addDeviceCombo(_synthIn, _synthInLabel, "Synth input", inputDeviceNames,
                                midi.synthInputDeviceName);
-                addDeviceCombo(_autoIn, _autoInLabel, "Automation input", inputDeviceNames,
-                               midi.automationInputDeviceName);
+                if (_hasControllers)
+                {
+                    addDeviceCombo(_autoIn, _autoInLabel, "Automation input", inputDeviceNames,
+                                   midi.automationInputDeviceName);
+                }
                 // Reference: MidiPage.Initialize()/DumpInputDevice/DumpOutputDevice logged each
                 // enumerated device's capabilities; MidiBackend only exposes names, not per-device
                 // capability structs, so the closest live equivalent is a count summary.
@@ -268,6 +279,12 @@ namespace xplorer::app
                 _smartNotesOff.setToggleState(midi.smartAllNotesOff, juce::dontSendNotification);
                 addAndMakeVisible(_smartNotesOff);
 
+                if (!_hasControllers)
+                {
+                    return;
+                }
+                addLabelledEditor(_defaultPatch, _defaultPatchLabel, "Default patch number",
+                                  juce::String(midi.editingProgramNumber), DEFAULT_PATCH_MAX_DIGITS); // [RQ-GUI-086]
                 // CC automation table editor. [RQ-GUI-036]
                 for (const auto& entry : midi.automationTable)
                 {
@@ -317,17 +334,25 @@ namespace xplorer::app
                 };
                 midi.synthOutputDeviceName = text(_synthOut).toStdString();
                 midi.synthInputDeviceName = text(_synthIn).toStdString();
-                midi.automationInputDeviceName = text(_autoIn).toStdString();
                 midi.midiChannel = juce::jlimit(1, 16, _channel.getSelectedId());
                 midi.sysexTransmitDelay = juce::jmax(0, _delay.getText().getIntValue());
                 midi.synthTypeIsMatrix12 = _synthType.getSelectedId() == 2;
                 midi.smartAllNotesOff = _smartNotesOff.getToggleState();
 
+                if (!_hasControllers)
+                {
+                    return;
+                }
+                if (_defaultPatch.getText().isNotEmpty()) // else the former number stays [RQ-GUI-086]
+                {
+                    midi.editingProgramNumber = _defaultPatch.getText().getIntValue();
+                }
+                midi.automationInputDeviceName = text(_autoIn).toStdString();
                 // Persist the automation rows as "NAME;CC" (reference format).
                 midi.automationTable.clear();
                 for (const auto& row : _automationModel.rows)
                 {
-                    midi.automationTable.push_back(row.tag + ";" + std::to_string(row.cc));
+                    midi.automationTable.push_back(midiapp::service::formatStr("{};{}", row.tag, row.cc));
                 }
             }
 
@@ -336,9 +361,16 @@ namespace xplorer::app
                 auto area = getLocalBounds().reduced(MARGIN);
                 for (auto* combo : {&_synthOut, &_synthIn, &_autoIn, &_channel, &_synthType})
                 {
-                    place(*combo, rowBounds(area));
+                    if (_hasControllers || combo != &_autoIn)
+                    {
+                        place(*combo, rowBounds(area));
+                    }
                 }
                 place(_delay, rowBounds(area));
+                if (_hasControllers)
+                {
+                    place(_defaultPatch, rowBounds(area)); // [RQ-GUI-086]
+                }
                 _smartNotesOff.setBounds(area.removeFromTop(ROW_HEIGHT).withTrimmedLeft(LABEL_WIDTH));
 
                 area.removeFromTop(MARGIN);
@@ -431,21 +463,36 @@ namespace xplorer::app
             }
 
             void addLabelledEditor(juce::TextEditor& editor, juce::Label& label, const juce::String& caption,
-                                   const juce::String& value)
+                                   const juce::String& value, int maxDigits = DELAY_MAX_DIGITS)
             {
                 label.setText(caption, juce::dontSendNotification);
                 label.attachToComponent(&editor, true);
                 label.setJustificationType(juce::Justification::centredRight);
                 label.setFont(dialogControlFont());
                 editor.setText(value);
-                editor.setInputRestrictions(6, "0123456789");
+                editor.setInputRestrictions(maxDigits, "0123456789");
                 addAndMakeVisible(label);
                 addAndMakeVisible(editor);
             }
 
-            juce::ComboBox _synthOut, _synthIn, _autoIn, _channel, _synthType;
-            juce::Label _synthOutLabel, _synthInLabel, _autoInLabel, _channelLabel, _synthTypeLabel, _delayLabel;
+            static constexpr int DELAY_MAX_DIGITS = 6;
+            static constexpr int DEFAULT_PATCH_MAX_DIGITS = 2; // 0 to 99 [RQ-GUI-086]
+
+            const bool _hasControllers;
+            juce::ComboBox _synthOut;
+            juce::ComboBox _synthIn;
+            juce::ComboBox _autoIn;
+            juce::ComboBox _channel;
+            juce::ComboBox _synthType;
+            juce::Label _synthOutLabel;
+            juce::Label _synthInLabel;
+            juce::Label _autoInLabel;
+            juce::Label _channelLabel;
+            juce::Label _synthTypeLabel;
+            juce::Label _delayLabel;
             juce::TextEditor _delay;
+            juce::Label _defaultPatchLabel;
+            juce::TextEditor _defaultPatch;
             juce::ToggleButton _smartNotesOff;
             juce::Label _automationLabel;
             AutomationTableModel _automationModel; // declared before the table it backs
@@ -707,10 +754,12 @@ namespace xplorer::app
             int _editTarget = LED_TARGET;
 
             juce::GroupComponent _coloursGroup;
-            juce::Label _unityHint, _blockHint;
+            juce::Label _unityHint;
+            juce::Label _blockHint;
             juce::Label _ledLabel;
             Swatch _ledSwatch;
-            juce::TextButton _ledChoose, _resetDefaults;
+            juce::TextButton _ledChoose;
+            juce::TextButton _resetDefaults;
             std::array<BlockRow, BLOCK_COLOUR_COUNT> _blockRows;
             juce::Rectangle<int> _separator;
         };
@@ -870,9 +919,20 @@ namespace xplorer::app
                     juce::dontSendNotification);
             }
 
-            juce::ComboBox _freq, _detune, _env;
-            juce::Label _freqLabel, _detuneLabel, _envLabel, _vco2Label, _matrixLabel;
-            juce::ToggleButton _fm, _noise, _sync, _amount, _quantize, _srcDest;
+            juce::ComboBox _freq;
+            juce::ComboBox _detune;
+            juce::ComboBox _env;
+            juce::Label _freqLabel;
+            juce::Label _detuneLabel;
+            juce::Label _envLabel;
+            juce::Label _vco2Label;
+            juce::Label _matrixLabel;
+            juce::ToggleButton _fm;
+            juce::ToggleButton _noise;
+            juce::ToggleButton _sync;
+            juce::ToggleButton _amount;
+            juce::ToggleButton _quantize;
+            juce::ToggleButton _srcDest;
             juce::TextButton _randomizeAll;
         };
 
@@ -1023,7 +1083,9 @@ namespace xplorer::app
 
             juce::ComboBox _severity;
             juce::Label _severityLabel;
-            juce::ToggleButton _midiDomain, _controllerDomain, _uiDomain;
+            juce::ToggleButton _midiDomain;
+            juce::ToggleButton _controllerDomain;
+            juce::ToggleButton _uiDomain;
             juce::Label _directoryLabel;
             juce::Label _directoryPath;
             juce::TextButton _browse;
@@ -1039,13 +1101,13 @@ namespace xplorer::app
         class SettingsContent final : public juce::Component
         {
         public:
-            SettingsContent(controller::XpanderController& controller,
-                            settings::ISettingsService& settingsService, xpl::midi::MidiBackend& backend,
-                            std::function<void(int)> onLedColourChanged,
+            SettingsContent(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged)
-                : _controller(controller), _settingsService(settingsService), _backend(backend),
+                : _session(session), _controller(session.controller()),
+                  _settingsService(session.settingsService()),
                   _onLedColourChanged(std::move(onLedColourChanged)),
                   _onBlockPaletteChanged(std::move(onBlockPaletteChanged)),
+                  _originalLedColour(_settingsService.allUsersSettings().uiConfig.knobLedBorderColor),
                   _tabs(juce::TabbedButtonBar::TabsAtTop)
             {
                 // The reference brackets its settings dialog with
@@ -1061,15 +1123,15 @@ namespace xplorer::app
                 // Both colour snapshots are taken on open and restored on any
                 // non-accept close (Cancel, Esc, title bar).
                 // [DEC-JUC-038, DEC-JUC-113]
-                _originalLedColour = settingsService.allUsersSettings().uiConfig.knobLedBorderColor;
-                _originalPalette = resolveBlockPalette(settingsService.allUsersSettings().uiConfig);
+                _originalPalette = resolveBlockPalette(_settingsService.allUsersSettings().uiConfig);
 
                 // [RQ-QLT-014] Held in a smart pointer until the moment
                 // addTab(..., true) takes ownership.
-                auto midiPage = std::make_unique<MidiSettingsPage>(settingsService, backend);
-                auto uiPage = std::make_unique<UiSettingsPage>(settingsService, _onBlockPaletteChanged, _onLedColourChanged);
-                auto randomPage = std::make_unique<RandomizerSettingsPage>(settingsService);
-                auto loggingPage = std::make_unique<LoggingSettingsPage>(settingsService);
+                auto midiPage = std::make_unique<MidiSettingsPage>(_settingsService, session.backend(),
+                                                                    session.product() == Product::Application);
+                auto uiPage = std::make_unique<UiSettingsPage>(_settingsService, _onBlockPaletteChanged, _onLedColourChanged);
+                auto randomPage = std::make_unique<RandomizerSettingsPage>(_settingsService);
+                auto loggingPage = std::make_unique<LoggingSettingsPage>(_settingsService);
                 _midiPage = midiPage.get();
                 _uiPage = uiPage.get();
                 _randomPage = randomPage.get();
@@ -1113,8 +1175,13 @@ namespace xplorer::app
                     // stopped its input ports are stopped with it, and the
                     // synth's reply dump would reach nobody.
                     // [RQ-BUG-002, ADR-BUG-002 (DEC-BUG-008)]
-                    _controller.sendProgramChangeAndGetSinglePatchFromSynth(
-                        _controller.currentProgramNumber());
+                    // Not in a plugin, whose sound belongs to the project: the
+                    // user asks for it with the synchronize button. [RQ-VST-012]
+                    if (_session.product() == Product::Application)
+                    {
+                        _controller.sendProgramChangeAndGetSinglePatchFromSynth(
+                            _controller.currentProgramNumber());
+                    }
                     return;
                 }
                 if (_onBlockPaletteChanged)
@@ -1159,7 +1226,7 @@ namespace xplorer::app
                 // it is always stopped here. The reference guards its own
                 // equivalent only because its call ordering can reach it
                 // running. [ADR-BUG-002 (DEC-BUG-009)]
-                applyMidiSettings(_controller, _settingsService, _backend);
+                _session.applySettings();
 
                 // Commit the accepted colours as the live ones; the destructor
                 // must not revert them. Both are committed unconditionally: the
@@ -1186,9 +1253,9 @@ namespace xplorer::app
                 }
             }
 
+            Session& _session;
             controller::XpanderController& _controller;
             settings::ISettingsService& _settingsService;
-            xpl::midi::MidiBackend& _backend;
             std::function<void(int)> _onLedColourChanged;
             std::function<void(const BlockPalette&)> _onBlockPaletteChanged;
             int _originalLedColour = 0;
@@ -1200,19 +1267,17 @@ namespace xplorer::app
             UiSettingsPage* _uiPage = nullptr;
             RandomizerSettingsPage* _randomPage = nullptr;
             LoggingSettingsPage* _loggingPage = nullptr;
-            juce::TextButton _ok, _cancel;
+            juce::TextButton _ok;
+            juce::TextButton _cancel;
         };
     }
 
-    void showSettingsDialog(controller::XpanderController& controller,
-                            settings::ISettingsService& settingsService, xpl::midi::MidiBackend& backend,
-                            std::function<void(int)> onLedColourChanged,
+    juce::DialogWindow* showSettingsDialog(Session& session, std::function<void(int)> onLedColourChanged,
                             std::function<void(const BlockPalette&)> onBlockPaletteChanged)
     {
         juce::DialogWindow::LaunchOptions options;
         options.content.setOwned(
-            new SettingsContent(controller, settingsService, backend, std::move(onLedColourChanged),
-                                std::move(onBlockPaletteChanged)));
+            new SettingsContent(session, std::move(onLedColourChanged), std::move(onBlockPaletteChanged)));
         options.dialogTitle = "Settings";
         options.dialogBackgroundColour = tokens::semantic::surfaceBase;
         options.escapeKeyTriggersCloseButton = true;
@@ -1221,6 +1286,8 @@ namespace xplorer::app
         // The window is native OS chrome (useNativeTitleBar above): its icon is
         // set once here, on the ComponentPeer, not painted by XplorerLookAndFeel
         // each frame like everything else in the app. [RQ-GUI-070, RQ-GUI-072]
-        applyDialogTitleBarIcon(*options.launchAsync(), DialogIcon::Settings);
+        auto* window = options.launchAsync();
+        applyDialogTitleBarIcon(*window, DialogIcon::Settings);
+        return window;
     }
 }

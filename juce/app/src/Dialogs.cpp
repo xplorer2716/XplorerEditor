@@ -205,8 +205,12 @@ namespace xplorer::app
             static constexpr int LABEL_TO_LINK_GAP = tokens::semantic::layoutHairline;
 
             juce::Image _image;
-            juce::Label _title, _version, _copyright, _notice;
-            juce::HyperlinkButton _link, _licenseLink;
+            juce::Label _title;
+            juce::Label _version;
+            juce::Label _copyright;
+            juce::Label _notice;
+            juce::HyperlinkButton _link;
+            juce::HyperlinkButton _licenseLink;
             juce::TextButton _dependenciesButton{"Dependencies..."};
         };
 
@@ -282,7 +286,10 @@ namespace xplorer::app
                 addAndMakeVisible(label);
             }
 
-            juce::Label _name, _version, _license, _websitePlaceholder;
+            juce::Label _name;
+            juce::Label _version;
+            juce::Label _license;
+            juce::Label _websitePlaceholder;
             juce::HyperlinkButton _website;
         };
 
@@ -321,15 +328,16 @@ namespace xplorer::app
             one real, reachable configuration left. [RQ-GUI-057, DEC-ABT-005] */
         juce::String explanationFor(SbomStatus status)
         {
+            using enum SbomStatus;
             switch (status)
             {
-                case SbomStatus::InvalidJson:
+                case InvalidJson:
                     return "The software bill of materials is not valid JSON and could not "
                            "be parsed.";
-                case SbomStatus::NotSpdxOrEmpty:
+                case NotSpdxOrEmpty:
                     return "The software bill of materials contains no dependency "
                            "information.";
-                case SbomStatus::Loaded:
+                case Loaded:
                     break;
             }
             return {};
@@ -423,55 +431,14 @@ namespace xplorer::app
             static constexpr int MAX_VISIBLE_ROWS = 14;
             static constexpr int MESSAGE_HEIGHT = 5 * DEP_ROW_HEIGHT;
 
-            juce::Label _nameHeader, _versionHeader, _licenseHeader, _websiteHeader;
+            juce::Label _nameHeader;
+            juce::Label _versionHeader;
+            juce::Label _licenseHeader;
+            juce::Label _websiteHeader;
             juce::Label _message;
             juce::Viewport _viewport;
             std::unique_ptr<DependencyList> _list;
         };
-    }
-
-    void applyMidiSettings(controller::XpanderController& controller,
-                           settings::ISettingsService& settingsService, xpl::midi::MidiBackend&)
-    {
-        const auto& midi = settingsService.allUsersSettings().midiConfig;
-        // Reference: SettingsManager.LoadSettings()'s deviceNameError flag, logged as one
-        // undifferentiated Warning. Ported as three distinct messages -- one per device -- since
-        // that is more diagnosable than the reference's single flag (owner decision, session LOG,
-        // ADR-FMW-001 DEC-FMW-004). [RQ-FMW-075, RQ-NFR-008]
-        if (!controller.setSynthOutputDevice(midi.synthOutputDeviceName) && !midi.synthOutputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open synth output device: " + midi.synthOutputDeviceName);
-        }
-        if (!controller.setSynthInputDevice(midi.synthInputDeviceName) && !midi.synthInputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open synth input device: " + midi.synthInputDeviceName);
-        }
-        if (!controller.setAutomationInputDevice(midi.automationInputDeviceName)
-            && !midi.automationInputDeviceName.empty())
-        {
-            XPL_LOG(midiapp::service::LogDomain::ControllerCalls, midiapp::service::TraceLevel::Warning,
-                    "Unable to open automation input device: " + midi.automationInputDeviceName);
-        }
-        // Reference MIDI channel is 1-based in settings, 0-based on the wire.
-        controller.setMidiChannel(juce::jlimit(0, 15, midi.midiChannel - 1));
-        controller.setParameterTransmitDelay(juce::jmax(0, midi.sysexTransmitDelay));
-        controller.setEditingProgramNumber(
-            juce::jlimit(model::XpanderTone::MIN_PROGRAM_NUMBER, model::XpanderTone::MAX_PROGRAM_NUMBER,
-                         midi.editingProgramNumber));
-
-        // Load the persisted "NAME;CC" table into the controller dictionary so
-        // incoming CCs drive the mapped parameters and the VFD shows the CC.
-        // Reference SettingsManager.LoadSettings. [RQ-GUI-036, ADR-JUC-012]
-        controller.controlChangeAutomationTable().clear();
-        for (const auto& entry : midi.automationTable)
-        {
-            if (const auto parsed = parseAutomationEntry(entry))
-            {
-                controller.controlChangeAutomationTable().add(parsed->first, parsed->second);
-            }
-        }
     }
 
     namespace
@@ -558,65 +525,11 @@ namespace xplorer::app
             std::unique_ptr<juce::FileChooser> _bankChooser;
             std::unique_ptr<juce::FileChooser> _folderChooser;
         };
-
-        /// Background thread that runs the blocking restore loop and mirrors
-        /// its progression into the modal progress window. [RQ-GUI-026]
-        class RestoreThread final : public juce::ThreadWithProgressWindow
-        {
-        public:
-            RestoreThread(controller::XpanderController& controller, std::string fileName)
-                : juce::ThreadWithProgressWindow("All data dump restore", true, false),
-                  _controller(controller), _fileName(std::move(fileName))
-            {
-            }
-
-            void run() override
-            {
-                try
-                {
-                    _controller.restoreAllDataDumpToSynth(
-                        _fileName,
-                        [this](int current, int count)
-                        {
-                            setProgress(count > 0 ? static_cast<double>(current) / static_cast<double>(count)
-                                                  : 0.0);
-                            setStatusMessage("Sending data [" + juce::String(current) + "/"
-                                             + juce::String(count) + "]");
-                        });
-                }
-                catch (const std::exception& e)
-                {
-                    _error = e.what();
-                }
-            }
-
-            void threadComplete(bool /*userPressedCancel*/) override
-            {
-                if (_error.isNotEmpty())
-                {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                          "All data dump restore", _error);
-                }
-                delete this; // self-owned; launched detached. [RQ-GUI-026]
-            }
-
-        private:
-            controller::XpanderController& _controller;
-            std::string _fileName;
-            juce::String _error;
-        };
     }
 
     void showExtractSingleTonesDialog(controller::XpanderController& controller)
     {
         (new ExtractFlow(controller))->start();
-    }
-
-    void runRestoreAllDataWithProgress(controller::XpanderController& controller, const std::string& fileName)
-    {
-        // Detached, self-deleting: keeps the message thread responsive while
-        // the blocking send loop runs on the worker. [RQ-GUI-026]
-        (new RestoreThread(controller, fileName))->launchThread();
     }
 
     namespace
@@ -741,19 +654,19 @@ namespace xplorer::app
     // only: a leading or interior space is a legal name character here
     // (PATCH_NAME_CHAR_PATTERN) and is the user's, not the format's.
     // [RQ-GUI-081]
-    std::string patchNameForEditing(const std::string& storedName)
+    std::string patchNameForEditing(std::string_view storedName)
     {
         const auto lastSignificant =
             storedName.find_last_not_of(model::constants::TONE_NAME_PADDING_CHAR);
-        return lastSignificant == std::string::npos
+        return lastSignificant == std::string_view::npos
                    ? std::string{}
-                   : storedName.substr(0, lastSignificant + 1);
+                   : std::string(storedName.substr(0, lastSignificant + 1));
     }
 
-    bool isPatchNameValid(const std::string& name)
+    bool isPatchNameValid(std::string_view name)
     {
         return name.size() <= static_cast<std::size_t>(model::constants::TONE_NAME_LENGTH)
-            && std::all_of(name.begin(), name.end(), isAllowedPatchNameChar);
+            && std::ranges::all_of(name, isAllowedPatchNameChar);
     }
 
     void showRenameDialog(const std::string& currentName, std::function<void(const std::string&)> onAccept)

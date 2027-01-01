@@ -25,7 +25,7 @@
 //
 // THREAD AFFINITY: nothing here is thread-safe by itself. Menu-driven
 // operations run on the JUCE message thread; restoreAllDataDumpToSynth runs on
-// a ThreadWithProgressWindow worker; workerThreadProc runs on the transmit
+// the command thread of the session; workerThreadProc runs on the transmit
 // thread. The sleeps below are therefore reachable from the message thread and
 // will freeze the UI for their duration -- see the note on
 // storeSinglePatchToSynth.
@@ -33,7 +33,7 @@
 
 #include "midiapp/service/FileUtils.hpp"
 #include "midiapp/service/Logger.hpp"
-#include "xpl/midi/SysexStreamIterator.hpp"
+#include "common/midi/SysexStreamIterator.hpp"
 #include "xpl/util/EnumUtils.hpp"
 
 #include <algorithm>
@@ -49,8 +49,8 @@ namespace xplorer::controller
     using model::EnumPages;
     using model::XpanderParameter;
     using model::XpanderTone;
-    using xpl::midi::ChannelCommand;
-    using xpl::midi::MidiMessage;
+    using common::midi::ChannelCommand;
+    using common::midi::MidiMessage;
 
     namespace
     {
@@ -72,9 +72,20 @@ namespace xplorer::controller
             }
             return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(stream), {});
         }
+
+        // Whether the synth is showing a different page than the one `parameter`
+        // lives on, i.e. whether a page select must precede its frame. See the
+        // note on workerThreadProc. [RQ-CTL-020, RQ-QLT-017, TASK-QLT-013]
+        bool needsPageSelect(const PageSubPageHelper& pageSubPageHelper, const XpanderParameter& parameter)
+        {
+            int lastPage = 0;
+            int lastSubPage = 0;
+            pageSubPageHelper.getPageSubPage(lastPage, lastSubPage);
+            return lastPage != parameter.page() || lastSubPage != parameter.subPage();
+        }
     }
 
-    XpanderController::XpanderController(xpl::midi::MidiBackend& backend,
+    XpanderController::XpanderController(common::midi::MidiBackend& backend,
                                          settings::ISettingsService& settingsService,
                                          std::shared_ptr<midiapp::controller::EventDispatcher> dispatcher,
                                          std::string productNameAndVersion)
@@ -144,6 +155,13 @@ namespace xplorer::controller
         AbstractController::start();
     }
 
+    // [RQ-VST-012]
+    void XpanderController::startWithoutSynchronizing()
+    {
+        _firstStart = false;
+        start();
+    }
+
     void XpanderController::stop()
     {
         if (settings().midiConfig.smartAllNotesOff)
@@ -172,7 +190,8 @@ namespace xplorer::controller
     // sequence is the reference's: all-notes-off (if enabled) so nothing hangs
     // from the outgoing patch, worker stopped, UI-edit path suppressed, tone
     // replaced, full tone transmitted, THEN the changed flags cleared, then
-    // both brackets released. [RQ-CTL-001]
+    // both brackets released. A file that cannot be read leaves the tone as it
+    // was: both brackets are then released at once. [RQ-CTL-001, RQ-VST-037]
     void XpanderController::loadTone(const std::string& filename, midiapp::model::IToneReader& reader)
     {
         if (settings().midiConfig.smartAllNotesOff)
@@ -181,7 +200,16 @@ namespace xplorer::controller
         }
         stop();
         setSetParameterEnabled(false);
-        reader.readTone(filename, tone());
+        try
+        {
+            reader.readTone(filename, tone());
+        }
+        catch (...)
+        {
+            setSetParameterEnabled(true);
+            start();
+            throw;
+        }
         xpanderTone().setCurrentProgramNumber(xpanderTone().editingProgramNumber());
         updateUIAndSendFullToneToSynth(xpanderTone().editingProgramNumber()); // [RQ-CTL-001]
         clearAllChangedFlags();
@@ -289,8 +317,8 @@ namespace xplorer::controller
     //
     // This BLOCKS for the whole transfer -- hundreds of frames, so tens of
     // seconds -- and must therefore never be called on the message thread. The
-    // UI runs it on a ThreadWithProgressWindow and receives `progressionAction`
-    // callbacks to drive the progress bar. [RQ-CTL-005, RQ-GUI-026]
+    // UI runs it on the command thread of the session and receives `progressionAction`
+    // callbacks to show the progress. [RQ-CTL-005, RQ-GUI-026, RQ-GUI-084]
     //
     // The trailing resync matters: the synth has just had its memory rewritten
     // underneath the editor, so the editing buffer is stale until the current
@@ -299,8 +327,8 @@ namespace xplorer::controller
                                                       const std::function<void(int, int)>& progressionAction)
     {
         const auto data = readAllBytes(fileName);
-        const auto allSysexes = xpl::midi::SysexStreamIterator::allMessages(data);
-        const int count = static_cast<int>(allSysexes.size());
+        const auto allSysexes = common::midi::SysexStreamIterator::allMessages(data);
+        const auto count = static_cast<int>(allSysexes.size());
         int index = 0;
         for (const auto& sysex : allSysexes)
         {
@@ -334,7 +362,7 @@ namespace xplorer::controller
         sendDataToSynthOutputDevice(MidiMessage::sysEx(clone.toByteArray()));
         sleepMs(DELAY_BETWEEN_MESSAGES);
         const std::vector<std::uint8_t> storePatchMessage{
-            0xF0, 0x10, 0x02, 0x07, static_cast<std::uint8_t>(programNumber), xpl::midi::SYSEX_END};
+            0xF0, 0x10, 0x02, 0x07, static_cast<std::uint8_t>(programNumber), common::midi::SYSEX_END};
         sendDataToSynthOutputDevice(MidiMessage::sysEx(storePatchMessage)); // [RQ-CTL-006]
         sendProgramChangeAndGetSinglePatchFromSynth(programNumber);
     }
@@ -385,7 +413,7 @@ namespace xplorer::controller
             // Byte-for-byte the reference frame, including its duplicated
             // leading 0xF0 (latent quirk preserved for wire fidelity). [RQ-CTL-008]
             const std::vector<std::uint8_t> programmerModeSinglePatch{
-                xpl::midi::SYSEX_START, 0x10, 0x02, 0x0D, 0x01, 0x00, xpl::midi::SYSEX_END};
+                common::midi::SYSEX_START, 0x10, 0x02, 0x0D, 0x01, 0x00, common::midi::SYSEX_END};
             sendDataToSynthOutputDevice(MidiMessage::fromRawBytes(programmerModeSinglePatch));
         }
     }
@@ -407,29 +435,29 @@ namespace xplorer::controller
         const auto vco2Flags = xpl::util::toUnderlying(randomizerConfig.vco2FmNoiseSync);
         if ((vco2Flags & xpl::util::toUnderlying(model::EnumRandomVCO2::EnableFM)) == 0)
         {
-            excluded.insert("FM_AMP");
-            excluded.insert("FM_DESTINATION");
+            excluded.emplace("FM_AMP");
+            excluded.emplace("FM_DESTINATION");
         }
         if ((vco2Flags & xpl::util::toUnderlying(model::EnumRandomVCO2::EnableNoise)) == 0)
         {
-            excluded.insert("VCO2_WAVESHAPE_NOISE");
+            excluded.emplace("VCO2_WAVESHAPE_NOISE");
         }
         if ((vco2Flags & xpl::util::toUnderlying(model::EnumRandomVCO2::EnableSync)) == 0)
         {
-            excluded.insert("VCO2_WAVE_SYNC");
+            excluded.emplace("VCO2_WAVE_SYNC");
         }
         if (randomizerConfig.vcoDetune == model::EnumRandomVCODetune::Analog
             || randomizerConfig.vcoDetune == model::EnumRandomVCODetune::Digital)
         {
             xpanderTone().detune(randomizerConfig.vcoDetune == model::EnumRandomVCODetune::Analog);
-            excluded.insert("VCO1_DETUNE");
-            excluded.insert("VCO2_DETUNE");
+            excluded.emplace("VCO1_DETUNE");
+            excluded.emplace("VCO2_DETUNE");
         }
         if (randomizerConfig.vcoFreq != model::EnumRandomVCOFreq::Free)
         {
             xpanderTone().defineVCOFrequenciesTuning(randomizerConfig.vcoFreq);
-            excluded.insert("VCO1_FREQ");
-            excluded.insert("VCO2_FREQ");
+            excluded.emplace("VCO1_FREQ");
+            excluded.emplace("VCO2_FREQ");
         }
 
         tone().randomizeToneParameters(excluded, arguments.humanizeRatio, arguments.seed);
@@ -497,6 +525,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSource(newModulationSource, modulationSourceAmount,
                                                  modulationQuantize, modulationDestination, entryNumber,
                                                  [this](const midiapp::model::AbstractParameter& parameter)
@@ -509,6 +538,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSourceAmount(modulationSource, modulationSourceAmount,
                                                        modulationDestination, entryNumber,
                                                        [this](const midiapp::model::AbstractParameter& parameter)
@@ -521,6 +551,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationSourceQuantize(modulationSource, modulationDestination,
                                                          modulationQuantize, entryNumber,
                                                          [this](const midiapp::model::AbstractParameter& parameter)
@@ -534,6 +565,7 @@ namespace xplorer::controller
     {
         if (isSetParameterEnabled())
         {
+            const std::lock_guard lock(_modulationMatrixMutex); // [RQ-VST-028]
             xpanderTone().changeModulationDestination(modulationSource, modulationSourceAmount,
                                                       modulationQuantize, oldModulationDestination,
                                                       newModulationDestination, entryNumber,
@@ -579,7 +611,7 @@ namespace xplorer::controller
 
     // --- clipboard [RQ-CTL-040] ---------------------------------------------------
 
-    bool XpanderController::canClipboardPasteTo(const std::string& destination) const
+    bool XpanderController::canClipboardPasteTo(std::string_view destination) const
     {
         constexpr std::size_t COMPARE_LENGTH = 4;
         if (_clipboardSource.empty() || destination.size() < COMPARE_LENGTH)
@@ -683,7 +715,7 @@ namespace xplorer::controller
             return text;
         };
         std::string line1 = _productNameAndVersion;
-        std::transform(line1.begin(), line1.end(), line1.begin(),
+        std::ranges::transform(line1, line1.begin(),
             [](char c) { return static_cast<char>(::toupper(static_cast<unsigned char>(c))); });
         // padRight only grows a string, never shrinks it: a name+version that
         // does not fit the line must be shortened first, or it silently
@@ -722,7 +754,7 @@ namespace xplorer::controller
         sendDisplayMessageToSynth(pl1+pl2); // [RQ-GUI-082]
     }
 
-    void XpanderController::sendTypeWriterMessageToSynth(const std::string& message)
+    void XpanderController::sendTypeWriterMessageToSynth(std::string_view message)
     {
         constexpr int SCROLL_DELAY = 50;
         if (!verifySynthOutputDevice())
@@ -732,7 +764,7 @@ namespace xplorer::controller
         sendDisplayOffOnToSynth();
         for (std::size_t i = 0; i <= message.size(); ++i)
         {
-            std::string scrollingMessage = message.substr(0, i);
+            std::string scrollingMessage(message.substr(0, i));
             scrollingMessage.resize(MAX_DISPLAY_MESSAGE_LENGTH, ' ');
             sendDisplayMessageToSynth(scrollingMessage);
             sleepMs(SCROLL_DELAY); // [RQ-CTL-061]
@@ -741,8 +773,8 @@ namespace xplorer::controller
 
     void XpanderController::sendDisplayOffOnToSynth()
     {
-        const std::vector<std::uint8_t> displayOff{0xF0, 0x10, 0x02, displayControlCommand(), 0x00, xpl::midi::SYSEX_END};
-        const std::vector<std::uint8_t> displayOn{0xF0, 0x10, 0x02, displayControlCommand(), 0x02, xpl::midi::SYSEX_END};
+        const std::vector<std::uint8_t> displayOff{0xF0, 0x10, 0x02, displayControlCommand(), 0x00, common::midi::SYSEX_END};
+        const std::vector<std::uint8_t> displayOn{0xF0, 0x10, 0x02, displayControlCommand(), 0x02, common::midi::SYSEX_END};
         sendDataToSynthOutputDevice(MidiMessage::sysEx(displayOff));
         sleepMs(parameterTransmitDelay());
         sendDataToSynthOutputDevice(MidiMessage::sysEx(displayOn));
@@ -753,7 +785,7 @@ namespace xplorer::controller
     {
         constexpr int DISPLAY_INTRO_LENGTH = 5;
         std::vector<std::uint8_t> displayMessage(DISPLAY_INTRO_LENGTH + MAX_DISPLAY_MESSAGE_LENGTH + 1, ' ');
-        displayMessage[0] = xpl::midi::SYSEX_START;
+        displayMessage[0] = common::midi::SYSEX_START;
         displayMessage[1] = 0x10;
         displayMessage[2] = 0x02;
         displayMessage[3] = displayControlCommand();
@@ -763,7 +795,7 @@ namespace xplorer::controller
             displayMessage[DISPLAY_INTRO_LENGTH + i] =
                 static_cast<std::uint8_t>(::toupper(static_cast<unsigned char>(message[i])));
         }
-        displayMessage.back() = xpl::midi::SYSEX_END;
+        displayMessage.back() = common::midi::SYSEX_END;
         sendDataToSynthOutputDevice(MidiMessage::sysEx(displayMessage));
         sleepMs(parameterTransmitDelay());
     }
@@ -779,9 +811,9 @@ namespace xplorer::controller
     void XpanderController::sendAllDataDumpRequestToSynth()
     {
         const std::vector<std::uint8_t> allDataDumpRequest{
-            xpl::midi::SYSEX_START, 0x10, 0x02, 0x02,
+            common::midi::SYSEX_START, 0x10, 0x02, 0x02,
             settings().midiConfig.synthTypeIsMatrix12 ? std::uint8_t{0x01} : std::uint8_t{0x00},
-            xpl::midi::SYSEX_END};
+            common::midi::SYSEX_END};
         sendDataToSynthOutputDevice(MidiMessage::sysEx(allDataDumpRequest)); // [RQ-CTL-062]
     }
 
@@ -798,11 +830,15 @@ namespace xplorer::controller
 
     void XpanderController::sendProgramDumpRequestToSynth(int programNumber)
     {
+        {
+            const std::lock_guard lock(_patchReadMutex);
+            _lateProgram.reset(); // from here, an answer is wanted [RQ-VST-035]
+        }
         if (verifySynthOutputDevice())
         {
             const std::vector<std::uint8_t> programDumpRequest{
-                xpl::midi::SYSEX_START, 0x10, 0x02, 0x00, 0x00,
-                static_cast<std::uint8_t>(programNumber), xpl::midi::SYSEX_END};
+                common::midi::SYSEX_START, 0x10, 0x02, 0x00, 0x00,
+                static_cast<std::uint8_t>(programNumber), common::midi::SYSEX_END};
             sendDataToSynthOutputDevice(MidiMessage::sysEx(programDumpRequest));
         }
     }
@@ -811,7 +847,7 @@ namespace xplorer::controller
     {
         const std::vector<std::uint8_t> pageSelectMessage{
             0xF0, 0x10, 0x02, 0x0B, static_cast<std::uint8_t>(page),
-            static_cast<std::uint8_t>(subPage), xpl::midi::SYSEX_END};
+            static_cast<std::uint8_t>(subPage), common::midi::SYSEX_END};
         if (verifySynthOutputDevice())
         {
             sendDataToSynthOutputDevice(MidiMessage::sysEx(pageSelectMessage));
@@ -844,6 +880,172 @@ namespace xplorer::controller
         }
     }
 
+    // --- automation by a plugin host [RQ-VST-024, RQ-VST-028, ADR-VST-001 (DEC-VST-007)] ---
+
+    // [RQ-VST-016]
+    void XpanderController::playFromHost(ChannelCommand command, int data1, int data2)
+    {
+        if (verifySynthOutputDevice())
+        {
+            sendDataToSynthOutputDevice(MidiMessage::channelMessage(command, tone().midiChannel(), data1, data2));
+        }
+    }
+
+    void XpanderController::setTickHandler(std::function<void()> handler)
+    {
+        _tickHandler = std::move(handler);
+    }
+
+    // [RQ-VST-004, RQ-VST-024]
+    bool XpanderController::automateParameter(const std::string& parameterName, int value)
+    {
+        if (!isSetParameterEnabled())
+        {
+            return false;
+        }
+        setParameter(parameterName, value);
+        notifyAutomationParameterChangeEvent(parameterName, value);
+        return true;
+    }
+
+    // The sign and amount commands are made here, thus with the number the
+    // source has at this moment. [RQ-VST-008, RQ-VST-028]
+    bool XpanderController::automateModulationAmount(int entryNumber, int amount)
+    {
+        if (!isSetParameterEnabled())
+        {
+            return false;
+        }
+        const std::lock_guard lock(_modulationMatrixMutex);
+        const auto& entry = xpanderTone().modulationMatrix()[static_cast<std::size_t>(entryNumber - 1)];
+        if (entry.source == model::EnumModulationSourcesModMatrix::NONE)
+        {
+            return true;
+        }
+        xpanderTone().changeModulationSourceAmount(xpl::util::toUnderlying(entry.source), amount,
+                                                   xpl::util::toUnderlying(entry.destination), entryNumber,
+                                                   [this](const midiapp::model::AbstractParameter& parameter)
+                                                   { enqueueParameter(parameter.clone()); });
+        notifyModulationEntryChangeEvent(entry, entryNumber, EnumModulationParameter::MODULATIONAMOUNT);
+        return true;
+    }
+
+    // --- project of a plugin host [RQ-VST-009, RQ-VST-013, ADR-VST-001 (DEC-VST-008)] ---
+
+    // [RQ-VST-009]
+    std::vector<std::uint8_t> XpanderController::patchBytes() const
+    {
+        return xpanderTone().toByteArray();
+    }
+
+    // The sending thread is stopped, as for any whole patch, but by the base
+    // class: no all-notes-off, no resynchronization. [RQ-VST-009, RQ-VST-013]
+    void XpanderController::restorePatch(std::span<const std::uint8_t> bytes, int programNumber)
+    {
+        XpanderTone().fromByteArray(bytes); // throws on anything but a patch
+        AbstractController::stop();
+        setSetParameterEnabled(false);
+        xpanderTone().fromByteArray(bytes);
+        xpanderTone().setEditingProgramNumber(programNumber);
+        xpanderTone().setCurrentProgramNumber(programNumber);
+        clearAllChangedFlags();
+        clearClipboard();
+        setSetParameterEnabled(true);
+        AbstractController::start();
+        notifyFullToneChangeEvent();
+    }
+
+    // [RQ-VST-011, ADR-VST-001 (DEC-VST-015)]
+    std::optional<std::vector<std::uint8_t>>
+    XpanderController::readPatchApart(int programNumber, const std::function<bool()>& isGivenUp)
+    {
+        constexpr std::chrono::seconds LONGEST_ANSWER{2};
+        constexpr std::chrono::milliseconds LOOK_PERIOD{20};
+        {
+            const std::lock_guard lock(_patchReadMutex);
+            _patchRead = PatchRead{programNumber, {}};
+        }
+        if (settings().midiConfig.smartAllNotesOff)
+        {
+            sendAllNotesOffToSynthOutput();
+        }
+        sendProgramChangeToSynthOutput(programNumber);
+        sendProgramDumpRequestToSynth(programNumber);
+
+        std::unique_lock lock(_patchReadMutex);
+        const auto end = std::chrono::steady_clock::now() + LONGEST_ANSWER;
+        while (_patchRead->bytes.empty() && !isGivenUp() && std::chrono::steady_clock::now() < end)
+        {
+            _patchReadArrived.wait_for(lock, LOOK_PERIOD);
+        }
+        auto bytes = std::move(_patchRead->bytes);
+        _patchRead.reset();
+        if (bytes.empty())
+        {
+            _lateProgram = programNumber;
+        }
+        return bytes.empty() ? std::nullopt : std::optional(std::move(bytes));
+    }
+
+    // [RQ-VST-032]
+    bool XpanderController::isReadablePatch(const MidiMessage& message)
+    {
+        try
+        {
+            XpanderTone().fromByteArray(message.bytes());
+            return true;
+        }
+        catch (const ToneException&)
+        {
+            return false;
+        }
+    }
+
+    // [RQ-VST-032]
+    bool XpanderController::refuseUnreadablePatch(const MidiMessage& message) const
+    {
+        if (!_unreadablePatchHandler || isReadablePatch(message))
+        {
+            return false;
+        }
+        _unreadablePatchHandler();
+        return true;
+    }
+
+    // Tells whether readPatchApart() was waiting for this patch, or has waited in
+    // vain, which must then not replace the edited one. [RQ-VST-011, RQ-VST-035]
+    bool XpanderController::takePatchRead(const MidiMessage& message)
+    {
+        constexpr std::size_t PROGRAM_INDEX = 5;
+        if (message.size() <= PROGRAM_INDEX)
+        {
+            return false;
+        }
+        const std::lock_guard lock(_patchReadMutex);
+        if (!_patchRead.has_value() || message[PROGRAM_INDEX] != _patchRead->programNumber)
+        {
+            return std::exchange(_lateProgram, std::nullopt) == static_cast<int>(message[PROGRAM_INDEX]);
+        }
+        if (!isReadablePatch(message))
+        {
+            return true; // as if it had not come [RQ-VST-032]
+        }
+        _patchRead->bytes = message.toBytes();
+        _patchReadArrived.notify_all();
+        return true;
+    }
+
+    // As loadTone() does: the values waiting in the queue are in the patch.
+    // [RQ-VST-011]
+    void XpanderController::overwriteProgram(int programNumber)
+    {
+        AbstractController::stop();
+        xpanderTone().setEditingProgramNumber(programNumber);
+        clearAllChangedFlags();
+        sendFullToneToSynthIntoProgram(programNumber);
+        AbstractController::start();
+    }
+
     // --- transmit worker [RQ-CTL-020, ADR-JUC-005] ---------------------------------------------
 
     // The transmit loop, and the only place in the application that sends a
@@ -870,6 +1072,10 @@ namespace xplorer::controller
     {
         while (waitForTransmitDelay(stopToken))
         {
+            if (_tickHandler)
+            {
+                _tickHandler(); // [RQ-VST-024, ADR-VST-001 (DEC-VST-007)]
+            }
             scanChangedParametersIntoQueue();
 
             std::unique_ptr<midiapp::model::AbstractParameter> parameterToSend;
@@ -877,21 +1083,14 @@ namespace xplorer::controller
             {
                 continue;
             }
-            auto* xpanderParameter = dynamic_cast<XpanderParameter*>(parameterToSend.get());
-            if (xpanderParameter != nullptr)
+            if (const auto* xpanderParameter = dynamic_cast<const XpanderParameter*>(parameterToSend.get());
+                xpanderParameter != nullptr && needsPageSelect(_pageSubPageHelper, *xpanderParameter))
             {
-                int lastPage = 0;
-                int lastSubPage = 0;
-                _pageSubPageHelper.getPageSubPage(lastPage, lastSubPage);
-                if (lastPage != xpanderParameter->page() || lastSubPage != xpanderParameter->subPage())
+                sendDataToSynthOutputDevice(xpanderParameter->pageSelectMessage());
+                _pageSubPageHelper.updatePageSubPage(xpanderParameter->page(), xpanderParameter->subPage());
+                if (!waitForTransmitDelay(stopToken))
                 {
-                    sendDataToSynthOutputDevice(xpanderParameter->pageSelectMessage());
-                    _pageSubPageHelper.updatePageSubPage(xpanderParameter->page(),
-                                                         xpanderParameter->subPage());
-                    if (!waitForTransmitDelay(stopToken))
-                    {
-                        break;
-                    }
+                    break;
                 }
             }
             sendDataToSynthOutputDevice(parameterToSend->message());
@@ -936,7 +1135,7 @@ namespace xplorer::controller
         FullToneChangeEvent event;
         for (const auto& entry : tone().parameterMap())
         {
-            event.parameterMap.emplace(entry.name, entry.parameter->value());
+            event.parameterMap.try_emplace(entry.name, entry.parameter->value());
         }
         event.modulationMatrix = xpanderTone().modulationMatrix();
         postEvent([handler = _fullToneChangeHandler, event = std::move(event)] { handler(event); });

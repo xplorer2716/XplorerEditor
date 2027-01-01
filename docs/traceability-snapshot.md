@@ -26,9 +26,9 @@ A quantitative snapshot of the requirements → decisions → plans → tests ch
 ## Scope & method
 
 - **Lines of code**: `*.cpp` + `*.hpp` under `juce/`, generated `.inc` data files excluded.
-- **Requirements**: unique `RQ-<TRI>-<NNN>` identifiers defined in `process/1.requirements/`.
-- **ADRs**: files matching `ADR-<TRI>-<NNN>-*.md` in `process/2.architecture/`.
+- **Requirements**: unique `RQ-<TRI>-<NNN>` identifiers defined in `agnos-process/1.requirements/`.
+- **ADRs**: files matching `ADR-<TRI>-<NNN>-*.md` in `agnos-process/2.architecture/`.
 - **Decisions**: unique `DEC-<TRI>-<NNN>` identifiers recorded inside those ADRs.
-- **Plans**: documents in `process/3.plan/` (18 requirement/ADR-scoped plans plus 21 phase plans from the initial JUCE bootstrap), excluding the folder's own README and index file.
+- **Plans**: documents in `agnos-process/3.plan/` (18 requirement/ADR-scoped plans plus 21 phase plans from the initial JUCE bootstrap), excluding the folder's own README and index file.
 - **Tasks**: unique `TASK-<TRI>-<NNN>` identifiers defined across those plans.
 - **Unit tests**: Catch2 `SCENARIO` blocks under `juce/tests/`.

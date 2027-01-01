@@ -1,0 +1,43 @@
+# Checks the user manual, then makes its PDF. Its tools go into a folder of
+# their own: the Python of macOS refuses packages beside its own.
+# Adapted from SuperJX, same owner and licence: .github/actions/make-manual/.
+# [RQ-DOC-002, RQ-DOC-003, ADR-DOC-001 (DEC-DOC-002, DEC-DOC-003)]
+name: 'Make the user manual'
+description: 'Makes the PDF of the user manual, with the version on its cover and in its name.'
+
+inputs:
+  version-display:
+    description: 'Output display of resolve-version, for the file name.'
+    required: true
+  version-full:
+    description: 'Output full of resolve-version, for the cover.'
+    required: true
+
+outputs:
+  manual:
+    description: 'Path of the PDF.'
+    value: ${{ steps.manual.outputs.manual }}
+
+runs:
+  using: composite
+  steps:
+    - id: manual
+      shell: bash
+      env:
+        DISPLAY_VERSION: ${{ inputs.version-display }}
+        FULL_VERSION: ${{ inputs.version-full }}
+        PYTHONUTF8: 1
+      run: |
+        set -euo pipefail
+        temp="$RUNNER_TEMP"
+        # On Windows, D:/a is understood by Bash and by the actions that read the output
+        if command -v cygpath >/dev/null; then temp="$(cygpath -m "$temp")"; fi
+        python="$(command -v python3 || command -v python)"
+        "$python" docs/manual/tools/test_build_manual.py
+        "$python" -m venv "$temp/manual-tools"
+        tools="$temp/manual-tools/bin/python"
+        if [ ! -e "$tools" ]; then tools="$temp/manual-tools/Scripts/python.exe"; fi
+        "$tools" -m pip install --quiet --disable-pip-version-check --only-binary :all: -r docs/manual/tools/requirements.txt
+        manual="$temp/Xplorer-${DISPLAY_VERSION}-User-Manual.pdf"
+        "$tools" docs/manual/tools/build_manual.py --version "$FULL_VERSION" --output "$manual"
+        echo "manual=${manual}" >> "$GITHUB_OUTPUT"

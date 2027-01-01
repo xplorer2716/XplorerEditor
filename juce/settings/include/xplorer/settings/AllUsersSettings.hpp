@@ -43,6 +43,7 @@ namespace xplorer::settings
             /// Reset-to-defaults CLEARS entries — defaults are never written
             /// out as literals. [RQ-SET-007, ADR-JUC-020 (DEC-JUC-039)]
             std::array<std::optional<int>, BLOCK_COLOUR_COUNT> blockColours{};
+            bool operator==(const UiConfiguration&) const = default;
         };
 
         struct RandomizerConfiguration
@@ -52,6 +53,7 @@ namespace xplorer::settings
             model::EnumRandomVCODetune vcoDetune{};
             model::EnumRandomVCAEnv vca2Env{};
             model::EnumRandomModMatrix modulationMatrix{}; // [Flags]
+            bool operator==(const RandomizerConfiguration&) const = default;
         };
 
         /// Diagnostic-logging configuration (RQ-SET-008, ADR-FMW-001
@@ -70,6 +72,7 @@ namespace xplorer::settings
             /// Empty means "no override": the log file is written next to
             /// the resolved settings directory (RQ-SET-001, ADR-SET-001).
             std::string logDirectoryOverride;
+            bool operator==(const LoggingConfiguration&) const = default;
         };
 
         MidiConfiguration midiConfig;
@@ -81,4 +84,8 @@ namespace xplorer::settings
     /// Reference defaults (DefaultAllusersSettings). [RQ-SET-004]
     [[nodiscard]] AllUsersSettings defaultAllUsersSettings();
     [[nodiscard]] AllUsersSettings::RandomizerConfiguration defaultRandomizerConfiguration();
+
+    /// Puts into `target` the values that differ between `before` and `after`,
+    /// and leaves its other ones.
+    void applyChanges(AllUsersSettings& target, const AllUsersSettings& before, const AllUsersSettings& after);
 }

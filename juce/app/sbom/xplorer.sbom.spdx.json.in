@@ -41,6 +41,30 @@
       "comment": "Dual-licensed AGPLv3 / commercial. This build uses the open-source option, which for JUCE 8 is the AGPL -- NOT the GPL that JUCE 6/7 offered. Verified against the pinned 8.0.9 tag's own LICENSE.md."
     },
     {
+      "SPDXID": "SPDXRef-Package-VST3-SDK",
+      "name": "VST 3 SDK",
+      "versionInfo": "3.7.12",
+      "downloadLocation": "https://github.com/steinbergmedia/vst3sdk",
+      "homepage": "https://steinbergmedia.github.io/vst3_dev_portal/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "GPL-3.0-only",
+      "licenseDeclared": "GPL-3.0-only",
+      "copyrightText": "(c) 2024, Steinberg Media Technologies GmbH",
+      "comment": "Copy included in JUCE and compiled into the VST3 plugin. Dual-licensed Steinberg VST3 License / GPLv3; this build uses the GPLv3. Its version is that of kVstVersionString in the pinned JUCE. VST is a trademark of Steinberg Media Technologies GmbH."
+    },
+    {
+      "SPDXID": "SPDXRef-Package-VST3-Validator",
+      "name": "VST 3 Validator",
+      "versionInfo": "@XPL_VST3_VALIDATOR_VERSION@",
+      "downloadLocation": "https://github.com/steinbergmedia/vst3sdk",
+      "homepage": "https://github.com/steinbergmedia/vst3sdk",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) Steinberg Media Technologies GmbH",
+      "comment": "Test-only dependency: a program that checks the plugin, not shipped."
+    },
+    {
       "SPDXID": "SPDXRef-Package-Catch2",
       "name": "Catch2",
       "versionInfo": "@XPL_CATCH2_VERSION@",

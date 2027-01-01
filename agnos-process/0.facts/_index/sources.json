@@ -1,0 +1,20 @@
+[
+  {
+    "tri": "MID",
+    "title": "Oberheim Xpander and Matrix-12 MIDI specification, reworked",
+    "paths": ["midi-spec/README.md", "midi-spec/LICENSE"],
+    "origin": "https://github.com/xplorer2716/OberheimXpanderMidiSpec, commit e44fceeb2e14aa158cb426cba9a41716e03a5b73, README.md",
+    "rights": "GPL-3.0, same owner, already public",
+    "public": true,
+    "reliability": "documented"
+  },
+  {
+    "tri": "XSH",
+    "title": "Data structures of the MIDI specification; those of the multi patches are in comments and not tested",
+    "paths": ["midi-spec/XpanderSysEx.h"],
+    "origin": "https://github.com/xplorer2716/OberheimXpanderMidiSpec, commit e44fceeb2e14aa158cb426cba9a41716e03a5b73, src/XpanderSinglePatchViewer/XpanderSinglePatchViewer/XpanderSysEx.h",
+    "rights": "GPL-3.0, same owner, already public",
+    "public": true,
+    "reliability": "assumed"
+  }
+]
