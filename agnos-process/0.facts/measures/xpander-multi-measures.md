@@ -114,8 +114,24 @@ screen. Typed on the panel; a program change received by MIDI was not tried.
 
 ## Range of the transpose on the panel
 On the Xpander of the owner, the transpose of a voice can be set from -36 to +24, seen on the panel on 2027-01-01. The owner's manual of the Xpander says two octaves
-each way (FACT-OWM-146); that of the Matrix-12 says -36 to +24 (FACT-MTX-478). Not tried by MIDI.
+each way (FACT-OWM-146); that of the Matrix-12 says -36 to +24 (FACT-MTX-478). By MIDI, -37 gives -36 and +25 gives +24.
 
 ## Zone limits pushed by each other on the panel
 When the low limit of a zone is raised up to the high one and further, both go up with the same value. The high limit lowered
-below the low one takes it along in the same way. Both seen by the owner on the panel on 2027-01-01, as written for the Matrix-12 (FACT-MTX-252). Not tried by MIDI.
+below the low one takes it along in the same way. Both seen by the owner on the panel on 2027-01-01, as written for the Matrix-12 (FACT-MTX-252). The same by MIDI, by value and by movement.
+
+## Time needed after a change of mode
+SINGLE then MULTI, then a program change or not, then an edit and a store; 10 times each, 2027-01-01. With 100 ms after the mode: 3 first stores of 10 not taken, and 5 edits
+of 10 lost with the program change; a second store worked. With 250 ms after SINGLE, MULTI and the program change: 30 of 30 right. Without any change of mode, a program change
+followed by an edit was right 10 times of 10 at 100 ms. On the other computer, 5 edits of 6 were not in the memory after such a change at 100 ms.
+
+## Delay needed by the single patch of a voice
+PATCH EDIT, program change, MULTI for the 6 voices in a row, then a store. 100 ms between the messages: right 6 times of 6. 50 ms: wrong 5 times of 6, on two computers; the
+program change was then taken as a multi patch.
+
+## Edits that change page each time, by delay
+100 multi edits, each after its page. 100 ms and 50 ms between the messages: all right, on two computers. 30 ms: 16 wrong values on each.
+
+## Single patch changed by edits sent too fast
+Single patch 97 changed by one value, place 74 from 0 to 73, in each of the two runs, though no message named it. In the second run the whole memory was compared after each group:
+it changed during the 100 edits at 30 ms, and in no other group. How the edits reach this patch is not known.

@@ -1193,7 +1193,7 @@ TASK-MLT-012|14-25|Done|Specify the multi patch editor
 TASK-MLT-013|26-37|Done|Record the behaviour of unsaved edits
 TASK-MLT-014|38-49|Done|Draw the multi tab mockup
 TASK-MLT-015|50-61|Done|Decide the multi editor architecture
-TASK-MLT-016|62-73|In Progress|Try the mode messages on the Xpander
+TASK-MLT-016|62-73|Done|Try the mode messages on the Xpander
 TASK-MLT-017|74-85|Done|Add the multi patch model
 TASK-MLT-018|86-97|Not Started|Send the multi edits
 TASK-MLT-019|98-109|Not Started|Follow the panel in multi mode

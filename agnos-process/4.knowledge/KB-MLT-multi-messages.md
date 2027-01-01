@@ -49,5 +49,6 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
 - **The edits survive a change of mode** (FACT-MSR-074), not the same number typed again (FACT-MSR-075): on the way back to MULTI, the editor must select nothing.
 - **A zone limit takes the other one along** (FACT-MSR-077): when the panel moves one, the editor must move both.
+- **Delays**: 250 ms after a change of mode (FACT-MSR-085), 100 ms in the sequence of a voice (FACT-MSR-086), 50 ms between edits (FACT-MSR-087). Faster is not only wrong: it can change a stored single patch (FACT-MSR-088).
 - **Comparison**: MULTI sent in multi mode on an edited patch compares it with the stored one; the Xpander then refuses a store and a change of patch
   (FACT-OWM-087, FACT-OWM-216, not tried by MIDI). The editor must thus know the mode, or go through SINGLE then MULTI, before any edit.

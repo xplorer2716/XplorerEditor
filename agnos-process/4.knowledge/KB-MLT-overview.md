@@ -32,12 +32,11 @@ to FACT-OWM-156). It does not hold the sounds.
 - Store a multi patch by its whole dump (FACT-MSR-063) and not by the store message, which writes a single patch when a voice is selected (FACT-MSR-045).
 
 ## State
-The dump of the Xpander and its messages in multi mode, both ways, are measured (FACT-MSR-040 to FACT-MSR-075). The edition is specified for the Xpander: RQ-MLT-001 to RQ-MLT-020.
+The dump of the Xpander and its messages in multi mode, both ways, are measured (FACT-MSR-040 to FACT-MSR-088). The edition is specified for the Xpander: RQ-MLT-001 to RQ-MLT-020.
 
 ## Open questions
 1. What does the Xpander do with a value out of range, such as single patch 127? Most patches never programmed hold some.
 2. Does a multi dump change the sound being played? Seen on a single patch only: no (FACT-MSR-004).
 3. Can the cursor of the name be moved from outside?
-4. Which delay is enough? Only 100 ms was tried in multi mode; single mode: wrong at 20 and 30 ms on this virtual machine (FACT-MSR-007).
-5. Does a program change **received by MIDI** to the number already selected load the patch again? On the keypad, yes (FACT-MSR-075).
-6. Why do two values of single patch 00 change from one reading to another? TASK-MLT-027.
+4. How do edits sent every 30 ms reach a single patch that no message names (FACT-MSR-088)? Maybe tied to question 5.
+5. Why do two values of single patch 00 change from one reading to another? TASK-MLT-027.

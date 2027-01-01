@@ -70,3 +70,6 @@ Source MTX. Settled: detune of each voice and its range, transpose down to -36, 
 
 ## [2027-01-01] ingest | Transpose and zone limits seen by the owner
 Transpose down to -36 on the Xpander too; the limits push each other. The range -24 to +24 came from the manual and was wrongly marked as measured.
+
+## [2027-01-01] ingest | Delays of the multi mode
+Three runs on two computers: FACT-MSR-078 to FACT-MSR-088. Delay after a change of mode found; single patch 97 changed by edits at 30 ms.
