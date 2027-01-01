@@ -46,4 +46,4 @@ Pan, CV/MIDI and vibrato read on the screen of M01 by the owner: as expected.
 
 ## Second patch, 2027-01-01
 In M02: zone modes REASSIGN, RESET, UNI-LAST; pan RIGHT and DIR; wave NOISE; the order of the choices written down by the owner. All read as expected (FACT-MSR-053).
-The + and - keys were pressed together in both captures: still open.
+Both the + and - keys were pressed in each capture, in an order not noted: still open.
