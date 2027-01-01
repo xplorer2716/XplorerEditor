@@ -93,6 +93,10 @@ namespace xplorer::controller
         void cancelAllDataDump();
         void storeSinglePatchToSynth(int programNumber);
         void sendProgramChangeAndGetSinglePatchFromSynth(int programNumber);
+        /// Selects and reads the patch of the present mode again, after its memory or
+        /// the ports changed. A multi patch with edits not stored is left as it is:
+        /// the Xpander still plays them. [RQ-CTL-006, RQ-MLT-013, RQ-MLT-017]
+        void synchronizeCurrentPatch();
         void increaseCurrentProgramNumber();
         void decreaseCurrentProgramNumber();
         void sendProgrammerModeSinglePatch();

@@ -169,15 +169,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-025: Adapt the commands to the mode
 - **Tier**: L
-- **Status**: Not Started
+- **Status**: Done
 - **Description**: Gives previous, next, go to, store and rename their multi version, disables the others, asks before losing edits. Also keeps the multi mode when the settings close and when a bank was restored: both send a program change meant for the single patch today (`~SettingsContent`, `restoreAllDataDumpToSynth`).
 - **Requirement refs**: RQ-MLT-003, RQ-MLT-009, RQ-MLT-012, RQ-MLT-013, RQ-MLT-021
 - **ADR refs**: ADR-MLT-002 (DEC-MLT-016)
 - **Acceptance Criteria**: those of RQ-MLT-013 and RQ-MLT-021
 - **Dependencies**: TASK-MLT-021, TASK-MLT-023
 - **Assignee**: AI
-- **Verification**: -
-- **Assumptions**: -
+- **Verification**: 8 new scenarios: the table, the menus, the buttons and the keys; 99 then 0; nothing sent before the answer to the question, for a patch and for the end of the application; storage and renaming from the window without another patch written; no answer told after 5 s; the multi mode kept by a restoration. Debug on Windows: the 322 scenarios of all the programs pass, none skipped. One of the engine (edit just before a change of mode, unchanged) failed once under load, its last setting not sent yet when it was looked for; not seen again in 217 runs, its cause is not proven. Not covered by a test: a file dropped on the MULTI tab, and the closing of the settings window, whose call is the one tested by the restoration.
+- **Assumptions**: Synchronize, and both commands that write single patch files, are disabled too. A patch with edits not stored is not read again after a restoration or the settings. A dialog does nothing if the mode changed while it was open. No patch is selected or stored while a bank is received.
 
 ### TASK-MLT-026: Validate the multi editor
 - **Tier**: M

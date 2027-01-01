@@ -18,6 +18,7 @@
 #include <map>
 
 #include "xplorer/app/KnobPresetValues.hpp"
+#include "xplorer/app/ModeCommands.hpp"
 #include "xplorer/app/ParameterBindingRegistry.hpp"
 #include "xplorer/app/Session.hpp"
 #include "xplorer/controller/XpanderController.hpp"
@@ -132,6 +133,18 @@ namespace xplorer::app
         void onMultiPatchChanged() override; // [RQ-MLT-003, RQ-MLT-011]
         void onSinglePatchNameChanged(int number) override; // [RQ-MLT-005]
 
+        // the commands that have a version for each mode, and the others [RQ-MLT-021]
+        [[nodiscard]] bool isAvailable(MenuItem item) const;
+        void showAvailableButtons();
+        void stepPatch(int step);
+        /// Asks before edits are lost. [RQ-MLT-003, RQ-MLT-013]
+        void chooseMultiPatch(int number);
+        void selectMultiPatch(int number);
+        void storeMultiPatch(int number);
+        void renameMultiPatch(const std::string& name);
+        void tellMultiPatchIsRead(bool isDone);
+        void lookForMissingAnswer();
+
         void createMultiPanel();
         void showEditor(EditorMode mode);
 
@@ -159,6 +172,7 @@ namespace xplorer::app
         bool applyPresetKeyToHoveredKnob(const juce::KeyPress& key);
         /// Shared by the Patch > Rename menu item and the VFD double-click so
         /// the two triggers can never diverge in what they do. [RQ-GUI-025]
+        /// Renames the multi patch in multi mode. [RQ-MLT-009]
         void showRenameDialogForCurrentTone();
         /// Display character test on both Xpander and app VFD: letters and
         /// symbols for visual alignment verification. [RQ-GUI-082]
@@ -272,6 +286,7 @@ namespace xplorer::app
         LedPanelComponent _midiLed;
         EditorMode _shownMode = EditorMode::Single; // [RQ-MLT-001]
         std::unique_ptr<MultiPanel> _multiPanel; ///< none in a plugin [RQ-MLT-015]
+        juce::TimedCallback _multiAnswer{[this] { lookForMissingAnswer(); }}; // [RQ-MLT-003]
         std::vector<juce::Component*> _singleControls; ///< those that it replaces [DEC-MLT-013]
         juce::Component _shield; // takes the clicks while the session is busy [RQ-VST-025]
     };

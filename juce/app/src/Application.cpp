@@ -5,6 +5,8 @@
 
 #include "midiapp/service/Logger.hpp"
 
+#include <utility>
+
 namespace xplorer::app
 {
     namespace
@@ -64,7 +66,36 @@ namespace xplorer::app
             _window->toFront(true);
             return;
         }
-        quit();
+        if (_session != nullptr && _session->controller().multi().isEdited())
+        {
+            askToLoseMultiEdits();
+            return;
+        }
+        end();
+    }
+
+    // [RQ-MLT-013]
+    void XplorerApplication::askToLoseMultiEdits()
+    {
+        if (std::exchange(_isAsking, true))
+        {
+            return;
+        }
+        constexpr int QUIT = 1; // what JUCE gives for the first button
+        juce::AlertWindow::showOkCancelBox(
+            juce::MessageBoxIconType::QuestionIcon, "Xplorer",
+            "Multi patch " + juce::String(_session->controller().multi().currentNumber())
+                + " holds edits that are not stored. Quit without storing them?",
+            "Quit", "Cancel", _window.get(),
+            juce::ModalCallbackFunction::create(
+                [this](int result)
+                {
+                    _isAsking = false;
+                    if (result == QUIT)
+                    {
+                        end();
+                    }
+                }));
     }
 
     // Top-level exception surface (reference TopLevelExceptionHandler). [RQ-GUI-035]

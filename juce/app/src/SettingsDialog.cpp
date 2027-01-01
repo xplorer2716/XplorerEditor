@@ -1223,8 +1223,7 @@ namespace xplorer::app
                     // user asks for it with the synchronize button. [RQ-VST-012]
                     if (_session.product() == Product::Application)
                     {
-                        _controller.sendProgramChangeAndGetSinglePatchFromSynth(
-                            _controller.currentProgramNumber());
+                        _controller.synchronizeCurrentPatch(); // in the present mode [RQ-MLT-017]
                     }
                     return;
                 }

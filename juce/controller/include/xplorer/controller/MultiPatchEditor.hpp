@@ -68,6 +68,8 @@ namespace xplorer::controller
         bool setValue(const std::string& settingName, int value);
         /// From a selection to its answer, or until it will not come. [RQ-MLT-003]
         [[nodiscard]] bool isLoading() const;
+        /// True once for an answer that did not come: the former values stay. [RQ-MLT-003]
+        [[nodiscard]] bool takeMissingAnswer();
         /// True from an edit to the next storage or selection. [RQ-MLT-013]
         [[nodiscard]] bool isEdited() const;
 

@@ -1204,7 +1204,7 @@ TASK-MLT-021|122-133|Done|Add the multi mode settings
 TASK-MLT-022|134-145|Done|Add the mode tabs
 TASK-MLT-023|146-157|Done|Build the mixer screen
 TASK-MLT-024|158-169|Done|Build the zone screen
-TASK-MLT-025|170-181|Not Started|Adapt the commands to the mode
+TASK-MLT-025|170-181|Done|Adapt the commands to the mode
 TASK-MLT-026|182-192|Not Started|Validate the multi editor
 @agnos-process/3.plan/PLAN-MLT-004-single-patch-00-dump.md
 PLAN-MLT-004|1-32||Single patch 00 dump

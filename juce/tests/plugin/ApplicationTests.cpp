@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "../support/Clicker.hpp"
 #include "../support/MessageLoop.hpp"
 #include "Application.hpp"
 #include "MainComponent.hpp"
@@ -29,7 +30,14 @@ namespace
 
         [[nodiscard]] static bool isQuitting() { return juce::MessageManager::getInstance()->hasStopMessageBeenSent(); }
 
+        int endings = 0; ///< the answer to a question also stops the loop of the test
+
     private:
+        void end() override
+        {
+            ++endings;
+            XplorerApplication::end();
+        }
         std::unique_ptr<app::ProcessLog> makeLog() override { return nullptr; }
         std::unique_ptr<app::Session> makeSession() override
         {
@@ -104,5 +112,36 @@ SCENARIO("The application closes during a reception", "[RQ-GUI-085]")
         }
         application.shutdown();
         folder.getFile().deleteRecursively();
+    }
+}
+
+SCENARIO("The application asks before the edits of the multi patch are lost", "[RQ-MLT-013]")
+{
+    for (const bool isAccepted : {false, true})
+    {
+        GIVEN(std::string("an edit not stored, and a user who answers ") + (isAccepted ? "Quit" : "Cancel"))
+        {
+            const juce::ScopedJuceInitialiser_GUI juceInit;
+            TestedApplication application;
+            application.initialise({});
+            auto& multi = application.session->controller().multi();
+            REQUIRE(multi.setValue(model::voiceSetting(1, "VOLUME"), 20));
+
+            WHEN("its window is closed")
+            {
+                testing::Clicker user(isAccepted ? "Quit" : "Cancel");
+                application.window()->closeButtonPressed();
+                const int endingsBefore = application.endings;
+                user.act();
+                THEN("it follows the answer")
+                {
+                    CHECK(endingsBefore == 0);
+                    CHECK(application.endings == (isAccepted ? 1 : 0));
+                    CHECK(user.buttonCount == 2);
+                    CHECK(user.text.contains("Quit without storing"));
+                }
+            }
+            application.shutdown();
+        }
     }
 }

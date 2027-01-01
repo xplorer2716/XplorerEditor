@@ -80,6 +80,8 @@ add_executable(xpl_tests_app
     # in the headless target because the GUI target that consumes them is off
     # by default. [RQ-QLT-002, RQ-QLT-010, ADR-QLT-001 (DEC-QLT-001)]
     app/MenuIdsTests.cpp
+    # [RQ-MLT-021, ADR-MLT-002 (DEC-MLT-016)]
+    app/ModeCommandsTests.cpp
     # Layout-independent piano key mapping: OS-free, JUCE-free, so it belongs
     # in the headless target and runs even with -DXPL_BUILD_APP=OFF.
     # [RQ-GUI-074, RQ-BLD-025]
@@ -225,6 +227,8 @@ if(XPL_BUILD_APP)
         # [RQ-MLT-004, RQ-MLT-005, RQ-MLT-006, RQ-MLT-007, RQ-MLT-008, RQ-MLT-016]
         app/MultiLayoutTests.cpp
         app/MultiPanelTests.cpp
+        # [RQ-MLT-003, RQ-MLT-009, RQ-MLT-012, RQ-MLT-013, RQ-MLT-021]
+        app/MultiCommandsTests.cpp
         ${XPL_WINDOW_SOURCES})
     if(WIN32)
         target_sources(xpl_tests_app_juce PRIVATE ../app/src/PianoKeyboardLayoutQuery_windows.cpp)

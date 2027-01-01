@@ -44,6 +44,7 @@ namespace xplorer::testing
         {
             startTimer(PERIOD_MILLISECONDS);
         }
+        juce::String typed; ///< in the field of the question, if it has one
         juce::String title;
         juce::String text; ///< the title, then the message
         int buttonCount = 0;
@@ -96,6 +97,13 @@ namespace xplorer::testing
                 title = question->getName();
                 text = question->getDescription();
                 buttonCount = question->getNumButtons();
+                for (auto* child : question->getChildren())
+                {
+                    if (auto* field = dynamic_cast<juce::TextEditor*>(child); field != nullptr && typed.isNotEmpty())
+                    {
+                        field->setText(typed);
+                    }
+                }
                 question->triggerButtonClick(_button);
             }
             if (question != nullptr || _waited >= _longestWait)

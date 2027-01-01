@@ -388,7 +388,7 @@ namespace xplorer::controller
             sleepMs(DELAY_BETWEEN_ALL_DATA_DUMP_SEND_SINGLE_PATCH);
             ++index;
         }
-        sendProgramChangeAndGetSinglePatchFromSynth(currentProgramNumber());
+        synchronizeCurrentPatch();
     }
 
     // Writes the edited patch into one of the synth's 100 memory slots -- the
@@ -443,6 +443,20 @@ namespace xplorer::controller
         sendProgramDumpRequestToSynth(programNumber);
         sleepMs(DELAY_BETWEEN_MESSAGES);
         xpanderTone().setCurrentProgramNumber(programNumber); // [RQ-CTL-006]
+    }
+
+    // In multi mode, the program change of the single patch would select a multi
+    // patch. [RQ-CTL-006, RQ-MLT-013, RQ-MLT-017]
+    void XpanderController::synchronizeCurrentPatch()
+    {
+        if (!_multi.isActive())
+        {
+            sendProgramChangeAndGetSinglePatchFromSynth(currentProgramNumber());
+        }
+        else if (!_multi.isEdited())
+        {
+            _multi.selectPatch(_multi.currentNumber());
+        }
     }
 
     void XpanderController::increaseCurrentProgramNumber()

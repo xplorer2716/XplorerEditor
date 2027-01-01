@@ -28,8 +28,9 @@ namespace xplorer::app
         void initialise(const juce::String& commandLine) override;
         void shutdown() override;
         /// Every way of closing ends here: the button and the keys of the
-        /// window, File > Exit, and the system. Refused while a bank is sent.
-        /// [RQ-GUI-085]
+        /// window, File > Exit, and the system. Refused while a bank is sent, and
+        /// asked when edits of the multi patch would be lost.
+        /// [RQ-GUI-085, RQ-MLT-013]
         void systemRequestedQuit() override;
         void unhandledException(const std::exception* e, const juce::String& sourceFile, int lineNumber) override;
 
@@ -38,9 +39,14 @@ namespace xplorer::app
         // files of the user.
         [[nodiscard]] virtual std::unique_ptr<ProcessLog> makeLog();
         [[nodiscard]] virtual std::unique_ptr<Session> makeSession();
+        /// The application ends: every condition is met.
+        virtual void end() { quit(); }
         [[nodiscard]] juce::DocumentWindow* window() const { return _window.get(); }
 
     private:
+        void askToLoseMultiEdits();
+
+        bool _isAsking = false; ///< the question is shown [RQ-MLT-013]
         std::unique_ptr<ProcessLog> _log;
         std::unique_ptr<Session> _session; // before the window that shows it [RQ-VST-003]
         std::unique_ptr<juce::DocumentWindow> _window;

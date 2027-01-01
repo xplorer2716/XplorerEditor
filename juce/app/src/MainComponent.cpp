@@ -42,12 +42,15 @@ namespace xplorer::app
 
             void paintButton(juce::Graphics& g, bool isHovered, bool isDown) override
             {
+                // Muted as a whole, without hover. [RQ-MLT-021, RQ-DSN-032]
+                g.beginTransparencyLayer(isEnabled() ? 1.0F : tokens::component::disabledAlpha);
                 // Read at paint time, not cached: the accent is user-themeable and
                 // a live preview mutates the LookAndFeel in place. [ADR-JUC-020]
                 const auto* lookAndFeel = dynamic_cast<XplorerLookAndFeel*>(&getLookAndFeel());
                 const auto accent = lookAndFeel != nullptr ? lookAndFeel->ledColour()
                                                            : tokens::semantic::indicatorSynthIn;
-                paintShortcutButton(g, getLocalBounds().toFloat(), _icon, accent, isHovered, isDown);
+                paintShortcutButton(g, getLocalBounds().toFloat(), _icon, accent, isHovered && isEnabled(), isDown);
+                g.endTransparencyLayer();
             }
 
         private:
@@ -73,6 +76,21 @@ namespace xplorer::app
         // In a plugin only, which has no menu; not in the control table. [RQ-VST-018]
         constexpr const char* SHORTCUT_ID_SYNCHRONIZE = "btSynchronize";
         constexpr int ABOUT_MENU_ITEM_ID = 1;
+
+        // The command of each button, for the table of the modes. [RQ-MLT-021, ADR-MLT-002 (DEC-MLT-016)]
+        constexpr std::array SHORTCUT_COMMANDS{
+            std::pair{SHORTCUT_ID_PATCH_MINUS, MenuItem::PatchPrevious},
+            std::pair{SHORTCUT_ID_PATCH_PLUS, MenuItem::PatchNext},
+            std::pair{SHORTCUT_ID_PATCH_GOTO, MenuItem::PatchGoto},
+            std::pair{SHORTCUT_ID_PATCH_RANDOM, MenuItem::PatchRandomize},
+            std::pair{SHORTCUT_ID_PATCH_LOAD, MenuItem::FileOpen},
+            std::pair{SHORTCUT_ID_PATCH_SAVE, MenuItem::FileSave},
+            std::pair{SHORTCUT_ID_PATCH_STORE, MenuItem::PatchStore},
+            std::pair{SHORTCUT_ID_SETTINGS, MenuItem::ToolsSettings}};
+
+        // Time between two looks for an answer that does not come. [RQ-MLT-003]
+        constexpr int ANSWER_LOOK_MILLISECONDS = 200;
+        constexpr const char* MULTI_PATCH_TITLE = "Multi patch";
 
         // Titles of the two program-number dialogs, each shown from both a
         // shortcut button and a menu item. [RQ-QLT-005]
@@ -404,6 +422,7 @@ namespace xplorer::app
             if (mode == EditorMode::Multi)
             {
                 multi.enterMulti();
+                _multiAnswer.startTimer(ANSWER_LOOK_MILLISECONDS);
             }
             else
             {
@@ -438,6 +457,7 @@ namespace xplorer::app
     {
         if (_multiPanel != nullptr)
         {
+            _multiAnswer.startTimer(ANSWER_LOOK_MILLISECONDS); // a patch chosen on the panel is asked too
             _multiPanel->refresh();
             _vfd->showToneInfo();
         }
@@ -484,7 +504,134 @@ namespace xplorer::app
         }
         _multiPanel->refresh();
         _multiPanel->setVisible(isMulti);
+        showAvailableButtons();
         _vfd->showToneInfo();
+        if (isMulti)
+        {
+            _multiAnswer.startTimer(ANSWER_LOOK_MILLISECONDS);
+        }
+    }
+
+    // [RQ-MLT-021, ADR-MLT-002 (DEC-MLT-016)]
+    bool MainComponent::isAvailable(MenuItem item) const
+    {
+        return _shownMode == EditorMode::Single || isAvailableInMultiMode(item);
+    }
+
+    // [RQ-MLT-021, ADR-MLT-002 (DEC-MLT-016)]
+    void MainComponent::showAvailableButtons()
+    {
+        for (const auto& button : _shortcutButtons)
+        {
+            for (const auto& [id, command] : SHORTCUT_COMMANDS)
+            {
+                if (button->getName() == id)
+                {
+                    button->setEnabled(isAvailable(command));
+                }
+            }
+        }
+    }
+
+    // [RQ-GUI-021, RQ-MLT-003, RQ-MLT-021]
+    void MainComponent::stepPatch(int step)
+    {
+        if (_shownMode == EditorMode::Multi)
+        {
+            chooseMultiPatch(_controller.multi().currentNumber() + step);
+            return;
+        }
+        _session.run(
+            [&controller = _controller, step]
+            {
+                if (step > 0)
+                {
+                    controller.increaseCurrentProgramNumber();
+                }
+                else
+                {
+                    controller.decreaseCurrentProgramNumber();
+                }
+            });
+    }
+
+    // Nothing is sent before the answer. [RQ-MLT-003, RQ-MLT-013]
+    void MainComponent::chooseMultiPatch(int number)
+    {
+        if (!_controller.multi().isEdited())
+        {
+            selectMultiPatch(number);
+            return;
+        }
+        juce::AlertWindow::showOkCancelBox(
+            juce::MessageBoxIconType::QuestionIcon, MULTI_PATCH_TITLE,
+            "Multi patch " + juce::String(_controller.multi().currentNumber())
+                + " holds edits that are not stored. Loading a patch loses them.",
+            "Load", "Cancel", this,
+            juce::ModalCallbackFunction::create(
+                [window = juce::Component::SafePointer<MainComponent>(this), number](int result)
+                {
+                    if (result == MODAL_RESULT_FIRST_BUTTON && window != nullptr
+                        && window->_shownMode == EditorMode::Multi)
+                    {
+                        window->selectMultiPatch(number);
+                    }
+                }));
+    }
+
+    // Not during the reception of a bank, which would take the answer as its own.
+    // [RQ-MLT-003]
+    void MainComponent::selectMultiPatch(int number)
+    {
+        if (!_controller.isReceivingAllDataDump())
+        {
+            _controller.multi().selectPatch(number);
+            onMultiPatchChanged();
+        }
+    }
+
+    // [RQ-MLT-012]
+    void MainComponent::storeMultiPatch(int number)
+    {
+        tellMultiPatchIsRead(!_controller.isReceivingAllDataDump() && _controller.multi().store(number));
+    }
+
+    // [RQ-MLT-009]
+    void MainComponent::renameMultiPatch(const std::string& name)
+    {
+        tellMultiPatchIsRead(!_controller.isReceivingAllDataDump() && _controller.multi().rename(name));
+    }
+
+    // Else the values shown are not yet those of the patch. [RQ-MLT-009, RQ-MLT-012]
+    void MainComponent::tellMultiPatchIsRead(bool isDone)
+    {
+        if (isDone)
+        {
+            onMultiPatchChanged();
+            return;
+        }
+        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, MULTI_PATCH_TITLE,
+                                               "Patches are being read from the synthesizer: nothing was stored. Try again "
+                                               "once they are.");
+    }
+
+    // [RQ-MLT-003]
+    void MainComponent::lookForMissingAnswer()
+    {
+        auto& multi = _controller.multi();
+        if (multi.isLoading())
+        {
+            return; // looked for again
+        }
+        _multiAnswer.stopTimer();
+        if (multi.takeMissingAnswer())
+        {
+            juce::AlertWindow::showMessageBoxAsync(
+                juce::MessageBoxIconType::WarningIcon, MULTI_PATCH_TITLE,
+                "The synthesizer did not send multi patch " + juce::String(multi.currentNumber())
+                    + ": the values shown are still the former ones.\nCheck that it is on, its MIDI cables, and that "
+                      "SYSTEMX is selected in its MIDI ENABLES page.");
+        }
     }
 
     // [RQ-GUI-084]
@@ -665,10 +812,8 @@ namespace xplorer::app
 
         // 8 shortcut buttons using the reference GIF triples (normal/hover/down).
         // [RQ-GUI-021, RQ-GUI-031]
-        _shortcutActions[SHORTCUT_ID_PATCH_MINUS] = [this]
-        { _session.run([&controller = _controller] { controller.decreaseCurrentProgramNumber(); }); };
-        _shortcutActions[SHORTCUT_ID_PATCH_PLUS] = [this]
-        { _session.run([&controller = _controller] { controller.increaseCurrentProgramNumber(); }); };
+        _shortcutActions[SHORTCUT_ID_PATCH_MINUS] = [this] { stepPatch(-1); };
+        _shortcutActions[SHORTCUT_ID_PATCH_PLUS] = [this] { stepPatch(1); };
         // One implementation shared with the Patch menu item, like rename
         // already is. [RQ-QLT-005]
         _shortcutActions[SHORTCUT_ID_PATCH_GOTO] = [this] { showGotoPatchDialog(); };
@@ -1153,6 +1298,16 @@ namespace xplorer::app
                 addReferenceItem(menu, HelpAbout, "About...");
                 break;
         }
+        // The items of the View menu are not of this list. [RQ-MLT-021, ADR-MLT-002 (DEC-MLT-016)]
+        constexpr bool SUBMENUS_TOO = true;
+        for (juce::PopupMenu::MenuItemIterator each(menu, SUBMENUS_TOO); each.next();)
+        {
+            const auto item = static_cast<MenuItem>(each.getItem().itemID);
+            if (std::ranges::find(ALL_MENU_ITEMS, item) != ALL_MENU_ITEMS.end())
+            {
+                each.getItem().isEnabled = isAvailable(item);
+            }
+        }
         return menu;
     }
 
@@ -1292,12 +1447,26 @@ namespace xplorer::app
                            });
     }
 
+    // Each dialog acts in the mode it was opened in: the panel can change it
+    // meanwhile. [RQ-GUI-025, RQ-MLT-009]
     void MainComponent::showRenameDialogForCurrentTone()
     {
+        if (_shownMode == EditorMode::Multi)
+        {
+            showRenameDialog(_controller.multi().patch().name(),
+                             [window = juce::Component::SafePointer<MainComponent>(this)](const std::string& name)
+                             {
+                                 if (window != nullptr && window->_shownMode == EditorMode::Multi)
+                                 {
+                                     window->renameMultiPatch(name);
+                                 }
+                             });
+            return;
+        }
         showRenameDialog(_controller.toneName(),
                          [window = juce::Component::SafePointer<MainComponent>(this)](const std::string& name)
                          {
-                             if (window == nullptr)
+                             if (window == nullptr || window->_shownMode != EditorMode::Single)
                              {
                                  return; // closed by its host meanwhile [RQ-VST-003]
                              }
@@ -1314,12 +1483,26 @@ namespace xplorer::app
                          });
     }
 
+    // [RQ-GUI-025, RQ-MLT-003]
     void MainComponent::showGotoPatchDialog()
     {
+        if (_shownMode == EditorMode::Multi)
+        {
+            showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller.multi().currentNumber(),
+                                  [window = juce::Component::SafePointer<MainComponent>(this)](int number)
+                                  {
+                                      if (window != nullptr && window->_shownMode == EditorMode::Multi)
+                                      {
+                                          window->chooseMultiPatch(number);
+                                      }
+                                  });
+            return;
+        }
         showStoreOrGotoDialog(GOTO_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
                               [window = juce::Component::SafePointer<MainComponent>(this)](int program)
                               {
-                                  if (window != nullptr) // else closed by its host meanwhile [RQ-VST-003]
+                                  // else closed by its host meanwhile [RQ-VST-003]
+                                  if (window != nullptr && window->_shownMode == EditorMode::Single)
                                   {
                                       window->_session.run(
                                           [&controller = window->_controller, program]
@@ -1328,12 +1511,26 @@ namespace xplorer::app
                               });
     }
 
+    // [RQ-GUI-025, RQ-MLT-012]
     void MainComponent::showStorePatchDialog()
     {
+        if (_shownMode == EditorMode::Multi)
+        {
+            showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller.multi().currentNumber(),
+                                  [window = juce::Component::SafePointer<MainComponent>(this)](int number)
+                                  {
+                                      if (window != nullptr && window->_shownMode == EditorMode::Multi)
+                                      {
+                                          window->storeMultiPatch(number);
+                                      }
+                                  });
+            return;
+        }
         showStoreOrGotoDialog(STORE_PATCH_DIALOG_TITLE, _controller.currentProgramNumber(),
                               [window = juce::Component::SafePointer<MainComponent>(this)](int program)
                               {
-                                  if (window != nullptr) // else closed by its host meanwhile [RQ-VST-003]
+                                  // else closed by its host meanwhile [RQ-VST-003]
+                                  if (window != nullptr && window->_shownMode == EditorMode::Single)
                                   {
                                       window->_session.run([&controller = window->_controller, program]
                                                            { controller.storeSinglePatchToSynth(program); });
@@ -1381,6 +1578,11 @@ namespace xplorer::app
         if (_session.isBusy())
         {
             return; // a bank is being sent [RQ-GUI-084]
+        }
+        if (const auto item = static_cast<MenuItem>(selectedId);
+            std::ranges::find(ALL_MENU_ITEMS, item) != ALL_MENU_ITEMS.end() && !isAvailable(item))
+        {
+            return; // a keyboard shortcut [RQ-MLT-021]
         }
         // View menu, handled before the switch because its scale items are a
         // contiguous id range rather than individual cases. [RQ-SCL-002]
@@ -1662,6 +1864,12 @@ namespace xplorer::app
         switch (_controller.determineSysexFileType(path))
         {
             case model::SysexFileType::SingleTone:
+                if (!isAvailable(MenuItem::FileOpen)) // dropped on the window [RQ-MLT-021]
+                {
+                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon, "Load patch",
+                                                           "Select the SINGLE tab to load a single patch.");
+                    break;
+                }
                 _session.run([&controller = _controller, path] { controller.loadXplorerTone(path); }, // [RQ-CTL-001]
                              [](const std::string& reason)
                              {

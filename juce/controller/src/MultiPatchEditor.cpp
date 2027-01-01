@@ -170,6 +170,18 @@ namespace xplorer::controller
     }
 
     // [RQ-MLT-003]
+    bool MultiPatchEditor::takeMissingAnswer()
+    {
+        const std::lock_guard lock(_mutex);
+        if (!_awaited.has_value() || isWaitingForDump())
+        {
+            return false;
+        }
+        _awaited.reset();
+        return true;
+    }
+
+    // [RQ-MLT-003]
     bool MultiPatchEditor::isWaitingForDump() const
     {
         return _awaited.has_value() && Clock::now() < _awaited->until;

@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <thread>
 
 using namespace xplorer;
@@ -818,6 +820,49 @@ SCENARIO("Without the multi mode, the controller is as before", "[RQ-MLT-015][RQ
                 REQUIRE(sent.size() == 1);
                 CHECK(sent[0].toBytes() == std::vector<std::uint8_t>{0xF0, 0x10, 0x02, 0x00, 0x00, 0x07, 0xF7});
                 CHECK(f.controller.currentProgramNumber() == 7);
+            }
+        }
+    }
+}
+
+SCENARIO("A restoration of the memory keeps the multi mode", "[RQ-MLT-013][RQ-MLT-017][RQ-CTL-005]")
+{
+    for (const bool isEdited : {false, true})
+    {
+        GIVEN(std::string("the multi mode, ") + (isEdited ? "with" : "without") + " an edit not stored")
+        {
+            constexpr int EDITED = 20;
+            constexpr int RESTORED = 33;
+            Fixture f;
+            f.multi.enterMulti();
+            f.deliver();
+            if (isEdited)
+            {
+                f.multi.setValue(voiceSetting(1, "VOLUME"), EDITED);
+                f.deliver();
+            }
+            model::XpanderMultiPatch saved;
+            saved.setValue(voiceSetting(1, "VOLUME"), RESTORED);
+            const auto bytes = saved.toByteArray(DEFAULT_NUMBER);
+            const auto file = std::filesystem::temp_directory_path() / "xpl_multi_restore.syx";
+            std::ofstream(file, std::ios::binary)
+                .write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+
+            WHEN("a bank is restored")
+            {
+                f.controller.restoreAllDataDumpToSynth(file.string(), [](int, int) { /* not looked at */ });
+                f.deliver();
+                std::filesystem::remove(file);
+
+                THEN("the multi patch is read again, unless an edit would be lost")
+                {
+                    CHECK(f.multi.isActive());
+                    CHECK(f.xpander.isMulti());
+                    CHECK(f.xpander.number == DEFAULT_NUMBER);
+                    CHECK(f.multi.patch().value(voiceSetting(1, "VOLUME")) == (isEdited ? EDITED : RESTORED));
+                    CHECK(f.xpander.edited.value(voiceSetting(1, "VOLUME")) == (isEdited ? EDITED : RESTORED));
+                    CHECK(f.multi.isEdited() == isEdited);
+                }
             }
         }
     }
