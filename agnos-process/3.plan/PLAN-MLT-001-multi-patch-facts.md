@@ -4,7 +4,7 @@
 Gathers what the documents say about the multi patches, before any requirement on their edition.
 
 ## References
-- **Requirements**: RQ-IDX-001, RQ-IDX-010, RQ-IDX-012 to RQ-IDX-016, RQ-TST-010
+- **Requirements**: RQ-IDX-001, RQ-IDX-010, RQ-IDX-012 to RQ-IDX-016, RQ-TST-010, RQ-TST-011
 - **ADRs**: ADR-IDX-001
 
 ---
@@ -109,15 +109,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 
 ### TASK-MLT-008: Check the messages received by the Xpander
 - **Tier**: M
-- **Status**: Not Started
-- **Description**: Request of one multi patch, remote edition, store, dump written then read back.
-- **Requirement refs**: RQ-TST-010
+- **Status**: In Progress
+- **Description**: Program that sends the messages of the multi mode to the Xpander and reads what its memory then holds: request of one multi patch, dump, remote edition in three ways, patch of a voice, store.
+- **Requirement refs**: RQ-TST-011
 - **ADR refs**: None
 - **Acceptance Criteria**: Given the memory saved, When a multi patch is edited and written in M99, Then the patch read back holds the values sent, And M99 is put back at the end.
 - **Dependencies**: TASK-MLT-007
 - **Assignee**: AI, Human (instrument)
-- **Verification**: -
-- **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01.
+- **Verification**: Program: 9 tests passed on a simulated Xpander, none skipped; on a MIDI loop without synthesizer, it stops before any write. Trial on the Xpander: to do.
+- **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01. Single patch 99 is written only to repair it, if a store replaced it.
 
 ### TASK-MLT-011: Index the measures on the Xpander
 - **Tier**: M

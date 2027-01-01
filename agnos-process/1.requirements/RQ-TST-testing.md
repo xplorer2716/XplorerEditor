@@ -79,3 +79,13 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 - **Priority**: Must
 - **Acceptance Criteria**: Given a page selected on the front panel, When a control is turned, Then the report shows, under this page, the control, its movement and its value.
 - **Dependencies**: RQ-IDX-015
+
+### RQ-TST-011: Check of multi mode messages accepted by the Xpander
+- **Category**: Functional
+- **EARS Type**: Event-driven
+- **Statement**: WHEN the owner starts the check, the check program SHALL send the messages of the multi mode to a real Xpander and report, for each one, what the memory then holds.
+- **Protection of the synthesizer**: the whole memory is saved first, and nothing is written without a complete file; only multi patch 99 is written; MULTI is sent before each store, and single patch 99 is read after it: if it changed, the program stops; multi patch 99, and single patch 99 if it changed, are put back at the end, error or not; the whole memory is then read again and compared.
+- **Rationale**: what the Xpander sends is measured (FACT-MSR-040 to FACT-MSR-053); what it accepts is only documented (FACT-MID-068 to FACT-MID-079). A store with a voice selected replaces a single patch (FACT-MSR-045).
+- **Priority**: Must
+- **Acceptance Criteria**: Given a complete save, When the check ends, Then each message has a result, And the memory equals the saved one. Given an incomplete save, When the check starts, Then nothing is written.
+- **Dependencies**: RQ-TST-010

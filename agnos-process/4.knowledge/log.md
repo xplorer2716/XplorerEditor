@@ -27,3 +27,7 @@ Pan, CV/MIDI and vibrato confirmed; the + and - keys stay open. Procedure correc
 
 ## [2027-01-01] ingest | Second witness patch
 Zone modes, pan 6 and 7, waves: FACT-MSR-053. The 58 values of the dump of the Xpander are all measured. Left: what it accepts, and the + and - keys.
+
+## [2027-01-01] ingest | Store of a multi patch
+The owner confirms the gesture: in multi mode, STORE then the number of the multi patch, as in the procedure. The order of the + and - keys is not remembered: the
+check program sends one of the two messages and asks for the number shown.
