@@ -130,3 +130,15 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Assignee**: AI
 - **Verification**: 8 new facts, 594 unchanged, 0 retired; second run: same bytes. 43 generator tests and 14 search tests passed, none skipped.
 - **Assumptions**: Only the behaviour of the instrument is a fact; the results of the plugin and the probable causes stay knowledge. The pedal trial is left out: its cause is unknown.
+
+### TASK-MLT-028: Index the Matrix-12 manual
+- **Tier**: M
+- **Status**: Done
+- **Description**: Declares the owner's manual of the Matrix-12 as the source `MTX` and brings what it settles into the knowledge pages.
+- **Requirement refs**: RQ-IDX-001, RQ-IDX-013, RQ-IDX-014, RQ-IDX-016
+- **ADR refs**: ADR-IDX-001
+- **Acceptance Criteria**: Given the manual declared, When the facts on the multi patches are searched, Then those of the Matrix-12 are found with their reliability.
+- **Dependencies**: TASK-MLT-006
+- **Assignee**: AI
+- **Verification**: Index built with exit code 0: 940 new facts, 0 changed, 0 retired. The owner decided its publication, as for the manual of the Xpander; the rights field tells the notice of the manufacturer.
+- **Assumptions**: None

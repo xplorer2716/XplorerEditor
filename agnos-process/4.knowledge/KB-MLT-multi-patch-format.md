@@ -34,7 +34,7 @@ settle the structure of FACT-XSH-089, which is `ASSUMED` and wrong on two points
 | 50-57 | Name, 8 characters | ASCII 32 to 95 | measured |
 
 ## Differences with FACT-XSH-089
-- `detune[6]` has no place: the vibrato follows the pan at once. Page 106 "Detune" (FACT-MID-146) stays unexplained.
+- `detune[6]` has no place: the vibrato follows the pan at once. Page 106 "Detune" (FACT-MID-146) is that of the Matrix-12 (FACT-MTX-484).
 - The single patches and the name are there; the structure does not have them.
 
 ## Patches never programmed

@@ -45,6 +45,15 @@
     "reliability": "measured"
   },
   {
+    "tri": "MTX",
+    "title": "Oberheim Matrix-12 Owner's Manual, text reviewed against two scans",
+    "paths": ["OberheimMatrix12-OwnerManual/*.md", "OberheimMatrix12-OwnerManual/images/*", "OberheimMatrix12-OwnerManual/figures/*"],
+    "origin": "Oberheim Matrix-12 Owner's Manual, first edition, September 1986, part no. 950039, text by David M. Bertovic; transcription given by the owner of the project",
+    "rights": "Document of the manufacturer, ECC Development Corporation, 1986, all rights reserved, reproduction prohibited without written permission; publication here decided by the owner of the project on 2027-01-01",
+    "public": true,
+    "reliability": "documented"
+  },
+  {
     "tri": "GFM",
     "title": "Screens of the GForce plugin that simulates a Matrix-12: examples of presentation, not an editor",
     "paths": ["GForceM12Vst/*"],

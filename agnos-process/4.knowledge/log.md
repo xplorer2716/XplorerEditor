@@ -64,3 +64,6 @@ The owner doubts that the page shown is the cause. The backup names this patch R
 
 ## [2027-01-01] check | Single patch 00, correction
 The name OBERHEIM was right: the Xpander holds it, and the backup, older, holds RHODES. The entry above was wrong on this point. Single patch 97 changed by one value during a check, cause unknown.
+
+## [2027-01-01] ingest | Owner's manual of the Matrix-12
+Source MTX. Settled: detune of each voice and its range, transpose down to -36, pan OFF. Still unknown: its dump.

@@ -25,7 +25,7 @@ to FACT-OWM-156). It does not hold the sounds.
 - First version: choose the single patch of each voice, without editing its sound.
 - On a Matrix-12, the MULTI tab is disabled at first; its layout is prepared for 12 voices and 6 zones.
 - Default multi patch number in the settings; renaming as for a single patch; multi patch files later.
-- The manual of the Matrix-12 is being converted by the owner in a separate repository.
+- The manual of the Matrix-12 is a source, `MTX`, published by decision of the owner.
 
 ## Proposed, not decided
 - A single patch is shared by all the multi patches that use it.

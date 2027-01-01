@@ -32,7 +32,7 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 | 99, 100, 101, 102 | Zone, its input, limits, mode | FACT-MID-139 to FACT-MID-142 |
 | 103, 104 | Volume, VIB | FACT-MID-143, FACT-MID-144 |
 | 105 | MISC, before Name; listed for the Matrix-12 only | FACT-MSR-041 |
-| 106 | Detune: no place in the dump, unexplained | FACT-MID-146 |
+| 106 | Detune: no place in the dump of the Xpander; a page of the Matrix-12 | FACT-MID-146, FACT-MTX-484 |
 
 ## Consequences for an editor, deduced
 - A dump reads and writes the **memory**, not the edit buffer (FACT-MID-068, FACT-MID-069). Measured for a single patch: a dump alone
