@@ -52,3 +52,6 @@ Xplorer still follows the panel (FACT-MSR-073): ECHO can stay off.
 
 ## [2027-01-01] query | Choices of the owner for the editor
 Two tabs tied to the mode of the Xpander, plugin later: see the [overview](KB-MLT-overview.md). Check of the wiki at the end of the session done.
+
+## [2027-01-01] ingest | Requirements of the multi editor
+Choices of the owner and nature of the example screens added to the [overview](KB-MLT-overview.md); requirements written, RQ-MLT-001 to RQ-MLT-020.

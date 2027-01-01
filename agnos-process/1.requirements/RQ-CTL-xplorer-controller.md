@@ -64,7 +64,7 @@ When the synth sends modulation-edit SysEx, the controller shall apply the comma
 
 ### RQ-CTL-026: Multi-patch dump ignored
 
-When a multi-patch dump is detected, the controller shall ignore it without corrupting the edited tone (multi mode is out of scope, tracked as future work).
+When a multi-patch dump is detected, the controller shall ignore it without corrupting the edited tone. Applies to the plugin, and to the application outside the MULTI tab; in that tab, RQ-MLT-003 and RQ-MLT-014 apply.
 
 ### RQ-CTL-027: MIDI-activity event
 
