@@ -58,3 +58,15 @@ Port of the fact engine of SuperJX, adapted to the Xpander and to a public repos
 - **Assignee**: AI
 - **Verification**: 2 new tests, failing before the code and passing after; the 45 tests of the generator pass, none skipped. Generator: exit code 0, 668 facts unchanged, none from the 9 local files; `git status` no longer shows them.
 - **Assumptions**: The owner asked that these files leave source control; the `local` mark is the means chosen for it.
+
+### TASK-IDX-005: Define a measured fact
+- **Tier**: S
+- **Status**: Done
+- **Description**: Adds to the project rules what a `measured` fact must name.
+- **Requirement refs**: RQ-IDX-015
+- **ADR refs**: None
+- **Acceptance Criteria**: Given a fact marked `measured`, When it is read, Then its trial is named.
+- **Dependencies**: None
+- **Assignee**: AI
+- **Verification**: N/A (Tier S)
+- **Assumptions**: None
