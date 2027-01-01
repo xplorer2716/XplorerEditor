@@ -148,13 +148,14 @@ class Link:
     def __init__(self, send, poll, sleep=time.sleep, clock=time.monotonic, log=lambda sign, seconds, message: None):
         self._send, self._poll, self._sleep, self._clock, self._log = send, poll, sleep, clock, log
         self._start = clock()
+        self.delay = DELAY_SECONDS  # changed by check_multi_editor.py
 
     def send(self, *messages):
         """RQ-TST-011: send, then leave time to the synthesizer."""
         for message in messages:
             self._log(">", self._clock() - self._start, message)
             self._send(message)
-            self._sleep(DELAY_SECONDS)
+            self._sleep(self.delay)
 
     def receive(self):
         """RQ-TST-011: messages received since the last call."""
@@ -303,14 +304,14 @@ def patch_name(key):
     return f"{'M' if key[0] == MULTI else 'S'}{key[1]:02d}"
 
 
-def check(link, save, ask, channel=1):
-    """RQ-TST-011: save, check, put back, compare; return the lines of the report."""
+def check(link, save, ask, channel=1, session_class=Session):
+    """RQ-TST-011, RQ-TST-012: save, check, put back, compare; return the lines of the report."""
     memory = link.memory()
     size = sum(len(message) for message in memory.values())
     if len(memory) != MEMORY_PATCHES or size != MEMORY_BYTES:
         raise CheckStopped(f"memory not complete: {len(memory)} patches, {size} bytes. Nothing was written")
     save(b"".join(memory[key] for key in sorted(memory)))
-    session = Session(link, memory, channel)
+    session = session_class(link, memory, channel)
     results = []
     try:
         session.run(results, ask)
@@ -325,9 +326,9 @@ def check(link, save, ask, channel=1):
     return results
 
 
-def main():
-    """RQ-TST-011: command line, real ports."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(session_class=Session, description=__doc__, title="Check of the multi mode messages accepted by the Xpander"):
+    """RQ-TST-011, RQ-TST-012: command line, real ports."""
+    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--folder", required=True, type=pathlib.Path)
@@ -353,11 +354,11 @@ def main():
                     lambda: [bytes(message.bytes()) for message in source.iter_pending()], log=log)
         print("Saving the whole memory, then checking, then saving again. Do not touch the Xpander.", flush=True)
         try:
-            results = check(link, (options.folder / "memory-before.syx").write_bytes, input, options.channel)
+            results = check(link, (options.folder / "memory-before.syx").write_bytes, input, options.channel, session_class)
         except CheckStopped as error:
             print(f"STOPPED: {error}")
             return 1
-    report = "\n".join(["# Check of the multi mode messages accepted by the Xpander", "", *results, ""])
+    report = "\n".join([f"# {title}", "", *results, ""])
     (options.folder / "report.md").write_text(report, encoding="utf-8")
     print(report)
     return 0

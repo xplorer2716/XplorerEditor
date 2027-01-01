@@ -61,14 +61,14 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 
 ### TASK-MLT-016: Try the mode messages on the Xpander
 - **Tier**: M
-- **Status**: Not Started
+- **Status**: In Progress
 - **Description**: Extends the check program with what the decisions suppose: SINGLE then MULTI from each mode, selection of the same number by MIDI, sequences and edits at 50 ms, zone limit 0.
-- **Requirement refs**: RQ-TST-011, RQ-MLT-003, RQ-MLT-009, RQ-MLT-018
+- **Requirement refs**: RQ-TST-012, RQ-MLT-003, RQ-MLT-009, RQ-MLT-018
 - **ADR refs**: ADR-MLT-001 (DEC-MLT-006, DEC-MLT-007, DEC-MLT-008)
 - **Acceptance Criteria**: Given the Xpander of the owner, When the check runs, Then each point is measured and recorded as a fact, and multi patch 99 is put back.
 - **Dependencies**: TASK-MLT-015
 - **Assignee**: AI, run with the owner
-- **Verification**: -
+- **Verification**: Program ready, `check_multi_editor.py`: 9 tests on a simulated Xpander, and the 25 of the former tools, pass, none skipped. Run on the real Xpander: to do with the owner.
 - **Assumptions**: -
 
 ### TASK-MLT-017: Add the multi patch model
