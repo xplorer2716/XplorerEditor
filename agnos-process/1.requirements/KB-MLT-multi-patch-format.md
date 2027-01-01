@@ -3,7 +3,7 @@
 State on 2027-01-01. No requirement yet: this sheet prepares them. It corrects the structure of FACT-XSH-089, which is `ASSUMED`.
 
 ## Sources
-- Two full backups of the Xpander of the owner, 2026-12-30 and 2027-01-01, kept out of the repository. Each holds 100 single and 100 multi patches.
+- Two full backups of the Xpander of the owner, 2026-12-30, kept out of the repository, and 2027-01-01, FACT-BKP-001. Each holds 100 single and 100 multi patches.
 - Owner's manual: FACT-OWM-144 to FACT-OWM-157, FACT-OWM-089. Structure in comments: FACT-XSH-089. Page numbers: FACT-MID-082.
 
 ## Message

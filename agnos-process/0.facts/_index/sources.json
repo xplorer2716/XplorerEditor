@@ -25,5 +25,14 @@
     "rights": "Document of the manufacturer, no licence known; publication here decided by the owner of the project on 2027-01-01",
     "public": true,
     "reliability": "documented"
+  },
+  {
+    "tri": "BKP",
+    "title": "Full backup of the Xpander of the owner: 100 single and 100 multi patches",
+    "paths": ["patch/backup-all-data.syx"],
+    "origin": "Full backup of the owner's Xpander, file dated 2027-01-01, given by the owner of the project",
+    "rights": "Patches of the owner of the project; publication here decided by the owner on 2027-01-01",
+    "public": true,
+    "reliability": "dumps"
   }
 ]
