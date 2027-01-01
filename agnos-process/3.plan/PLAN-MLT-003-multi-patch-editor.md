@@ -80,7 +80,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Acceptance Criteria**: those of RQ-MLT-014, with the two witness patches and the 100 patches of FACT-BKP-001
 - **Dependencies**: TASK-MLT-015
 - **Assignee**: AI
-- **Verification**: 11 new scenarios, written first: the 102 real dumps come back byte for byte, the values of the two witness patches are those noted, values out of range are told and kept, 6 kinds of wrong dumps are refused. Headless suite on Windows, Debug: 171 tests pass, none skipped; no warning.
+- **Verification**: 10 new scenarios, written with or before the code: the 102 real dumps come back byte for byte, the values of the two witness patches are those noted, values out of range are told and kept, 6 kinds of wrong dumps are refused. Headless suite on Windows, Debug: 171 tests pass, none skipped; no warning.
 - **Assumptions**: A new patch plays every voice on zone 1. A character that the Xpander does not have becomes a space. The single patch of a voice is a setting without page, whose sending comes with TASK-MLT-018.
 
 ### TASK-MLT-018: Send the multi edits
