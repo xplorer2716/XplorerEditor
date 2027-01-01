@@ -1204,8 +1204,8 @@ TASK-MLT-024|158-169|Not Started|Build the zone screen
 TASK-MLT-025|170-181|Not Started|Adapt the commands to the mode
 TASK-MLT-026|182-192|Not Started|Validate the multi editor
 @agnos-process/3.plan/PLAN-MLT-004-single-patch-00-dump.md
-PLAN-MLT-004|1-31||Single patch 00 dump
-TASK-MLT-027|15-31|Not Started|Explain the unstable single patch 00
+PLAN-MLT-004|1-32||Single patch 00 dump
+TASK-MLT-027|15-32|Not Started|Explain the unstable single patch 00
 @agnos-process/3.plan/PLAN-QLT-001-named-constants-and-menu-identity.md
 PLAN-QLT-001|1-154||Named Constants and Single-Source Menu Identity
 TASK-QLT-001|40-58|Done|Menu identity header and its invariant tests

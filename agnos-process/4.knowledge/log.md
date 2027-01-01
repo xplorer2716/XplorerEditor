@@ -61,3 +61,6 @@ Two trials of the owner: FACT-MSR-074, FACT-MSR-075. Overview and messages pages
 
 ## [2027-01-01] check | Single patch 00
 The owner doubts that the page shown is the cause. The backup names this patch RHODES, not OBERHEIM as written before. To be debugged apart, TASK-MLT-027.
+
+## [2027-01-01] check | Single patch 00, correction
+The name OBERHEIM was right: the Xpander holds it, and the backup, older, holds RHODES. The entry above was wrong on this point. Single patch 97 changed by one value during a check, cause unknown.
