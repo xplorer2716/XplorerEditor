@@ -4,10 +4,13 @@
 The whole memory is saved first. Only multi patch 99 is written, then put back.
 
     python check_multi.py --input "<port>" --output "<port>" --folder <new folder>
+
+Without any argument, the ports are asked, and the report goes into a new folder beside the program.
 """
 import argparse
 import dataclasses
 import pathlib
+import platform
 import sys
 import time
 
@@ -298,6 +301,24 @@ class Session:
         if self.link.program(SINGLE, TEST_PROGRAM) not in (None, self.memory[SINGLE, TEST_PROGRAM]):
             self.link.send(self.memory[SINGLE, TEST_PROGRAM])
 
+    def repair(self, found):
+        """RQ-TST-012: patches that differ from the saved ones, each read again alone to be sure, then put back.
+        Return what was changed, as text; a patch that was only badly received is not written."""
+        lines = []
+        for key in sorted(self.memory):
+            if found.get(key) == self.memory[key]:
+                continue
+            again = self.link.program(*key)
+            if again is None or again == self.memory[key]:
+                lines.append(f"{patch_name(key)} badly received, not changed")
+                continue
+            saved, changed = values_of(self.memory[key]), values_of(again)
+            places = [(i, a, b) for i, (a, b) in enumerate(zip(saved, changed)) if a != b]
+            self.link.send(self.memory[key])
+            state = "put back" if self.link.program(*key) == self.memory[key] else "NOT PUT BACK"
+            lines.append(f"{patch_name(key)} CHANGED (place, before, after): {places}, {state}")
+        return lines
+
 
 def patch_name(key):
     """RQ-TST-011: S00 to S99, M00 to M99."""
@@ -319,11 +340,32 @@ def check(link, save, ask, channel=1, session_class=Session):
         results.append(f"- STOPPED: {type(error).__name__} {error}")
     finally:
         session.restore()
-    after = link.memory()
-    different = [patch_name(key) for key in sorted(memory) if after.get(key) != memory[key]]
-    results.append("- Memory at the end: " + (f"DIFFERENT for {', '.join(different)}" if different
-                                              else "equal to the saved one"))
+    different = session.repair(link.memory())
+    results.append("- Memory at the end: " + ("; ".join(different) or "equal to the saved one"))
     return results
+
+
+def choose(title, names, ask):
+    """RQ-TST-012: one of the ports, by its number."""
+    print(f"\n{title}:")
+    for number, name in enumerate(names, 1):
+        print(f"  {number}. {name}")
+    while True:
+        answer = ask("Number: ").strip()
+        if answer.isdigit() and 1 <= int(answer) <= len(names):
+            return names[int(answer) - 1]
+
+
+def ask_arguments(inputs, outputs, ask):
+    """RQ-TST-012: command line made from the answers, for a computer without Python."""
+    if not inputs or not outputs:
+        raise CheckStopped("no MIDI port on this computer")
+    source = choose("MIDI input, where the Xpander sends", inputs, ask)
+    target = choose("MIDI output, to the Xpander", outputs, ask)
+    channel = ask("MIDI channel of the Xpander, 1 to 16 (Enter for 1): ").strip() or "1"
+    beside = pathlib.Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+    folder = beside / time.strftime("xpander-check-%Y%m%d-%H%M%S")
+    return ["--input", source, "--output", target, "--channel", channel, "--folder", str(folder)]
 
 
 def main(session_class=Session, description=__doc__, title="Check of the multi mode messages accepted by the Xpander"):
@@ -333,9 +375,10 @@ def main(session_class=Session, description=__doc__, title="Check of the multi m
     parser.add_argument("--output", required=True)
     parser.add_argument("--folder", required=True, type=pathlib.Path)
     parser.add_argument("--channel", type=int, default=1, choices=range(1, 17), metavar="1-16")
-    options = parser.parse_args()
-
     import mido
+    arguments = sys.argv[1:] or ask_arguments(mido.get_input_names(), mido.get_output_names(), input)
+    options = parser.parse_args(arguments)
+
     for name, known in ((options.input, mido.get_input_names()), (options.output, mido.get_output_names())):
         if name not in known:
             parser.error(f"unknown port \"{name}\". Ports: {', '.join(known)}")
@@ -358,7 +401,7 @@ def main(session_class=Session, description=__doc__, title="Check of the multi m
         except CheckStopped as error:
             print(f"STOPPED: {error}")
             return 1
-    report = "\n".join([f"# {title}", "", *results, ""])
+    report = "\n".join([f"# {title}", "", f"Computer: {platform.platform()}", "", *results, ""])
     (options.folder / "report.md").write_text(report, encoding="utf-8")
     print(report)
     return 0

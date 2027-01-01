@@ -18,7 +18,7 @@ class TimedXpander(FakeXpander):
 
     def __init__(self, **faults):
         super().__init__(**faults)
-        self.page_before, self.page_time = self.page, -1.0
+        self.page_before, self.page_time, self.voice_time = self.page, -1.0, -1.0
 
     def send(self, message):
         """RQ-TST-012: notes when the page changes."""
@@ -30,6 +30,10 @@ class TimedXpander(FakeXpander):
         """RQ-TST-012: some faults of the modes."""
         if bits == ck.BUTTON_SINGLE and self.faults.get("loses_edits"):
             self.edited = list(self.memory[1, self.program])
+        if bits >= ck.BUTTON_VOICE_1:
+            if self.now - self.voice_time < self.faults.get("damages", 0.0):
+                self.memory[0, 97][74] = 73
+            self.voice_time = self.now
         super().press(bits)
 
     def change_program(self, number):
@@ -106,6 +110,22 @@ class EditorCheckTests(unittest.TestCase):
         # Given an Xpander whose lowest limit is 1, When checked, Then the line of the limits says it
         self.assertIn("Zone limits 0 and 127: WRONG (place, wanted, found): [(35, 0, 1)]", run(TimedXpander(lowest_limit=1)))
 
+    def test_patch_changed_by_the_xpander_is_named_and_put_back(self):
+        # Given an Xpander that damages single patch 97 when the patches of the voices change fast, When checked, Then the
+        # group is named and the patch is back
+        synth = TimedXpander(damages=0.18)
+        before = {key: list(value) for key, value in synth.memory.items()}
+        text = run(synth)
+        self.assertIn("Memory after the voices at 100 ms: equal", text)
+        self.assertIn("Memory after the voices at 50 ms: S97 CHANGED (place, before, after): [(74, 97, 73)], put back", text)
+        self.assertIn("Memory at the end: equal", text)
+        self.assertEqual(before, synth.memory)
+
+    def test_ports_are_asked_without_argument(self):
+        # Given the answers 2, a wrong one, 1 and no channel, When asked, Then the command line holds these ports
+        answers = iter(["2", "9", "1", ""])
+        arguments = ck.ask_arguments(["in A", "in B"], ["out A"], lambda question: next(answers))
+        self.assertEqual(["--input", "in B", "--output", "out A", "--channel", "1", "--folder"], arguments[:7])
     def test_store_outside_the_multi_mode_stops(self):
         # Given an Xpander that ignores MULTI, When a store writes single patch 99, Then it stops and puts it back
         synth = TimedXpander(multi_ignored=True)

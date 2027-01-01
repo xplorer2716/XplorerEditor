@@ -5,6 +5,8 @@ Same protection as check_multi.py: the whole memory is saved first, only multi p
 Close Xplorer before, and do not touch the Xpander, except to answer the question asked.
 
     python check_multi_editor.py --input "<port>" --output "<port>" --folder <new folder>
+
+Without any argument, the ports are asked. The whole memory is compared after each group of steps.
 """
 import sys
 
@@ -175,19 +177,41 @@ class EditorSession(ck.Session):
         self.select(ck.TEST_PROGRAM)
         return f"- Edited single patch left in comparison after SINGLE, MULTI, SINGLE: {shown or 'not read'}"
 
+    def compare(self, results, steps):
+        """RQ-TST-012: whole memory after a group of steps, to know which one changes a patch; put back at once."""
+        self.link.send(self.memory[ck.MULTI, ck.TEST_PROGRAM])
+        changed = self.repair(self.link.memory())
+        results.append(f"- Memory after {steps}: {'; '.join(changed) or 'equal to the saved one'}")
+        print(results[-1][2:], flush=True)
+
     def run(self, results, ask):
         """RQ-TST-012: all the steps, in order."""
         if self.link.program(ck.MULTI, ck.TEST_PROGRAM) != self.memory[ck.MULTI, ck.TEST_PROGRAM]:
             raise ck.CheckStopped("one multi patch cannot be read, so nothing is written")
         results.append(self.check_mode_change())
+        self.compare(results, "the change of mode")
         for name, buttons, edited in (("SINGLE", (ck.BUTTON_SINGLE,), False), ("MULTI", (), False),
                                       ("MULTI with an edit", (), True), ("voice 1 selected", (ck.BUTTON_VOICE_1,), False)):
             results.append(self.check_entry(name, buttons, edited))
+        self.compare(results, "the entries")
         results += [self.check_known_entry(), self.check_same_number(), self.check_dump_then_select(), self.check_limits()]
-        results += [self.check_voices(delay) for delay in SEQUENCE_DELAYS for _ in range(RUNS)]
-        results += [self.check_hundred_edits(delay) for delay in DELAYS]
+        self.compare(results, "the selections and the limits")
+        for delay in SEQUENCE_DELAYS:
+            results += [self.check_voices(delay) for _ in range(RUNS)]
+            self.compare(results, f"the voices at {delay * 1000:.0f} ms")
+        for delay in DELAYS:
+            results.append(self.check_hundred_edits(delay))
+            self.compare(results, f"the edits at {delay * 1000:.0f} ms")
         results.append(self.check_single_comparison(ask))
 
 
 if __name__ == "__main__":
-    sys.exit(ck.main(EditorSession, __doc__, "Check on the Xpander of what the multi editor supposes"))
+    asked = len(sys.argv) == 1
+    try:
+        code = ck.main(EditorSession, __doc__, "Check on the Xpander of what the multi editor supposes")
+    except (ck.CheckStopped, OSError) as error:
+        code = f"STOPPED: {error}"
+        print(code)
+    if asked:
+        input("\nPress Enter to close.")  # the window of a program started by a double click closes at once
+    sys.exit(code)

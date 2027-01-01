@@ -428,7 +428,7 @@ RQ-SET-007|28-32||Per-block colour overrides
 RQ-SET-006|33-36||Import of the .NET settings
 RQ-SET-008|37-40||Diagnostic-logging settings
 @agnos-process/1.requirements/RQ-TST-testing.md
-FTR-TST-001|1-102||Testing & Verification
+FTR-TST-001|1-103||Testing & Verification
 RQ-TST-001|3-6||Unit tests for every non-UI layer
 RQ-TST-002|7-10||Serialization round-trip tests
 RQ-TST-003|11-14||Bit-exact SysEx tests
@@ -440,7 +440,7 @@ RQ-TST-008|31-34||No test weakened to pass
 RQ-TST-009|35-73||Validation of the VST3 work on a real Xpander
 RQ-TST-010|74-82||Capture of synthesizer messages
 RQ-TST-011|83-92||Check of multi mode messages accepted by the Xpander
-RQ-TST-012|93-102||Check of multi editor assumptions
+RQ-TST-012|93-103||Check of multi editor assumptions
 @agnos-process/2.architecture/ADR-ABT-001-sbom-driven-dependency-disclosure.md
 ADR-ABT-001|1-197|Accepted — implemented and shipping. Flipped from `Proposed` in a documentation-hygiene|SBOM-Driven Dependency Disclosure (SPDX, Read at Run Time)
 DEC-ABT-001|55-65||The dependency list is a build artifact read at run time, never source code

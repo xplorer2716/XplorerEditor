@@ -95,7 +95,8 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 - **EARS Type**: Event-driven
 - **Statement**: WHEN the owner starts the check, the check program SHALL try on a real Xpander what the decisions of the multi editor suppose, and report for each point what the memory then holds.
 - **Points**: entry in multi mode from each mode, edits kept between the modes, same number selected again, dump then selection, single patch of each voice at 100 and 50 ms, 100 edits that change page each time at 100, 50 and 30 ms, zone limits 0 and 127, single patch left in comparison.
-- **Protection of the synthesizer**: that of RQ-TST-011. One edit is made on single patch 99, never stored.
+- **Protection of the synthesizer**: that of RQ-TST-011. One edit is made on single patch 99, never stored. The whole memory is also compared after each group of points; a patch that changed is read again, named with its group, and put back at once.
+- **Without Python**: the program can be made into a single file for Windows, which asks for the ports and the channel (owner, 2027-01-01: a run outside the virtual machine).
 - **Rationale**: these points carry ADR-MLT-001 and were seen on the panel only, or not at all.
 - **Priority**: Must
 - **Acceptance Criteria**: Given a complete save, When the check ends, Then each point has a result, And the memory equals the saved one. Given an incomplete save, When the check starts, Then nothing is written.

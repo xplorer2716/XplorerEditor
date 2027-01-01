@@ -68,7 +68,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. Two 
 - **Acceptance Criteria**: Given the Xpander of the owner, When the check runs, Then each point is measured and recorded as a fact, and multi patch 99 is put back.
 - **Dependencies**: TASK-MLT-015
 - **Assignee**: AI, run with the owner
-- **Verification**: Program ready, `check_multi_editor.py`: 9 tests on a simulated Xpander, and the 25 of the former tools, pass, none skipped. Run on the real Xpander: to do with the owner.
+- **Verification**: Program ready, `check_multi_editor.py`: 9 tests on a simulated Xpander, and the 25 of the former tools, pass, none skipped. First run on the real Xpander, virtual machine: every point right at 100 ms; the patches of the voices wrong at 50 ms, the 100 edits right at 50 ms and wrong at 30 ms. Single patch 97 changed by one value (place 74, 0 to 73) though no message named it: cause unknown. The program now tells after which group a patch changes; second run to do outside the virtual machine.
 - **Assumptions**: -
 
 ### TASK-MLT-017: Add the multi patch model
