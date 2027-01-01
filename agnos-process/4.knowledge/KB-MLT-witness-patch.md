@@ -13,12 +13,13 @@ One multi patch where every value differs, set while the messages are recorded (
 1. Xpander on, SYSTEMX enabled, its MIDI output connected to the computer. Xplorer closed: it would hold the port.
 2. `python juce/tools/capture_midi/capture_midi.py ports`, then
    `python juce/tools/capture_midi/capture_midi.py capture --input "<port>" --output <file>.txt`. It sends nothing.
-3. Press MULTI, choose M01, then set the pages below **in this order**, one control at a time, from left to right.
+3. Press MULTI, choose the multi patch, then set the pages below, one control at a time, from left to right.
 4. If a value is already right, move it away and back: no movement, no message.
-5. Store in M01, then Ctrl+C.
-6. Full backup with Xplorer.
+5. **Press MULTI.** No voice may stay selected: STORE would replace a single patch instead of writing the multi patch (FACT-MSR-045).
+6. STORE, then the number of the multi patch.
+7. Ctrl+C, then full backup with Xplorer.
 
-M01 is overwritten: its present content is in FACT-BKP-001.
+The multi patch chosen is overwritten: the former content of the memory is in FACT-BKP-001.
 
 ## Values
 | Page | Voices 1 to 6, or zones 1 to 3 | Values expected in the dump |
@@ -35,20 +36,17 @@ M01 is overwritten: its present content is in FACT-BKP-001.
 | Name | `ABCDEFGH` | 50-57: 65 to 72 |
 | Single patches, **last** | PATCH EDIT 1 to 6, then 21, 22, 23, 24, 25, 26 | 44-49: the same |
 
-**Before storing, press MULTI again**: with a voice still selected, STORE writes its single patch into S01 (FACT-MID-074, seen: FACT-MSR-045).
-
 ## Results of 2027-01-01
 All the values above read as expected, except three things set otherwise, which the capture explains:
 - zone 1 input: not turned, left on channel 1, read 0;
 - zone modes: page not opened, left at 0. **Not proven**;
-- voice 1: 1 instead of 21, after a STORE with this voice selected, which also replaced single patch 01 (FACT-MSR-045).
+- voice 1: 1 instead of 21, after a STORE with this voice selected, which also replaced single patch 01 (FACT-MSR-045). The procedure told to press MULTI first in a note only: now a step.
 
-## To confirm on the screen, M01
-The order of the settings is not certain (owner). Expected on the screen: PAN LEFT LF2 LF1 MID RT1 RT2; CV/MIDI zone 1, zone 3, CV 1, CV 6, CH 1, CH 16;
-VIB square wave, speed by LEV2, amplitude by PED2. Then press + alone: the message tells `04` or `08`.
+Pan, CV/MIDI and vibrato read on the screen of M01 by the owner: as expected.
 
 ## Second patch, for the rest
-In M02, in the same way:
+In M02, with the same steps. No single patch to choose, so no PATCH EDIT button to press. After STORE and before Ctrl+C, press the + key **once, alone**:
+the message tells which key is `04`.
 
 | Page | Values |
 |---|---|

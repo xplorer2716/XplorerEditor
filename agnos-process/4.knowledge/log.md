@@ -21,3 +21,6 @@ page 105 is not only of the Matrix-12; `08` is the - key, so the program is righ
 
 ## [2027-01-01] ingest | Doubt of the owner on the order
 The settings of the witness patch may not follow the order asked. The values agree with it; the screen of M01 and the + key are to be read to confirm.
+
+## [2027-01-01] ingest | Screen of M01 read by the owner
+Pan, CV/MIDI and vibrato confirmed; the + and - keys stay open. Procedure corrected: pressing MULTI before STORE is now a step.

@@ -4,7 +4,7 @@
 Xpander of the owner of the project, ESI M8U interface. The owner set a multi patch on the front panel, each value chosen beforehand, while every message
 sent by the synthesizer was recorded (`xpander-multi-capture.txt`, 1099 messages, TASK-MLT-007). Nothing was sent to it. The patch was stored in M01,
 then the whole memory received; `xpander-multi-witness-m01.syx` is its dump. One instrument. Nothing here was tried on a Matrix-12.
-Limit: the values set are those asked of the owner, who is not sure to have followed the order completely; the screen was not noted.
+The owner then read M01 on the screen: pan, CV/MIDI and vibrato (wave, two sources) are those given below. Only the order of the + and - keys is not confirmed.
 
 ## Fields of the multi patch dump proven by the witness patch
 58 values, each in two bytes, bits 0 to 6 then bit 7. Set on the panel, then read in the dump, voices 1 to 6 or zones 1 to 3 in order:
