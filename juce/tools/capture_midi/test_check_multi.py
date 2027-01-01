@@ -27,6 +27,8 @@ class FakeXpander:
             self.memory[1, program] = [0] * 50 + [65 + program % 20] * 8
         self.program, self.voice, self.page, self.cursor = 0, None, None, 0
         self.edited = list(self.memory[1, 0])
+        self.single_mode, self.comparing = self.faults.get("starts_in_single", False), False
+        self.refused = 0
 
     def clock(self):
         """RQ-TST-011: simulated time."""
@@ -64,26 +66,40 @@ class FakeXpander:
         elif command == 0x0B:
             self.page = (data[0], data[1])
         elif command == 0x0D:
-            bits = data[0] | data[1] << 7
-            if bits == 2 and not self.faults.get("multi_ignored"):
-                self.voice = None
-            elif bits >= 4:
-                self.voice = bits.bit_length() - 3
+            self.press(data[0] | data[1] << 7)
         elif command == 0x0A:
             if self.faults.get("breaks"):
                 raise OSError("port lost")
             self.edit(data)
 
+    def press(self, bits):
+        """RQ-TST-011: MULTI again on an edited multi patch compares it with the stored one (FACT-OWM-087)."""
+        if bits == 1:
+            self.single_mode, self.voice, self.comparing = True, None, False
+        elif bits == 2 and not self.faults.get("multi_ignored"):
+            if self.single_mode or self.voice is not None:
+                self.single_mode, self.voice = False, None
+            elif self.edited != self.memory[1, self.program]:
+                self.comparing = not self.comparing
+        elif bits >= 4:
+            self.voice = bits.bit_length() - 3
+
     def change_program(self, number):
-        """RQ-TST-011: a multi patch, or the single patch of the selected voice."""
-        if self.voice is None:
+        """RQ-TST-011: a multi patch, or the single patch of the selected voice; refused while comparing (FACT-OWM-216)."""
+        if self.comparing:
+            self.refused += 1
+        elif self.single_mode:
+            pass
+        elif self.voice is None:
             self.program, self.edited = number, list(self.memory[1, number])
         else:
             self.edited[44 + self.voice] = number
 
     def store(self, number):
-        """RQ-TST-011: the multi patch, or the sound of the selected voice."""
-        if self.voice is None:
+        """RQ-TST-011: the multi patch, or the sound of the selected voice; refused while comparing (FACT-OWM-216)."""
+        if self.comparing:
+            self.refused += 1
+        elif self.voice is None and not self.single_mode:
             self.written.append((1, number))
             self.memory[1, number] = list(self.edited)
         else:
@@ -151,6 +167,15 @@ class CheckTests(unittest.TestCase):
         self.assertIn("0E 04 from program 10 gives: 11", text)
         self.assertIn("Memory at the end: equal to the saved one", text)
         self.assertEqual(before, synth.memory)
+
+    def test_never_stores_while_comparing(self):
+        # Given a synthesizer in multi or single mode, When checked, Then no store nor program change is refused
+        for single in (False, True):
+            with self.subTest(starts_in_single=single):
+                synth = FakeXpander(starts_in_single=single)
+                results, _ = run(synth)
+                self.assertEqual(0, synth.refused)
+                self.assertIn("VOLUME 1: right", "\n".join(results))
 
     def test_refused_way_is_reported(self):
         # Given a pan that ignores the buttons, When checked, Then only this way is reported as ignored

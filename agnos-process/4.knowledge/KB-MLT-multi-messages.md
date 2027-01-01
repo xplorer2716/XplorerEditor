@@ -42,4 +42,6 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **The buttons under the display carry the value itself**, seen for the volume: perhaps the way to set a value without knowing the former one.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - The Xpander also sends a page edit without content (FACT-MSR-008): to ignore.
-- **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores.
+- **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
+- **Comparison**: MULTI sent in multi mode on an edited patch compares it with the stored one; the Xpander then refuses a store and a change of patch
+  (FACT-OWM-087, FACT-OWM-216, not tried by MIDI). The editor must thus know the mode, or go through SINGLE then MULTI, before any edit.

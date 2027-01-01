@@ -24,6 +24,7 @@ COMMAND_UP_DOWN = 0x0E
 PROGRAM_CHANGE = 0xC0
 
 SINGLE, MULTI = 0, 1
+BUTTON_SINGLE = 0x01
 BUTTON_MULTI = 0x02
 BUTTON_VOICE_1 = 0x04
 KEY_TO_IDENTIFY = 0x04  # FACT-MSR-046: seen, + or - unknown
@@ -201,10 +202,16 @@ class Session:
         """RQ-TST-011: mode or voice button."""
         self.link.send(sysex(COMMAND_MODE_BUTTONS, *two_bytes(bits)))
 
+    def enter_multi(self):
+        """RQ-TST-011: multi mode whatever the mode before. MULTI alone, already in this mode, would compare the patch with
+        the stored one, and the Xpander then refuses to store or to change patch (FACT-OWM-087, FACT-OWM-216)."""
+        self.press(BUTTON_SINGLE)
+        self.press(BUTTON_MULTI)
+
     def load_base(self):
         """RQ-TST-011: write the base into multi patch 99, then play it."""
         self.link.send(make_dump(MULTI, TEST_PROGRAM, BASE))
-        self.press(BUTTON_MULTI)
+        self.enter_multi()
         self.select(OTHER_PROGRAM)
         self.select(TEST_PROGRAM)
 
@@ -216,8 +223,7 @@ class Session:
         return values_of(dump)
 
     def store(self):
-        """RQ-TST-011: store the multi patch, then check that no single patch was written instead (FACT-MSR-045)."""
-        self.press(BUTTON_MULTI)
+        """RQ-TST-011: store, no voice being selected, then check that no single patch was written instead (FACT-MSR-045)."""
         self.link.send(sysex(COMMAND_STORE, TEST_PROGRAM))
         if self.link.program(SINGLE, TEST_PROGRAM) != self.memory[SINGLE, TEST_PROGRAM]:
             raise CheckStopped("single patch 99 is not the saved one after a store")
@@ -250,6 +256,7 @@ class Session:
         self.load_base()
         self.press(BUTTON_VOICE_1)
         self.select(VOICE_TEST_PATCH)
+        self.press(BUTTON_MULTI)  # leaves the voice: does not compare
         self.store()
         found = self.read()[FIRST_VOICE_PATCH_INDEX]
         verdict = "right" if found == VOICE_TEST_PATCH else f"wrong, {found} instead of {VOICE_TEST_PATCH}"
@@ -257,7 +264,7 @@ class Session:
 
     def check_key(self, ask):
         """RQ-TST-011: number shown after one of the two keys, read by the owner."""
-        self.press(BUTTON_MULTI)
+        self.enter_multi()
         self.select(KEY_TEST_PROGRAM)
         self.link.send(sysex(COMMAND_UP_DOWN, KEY_TO_IDENTIFY))
         shown = ask(f"Number of the multi patch shown by the Xpander now (it was {KEY_TEST_PROGRAM}): ").strip()

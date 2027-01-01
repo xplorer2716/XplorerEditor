@@ -116,7 +116,7 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Acceptance Criteria**: Given the memory saved, When a multi patch is edited and written in M99, Then the patch read back holds the values sent, And M99 is put back at the end.
 - **Dependencies**: TASK-MLT-007
 - **Assignee**: AI, Human (instrument)
-- **Verification**: Program: 9 tests passed on a simulated Xpander, none skipped; on a MIDI loop without synthesizer, it stops before any write. Trial on the Xpander: to do.
+- **Verification**: Program: 10 tests passed on a simulated Xpander, none skipped; on a MIDI loop without synthesizer, it stops before any write. Trial on the Xpander: to do.
 - **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01. Single patch 99 is written only to repair it, if a store replaced it.
 
 ### TASK-MLT-011: Index the measures on the Xpander

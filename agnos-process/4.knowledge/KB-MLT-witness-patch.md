@@ -15,8 +15,10 @@ One multi patch where every value differs, set while the messages are recorded (
    `python juce/tools/capture_midi/capture_midi.py capture --input "<port>" --output <file>.txt`. It sends nothing.
 3. Press MULTI, choose the multi patch, then set the pages below, one control at a time, from left to right.
 4. If a value is already right, move it away and back: no movement, no message.
-5. **Press MULTI.** No voice may stay selected: STORE would replace a single patch instead of writing the multi patch (FACT-MSR-045).
-6. STORE, then the number of the multi patch.
+5. **Only if a PATCH EDIT button was pressed**: press MULTI once, to leave the voice. Otherwise STORE replaces a single patch (FACT-MSR-045).
+   Without a voice selected, do not press it: it compares with the stored patch, the number flashes, and STORE is refused (FACT-OWM-087, FACT-OWM-216).
+   If the number flashes, press MULTI again.
+6. **Hold** STORE and type the two digits of the multi patch (FACT-OWM-088).
 7. Ctrl+C, then full backup with Xplorer.
 
 The multi patch chosen is overwritten: the former content of the memory is in FACT-BKP-001.
