@@ -1,0 +1,799 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="814" viewBox="0 0 1260 814">
+<defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45464F"/><stop offset="0.25" stop-color="#3B3C44"/><stop offset="0.6" stop-color="#36363E"/><stop offset="1" stop-color="#303138"/></linearGradient><linearGradient id="wood"><stop offset="0" stop-color="#4A1D08"/><stop offset="0.25" stop-color="#7C3615"/><stop offset="0.55" stop-color="#8A431C"/><stop offset="0.85" stop-color="#6B2C0F"/><stop offset="1" stop-color="#38160A"/></linearGradient></defs>
+<rect x="0.0" y="0.0" width="1260.0" height="786.0" rx="0" fill="url(#metal)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="0.0" y="0.0" width="28.0" height="786.0" rx="0" fill="url(#wood)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="1232.0" y="0.0" width="28.0" height="786.0" rx="0" fill="url(#wood)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="946.0" y="18.0" width="275.0" height="92.0" rx="2.0" fill="#303138" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<rect x="950.0" y="24.0" width="267.0" height="80.0" rx="2.0" fill="#000000" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="958" y="40" font-family="Consolas, monospace" font-style="italic" font-size="15.0" fill="#00FFA1" letter-spacing="3.5" xml:space="preserve">* M01 SPLIT 3  *</text>
+<text x="958" y="56" font-family="Consolas, monospace" font-style="italic" font-size="15.0" fill="#00FFA1" letter-spacing="3.5" xml:space="preserve">VOICE3 VOLUME:48</text>
+<g opacity="1">
+<rect x="959.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(959,133)" d="M17 8 L9 13.5 L17 19 Z" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="1">
+<rect x="992.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(992,133)" d="M10 8 L18 13.5 L10 19 Z" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="1">
+<rect x="1025.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1025,133)" d="M7 13.5 H18 M14 9 L18.5 13.5 L14 18 M21 8 V19" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="0.5">
+<rect x="1058.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1058,133)" d="M7 7 H20 V20 H7 Z M11 11 h.1 M16 11 h.1 M11 16 h.1 M16 16 h.1" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="0.5">
+<rect x="1091.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1091,133)" d="M6 19 V8 H12 L14 10 H20 V12 M6 19 L9 12 H22 L19 19 Z" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="0.5">
+<rect x="1124.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1124,133)" d="M7 7 H18 L20 9 V20 H7 Z M10 7 V12 H16 V7 M10 20 V15 H17 V20" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="1">
+<rect x="1157.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1157,133)" d="M7 7 H18 L20 9 V20 H7 Z M10 7 V12 H16 V7 M10 20 V15 H17 V20" fill="none" stroke="#FF4020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g opacity="1">
+<rect x="1190.0" y="133.0" width="27.0" height="27.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B7BDD0" stroke-width="1.0"/>
+<path transform="translate(1190,133)" d="M13.5 6 a7.5 7.5 0 1 0 .1 0 M9.5 14 h.1 M11 10.5 h.1 M13.5 9.5 h.1 M16 10.5 h.1 M17.5 14 h.1" fill="none" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<line x1="470.0" y1="29.0" x2="520.0" y2="29.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="840.0" y1="29.0" x2="862.0" y2="29.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="82.0" y1="42.0" x2="82.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="164.0" y1="42.0" x2="164.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="244.0" y1="42.0" x2="244.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="339.0" y1="42.0" x2="339.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="437.0" y1="42.0" x2="437.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="565.0" y1="42.0" x2="565.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="667.0" y1="42.0" x2="667.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="771.0" y1="42.0" x2="771.0" y2="62.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="48.0" y="16.0" width="422.0" height="26.0" rx="2.0" fill="#A087C9" fill-opacity="0.3" stroke="#A087C9" stroke-width="1.5"/>
+<text x="259.0" y="33.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VIBRATO LFO</text>
+<rect x="520.0" y="16.0" width="320.0" height="26.0" rx="2.0" fill="#A087C9" fill-opacity="0.3" stroke="#A087C9" stroke-width="1.5"/>
+<text x="680.0" y="33.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">AMPLITUDE</text>
+<text x="868.0" y="27.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#F2F2F6" text-anchor="start" font-weight="bold">TO ALL</text>
+<text x="868.0" y="40.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#F2F2F6" text-anchor="start" font-weight="bold">VOICES</text>
+<path d="M73.87 84.63 A11.5 11.5 0 1 1 90.13 84.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M73.87 84.63 A11.5 11.5 0 0 1 89.50 67.78" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="82.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">SPEED</text>
+<rect x="126.0" y="66.0" width="76.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="131.0" y="80.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">LEV2</text>
+<path d="M187.0 74.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="164.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">SPEED BY</text>
+<path d="M235.87 84.63 A11.5 11.5 0 1 1 252.13 84.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M235.87 84.63 A11.5 11.5 0 0 1 235.28 69.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="244.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">AMOUNT</text>
+<rect x="286.0" y="66.0" width="106.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="291.0" y="80.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">TRIANGLE</text>
+<path d="M377.0 74.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="339.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">WAVE</text>
+<path d="M556.87 84.63 A11.5 11.5 0 1 1 573.13 84.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M556.87 84.63 A11.5 11.5 0 0 1 573.13 68.37" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="565.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">AMPLITUDE</text>
+<rect x="627.0" y="66.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="632.0" y="80.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">PED2</text>
+<path d="M692.0 74.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="667.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">AMPL. BY</text>
+<path d="M762.87 84.63 A11.5 11.5 0 1 1 779.13 84.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M762.87 84.63 A11.5 11.5 0 0 1 769.71 65.07" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="771.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">AMOUNT</text>
+<line x1="437.0" y1="62.0" x2="437.0" y2="70.0" stroke="#B7BDD0" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="430.5" y="70.0" width="13.0" height="13.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.0"/>
+<rect x="433.5" y="73.0" width="7.0" height="7.0" rx="1" fill="#66B5E3" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="437.0" y="104.0" font-family="Verdana, Arial, sans-serif" font-size="12.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LAG</text>
+<rect x="48.0" y="149.3" width="16.0" height="10.7" rx="0" fill="#A087C9" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="72.0" y="160.0" font-family="Verdana, Arial, sans-serif" font-size="15.0" fill="#A087C9" text-anchor="start" font-weight="bold">VIBRATO</text>
+<linearGradient id="bar78"><stop offset="0" stop-color="#A087C9"/><stop offset="1" stop-color="#A087C9" stop-opacity="0.35"/></linearGradient>
+<rect x="162.9" y="149.3" width="763.0" height="10.7" rx="0" fill="url(#bar78)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="48.0" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="48.0" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#549ECB" fill-opacity="0.3" stroke="#549ECB" stroke-width="1.5"/>
+<text x="92.8" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 1</text>
+<g><title>22 SLAPBASS</title>
+<text x="92.8" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">SLAPBASS</text>
+</g>
+<rect x="52.0" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="57.0" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">22</text>
+<path d="M118.7 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="52.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="52.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#549ECB" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="57.0" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 1</text>
+<path d="M118.7 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M64.08 306.63 A11.5 11.5 0 1 1 80.34 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M64.08 306.63 A11.5 11.5 0 0 1 61.59 294.10" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="72.2" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">-12</text>
+<text x="72.2" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M105.32 306.63 A11.5 11.5 0 1 1 121.59 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M105.32 306.63 A11.5 11.5 0 0 1 109.66 287.65" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="113.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">MID</text>
+<text x="113.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="81.8" y1="346.0" x2="85.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="99.8" y1="346.0" x2="103.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="81.8" y1="363.5" x2="85.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="99.8" y1="363.5" x2="103.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="81.8" y1="381.0" x2="85.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="99.8" y1="381.0" x2="103.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="81.8" y1="398.5" x2="85.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="99.8" y1="398.5" x2="103.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="81.8" y1="416.0" x2="85.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="99.8" y1="416.0" x2="103.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="92.8" y1="346.0" x2="92.8" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="92.8" y1="354.9" x2="92.8" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="81.8" y="349.9" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="92.8" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">55</text>
+<text x="92.8" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="145.7" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="145.7" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#549ECB" fill-opacity="0.3" stroke="#549ECB" stroke-width="1.5"/>
+<text x="190.5" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 2</text>
+<g><title>22 SLAPBASS</title>
+<text x="190.5" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">SLAPBASS</text>
+</g>
+<rect x="149.7" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="154.7" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">22</text>
+<path d="M216.3 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="149.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="149.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#549ECB" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="154.7" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 1</text>
+<path d="M216.3 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M161.74 306.63 A11.5 11.5 0 1 1 178.01 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M161.74 306.63 A11.5 11.5 0 0 1 169.88 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="169.9" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="169.9" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M202.99 306.63 A11.5 11.5 0 1 1 219.26 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M202.99 306.63 A11.5 11.5 0 0 1 207.33 287.65" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="211.1" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">MID</text>
+<text x="211.1" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="179.5" y1="346.0" x2="183.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="197.5" y1="346.0" x2="201.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="179.5" y1="363.5" x2="183.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="197.5" y1="363.5" x2="201.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="179.5" y1="381.0" x2="183.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="197.5" y1="381.0" x2="201.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="179.5" y1="398.5" x2="183.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="197.5" y1="398.5" x2="201.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="179.5" y1="416.0" x2="183.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="197.5" y1="416.0" x2="201.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="190.5" y1="346.0" x2="190.5" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="190.5" y1="371.6" x2="190.5" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="179.5" y="366.6" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="190.5" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">40</text>
+<text x="190.5" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="243.3" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#B19047" stroke-width="1.0"/>
+<rect x="243.3" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#B19047" fill-opacity="0.3" stroke="#B19047" stroke-width="1.5"/>
+<text x="288.2" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 3</text>
+<g><title>07 OBSTRING</title>
+<text x="288.2" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">OBSTRING</text>
+</g>
+<rect x="247.3" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="252.3" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">07</text>
+<path d="M314.0 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="247.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B19047" stroke-width="1.0"/>
+<rect x="247.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#B19047" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="252.3" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 2</text>
+<path d="M314.0 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M259.41 306.63 A11.5 11.5 0 1 1 275.68 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M259.41 306.63 A11.5 11.5 0 0 1 267.54 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="267.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="267.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M300.66 306.63 A11.5 11.5 0 1 1 316.92 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M300.66 306.63 A11.5 11.5 0 0 1 297.36 299.79" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="308.8" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">LF2</text>
+<text x="308.8" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="277.2" y1="346.0" x2="281.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="295.2" y1="346.0" x2="299.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="277.2" y1="363.5" x2="281.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="295.2" y1="363.5" x2="299.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="277.2" y1="381.0" x2="281.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="295.2" y1="381.0" x2="299.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="277.2" y1="398.5" x2="281.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="295.2" y1="398.5" x2="299.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="277.2" y1="416.0" x2="281.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="295.2" y1="416.0" x2="299.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="288.2" y1="346.0" x2="288.2" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="288.2" y1="362.7" x2="288.2" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="277.2" y="357.7" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="288.2" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">48</text>
+<text x="288.2" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="341.0" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#B19047" stroke-width="1.0"/>
+<rect x="341.0" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#B19047" fill-opacity="0.3" stroke="#B19047" stroke-width="1.5"/>
+<text x="385.8" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 4</text>
+<g><title>07 OBSTRING</title>
+<text x="385.8" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">OBSTRING</text>
+</g>
+<rect x="345.0" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="350.0" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">07</text>
+<path d="M411.7 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="345.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#B19047" stroke-width="1.0"/>
+<rect x="345.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#B19047" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="350.0" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 2</text>
+<path d="M411.7 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M357.08 306.63 A11.5 11.5 0 1 1 373.34 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M357.08 306.63 A11.5 11.5 0 0 1 365.21 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="365.2" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="365.2" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M398.32 306.63 A11.5 11.5 0 1 1 414.59 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M398.32 306.63 A11.5 11.5 0 1 1 416.19 292.38" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="406.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">RT2</text>
+<text x="406.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="374.8" y1="346.0" x2="378.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="392.8" y1="346.0" x2="396.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="374.8" y1="363.5" x2="378.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="392.8" y1="363.5" x2="396.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="374.8" y1="381.0" x2="378.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="392.8" y1="381.0" x2="396.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="374.8" y1="398.5" x2="378.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="392.8" y1="398.5" x2="396.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="374.8" y1="416.0" x2="378.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="392.8" y1="416.0" x2="396.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="385.8" y1="346.0" x2="385.8" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="385.8" y1="362.7" x2="385.8" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="374.8" y="357.7" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="385.8" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">48</text>
+<text x="385.8" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="438.7" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="438.7" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#37A9A3" fill-opacity="0.3" stroke="#37A9A3" stroke-width="1.5"/>
+<text x="483.5" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 5</text>
+<g><title>41 BRASSY</title>
+<text x="483.5" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">BRASSY</text>
+</g>
+<rect x="442.7" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="447.7" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">41</text>
+<path d="M509.3 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="442.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="442.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#37A9A3" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="447.7" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 3</text>
+<path d="M509.3 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M454.74 306.63 A11.5 11.5 0 1 1 471.01 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M454.74 306.63 A11.5 11.5 0 1 1 473.50 294.10" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="462.9" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">+12</text>
+<text x="462.9" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M495.99 306.63 A11.5 11.5 0 1 1 512.26 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M495.99 306.63 A11.5 11.5 0 0 1 500.33 287.65" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="504.1" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">MID</text>
+<text x="504.1" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="472.5" y1="346.0" x2="476.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="490.5" y1="346.0" x2="494.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="472.5" y1="363.5" x2="476.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="490.5" y1="363.5" x2="494.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="472.5" y1="381.0" x2="476.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="490.5" y1="381.0" x2="494.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="472.5" y1="398.5" x2="476.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="490.5" y1="398.5" x2="494.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="472.5" y1="416.0" x2="476.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="490.5" y1="416.0" x2="494.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="483.5" y1="346.0" x2="483.5" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="483.5" y1="349.3" x2="483.5" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="472.5" y="344.3" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="483.5" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">60</text>
+<text x="483.5" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="536.3" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="536.3" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#37A9A3" fill-opacity="0.3" stroke="#37A9A3" stroke-width="1.5"/>
+<text x="581.2" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 6</text>
+<g><title>41 BRASSY</title>
+<text x="581.2" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">BRASSY</text>
+</g>
+<rect x="540.3" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="545.3" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">41</text>
+<path d="M607.0 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="540.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="540.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#37A9A3" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="545.3" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 3</text>
+<path d="M607.0 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M552.41 306.63 A11.5 11.5 0 1 1 568.68 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M552.41 306.63 A11.5 11.5 0 1 1 571.17 294.10" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="560.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">+12</text>
+<text x="560.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M593.66 306.63 A11.5 11.5 0 1 1 609.92 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M593.66 306.63 A11.5 11.5 0 0 1 592.05 292.38" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="601.8" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">LF1</text>
+<text x="601.8" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="570.2" y1="346.0" x2="574.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="588.2" y1="346.0" x2="592.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="570.2" y1="363.5" x2="574.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="588.2" y1="363.5" x2="592.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="570.2" y1="381.0" x2="574.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="588.2" y1="381.0" x2="592.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="570.2" y1="398.5" x2="574.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="588.2" y1="398.5" x2="592.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="570.2" y1="416.0" x2="574.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="588.2" y1="416.0" x2="592.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="581.2" y1="346.0" x2="581.2" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="581.2" y1="349.3" x2="581.2" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="570.2" y="344.3" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="581.2" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">60</text>
+<text x="581.2" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="634.0" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#C88160" stroke-width="1.0"/>
+<rect x="634.0" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#C88160" fill-opacity="0.3" stroke="#C88160" stroke-width="1.5"/>
+<text x="678.8" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 7</text>
+<g><title>18 GLASSPAD</title>
+<text x="678.8" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">GLASSPAD</text>
+</g>
+<rect x="638.0" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="643.0" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">18</text>
+<path d="M704.7 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="638.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#C88160" stroke-width="1.0"/>
+<rect x="638.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#C88160" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="643.0" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 4</text>
+<path d="M704.7 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M650.08 306.63 A11.5 11.5 0 1 1 666.34 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M650.08 306.63 A11.5 11.5 0 0 1 658.21 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="658.2" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="658.2" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M691.32 306.63 A11.5 11.5 0 1 1 707.59 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M691.32 306.63 A11.5 11.5 0 0 1 690.95 306.24" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="699.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">LEFT</text>
+<text x="699.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="667.8" y1="346.0" x2="671.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="685.8" y1="346.0" x2="689.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="667.8" y1="363.5" x2="671.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="685.8" y1="363.5" x2="689.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="667.8" y1="381.0" x2="671.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="685.8" y1="381.0" x2="689.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="667.8" y1="398.5" x2="671.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="685.8" y1="398.5" x2="689.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="667.8" y1="416.0" x2="671.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="685.8" y1="416.0" x2="689.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="678.8" y1="346.0" x2="678.8" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="678.8" y1="367.1" x2="678.8" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="667.8" y="362.1" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="678.8" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">44</text>
+<text x="678.8" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="731.7" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#C88160" stroke-width="1.0"/>
+<rect x="731.7" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#C88160" fill-opacity="0.3" stroke="#C88160" stroke-width="1.5"/>
+<text x="776.5" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 8</text>
+<g><title>18 GLASSPAD</title>
+<text x="776.5" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">GLASSPAD</text>
+</g>
+<rect x="735.7" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="740.7" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">18</text>
+<path d="M802.3 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="735.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#C88160" stroke-width="1.0"/>
+<rect x="735.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#C88160" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="740.7" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 4</text>
+<path d="M802.3 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M747.74 306.63 A11.5 11.5 0 1 1 764.01 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M747.74 306.63 A11.5 11.5 0 0 1 755.88 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="755.9" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="755.9" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M788.99 306.63 A11.5 11.5 0 1 1 805.26 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M788.99 306.63 A11.5 11.5 0 1 1 808.55 299.79" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="797.1" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">RIGHT</text>
+<text x="797.1" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="765.5" y1="346.0" x2="769.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="783.5" y1="346.0" x2="787.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="765.5" y1="363.5" x2="769.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="783.5" y1="363.5" x2="787.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="765.5" y1="381.0" x2="769.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="783.5" y1="381.0" x2="787.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="765.5" y1="398.5" x2="769.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="783.5" y1="398.5" x2="787.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="765.5" y1="416.0" x2="769.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="783.5" y1="416.0" x2="787.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="776.5" y1="346.0" x2="776.5" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="776.5" y1="367.1" x2="776.5" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="765.5" y="362.1" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="776.5" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">44</text>
+<text x="776.5" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="829.3" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#7AA364" stroke-width="1.0"/>
+<rect x="829.3" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#7AA364" fill-opacity="0.3" stroke="#7AA364" stroke-width="1.5"/>
+<text x="874.2" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 9</text>
+<g><title>90 CLAVINET</title>
+<text x="874.2" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">CLAVINET</text>
+</g>
+<rect x="833.3" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="838.3" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">90</text>
+<path d="M900.0 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="833.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#7AA364" stroke-width="1.0"/>
+<rect x="833.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#7AA364" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="838.3" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 5</text>
+<path d="M900.0 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M845.41 306.63 A11.5 11.5 0 1 1 861.68 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M845.41 306.63 A11.5 11.5 0 0 1 853.54 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="853.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="853.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M886.66 306.63 A11.5 11.5 0 1 1 902.92 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M886.66 306.63 A11.5 11.5 0 0 1 898.59 287.65" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="894.8" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">RT1</text>
+<text x="894.8" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="863.2" y1="346.0" x2="867.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="881.2" y1="346.0" x2="885.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="863.2" y1="363.5" x2="867.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="881.2" y1="363.5" x2="885.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="863.2" y1="381.0" x2="867.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="881.2" y1="381.0" x2="885.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="863.2" y1="398.5" x2="867.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="881.2" y1="398.5" x2="885.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="863.2" y1="416.0" x2="867.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="881.2" y1="416.0" x2="885.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="874.2" y1="346.0" x2="874.2" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="874.2" y1="358.2" x2="874.2" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="863.2" y="353.2" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="874.2" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">52</text>
+<text x="874.2" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="927.0" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#7AA364" stroke-width="1.0"/>
+<rect x="927.0" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#7AA364" fill-opacity="0.3" stroke="#7AA364" stroke-width="1.5"/>
+<text x="971.8" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 10</text>
+<g><title>35 TUBULAR</title>
+<text x="971.8" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">TUBULAR</text>
+</g>
+<rect x="931.0" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="936.0" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">35</text>
+<path d="M997.7 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="931.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="931.0" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#6579EE" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="936.0" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 6</text>
+<path d="M997.7 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M943.08 306.63 A11.5 11.5 0 1 1 959.34 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M943.08 306.63 A11.5 11.5 0 1 1 959.34 306.63" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="951.2" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">+24</text>
+<text x="951.2" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M984.32 306.63 A11.5 11.5 0 1 1 1000.59 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M984.32 306.63 A11.5 11.5 0 0 1 982.72 292.38" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="992.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">LF1</text>
+<text x="992.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="960.8" y1="346.0" x2="964.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="978.8" y1="346.0" x2="982.8" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="960.8" y1="363.5" x2="964.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="978.8" y1="363.5" x2="982.8" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="960.8" y1="381.0" x2="964.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="978.8" y1="381.0" x2="982.8" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="960.8" y1="398.5" x2="964.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="978.8" y1="398.5" x2="982.8" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="960.8" y1="416.0" x2="964.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="978.8" y1="416.0" x2="982.8" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="971.8" y1="346.0" x2="971.8" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="971.8" y1="373.8" x2="971.8" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="960.8" y="368.8" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="971.8" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">38</text>
+<text x="971.8" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="1024.7" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="1024.7" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#6579EE" fill-opacity="0.3" stroke="#6579EE" stroke-width="1.5"/>
+<text x="1069.5" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 11</text>
+<g><title>35 TUBULAR</title>
+<text x="1069.5" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">TUBULAR</text>
+</g>
+<rect x="1028.7" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1033.7" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">35</text>
+<path d="M1095.3 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="1028.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="1028.7" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#6579EE" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="1033.7" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ZONE 6</text>
+<path d="M1095.3 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M1040.74 306.63 A11.5 11.5 0 1 1 1057.01 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M1040.74 306.63 A11.5 11.5 0 1 1 1057.01 306.63" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="1048.9" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">+24</text>
+<text x="1048.9" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M1081.99 306.63 A11.5 11.5 0 1 1 1098.26 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M1081.99 306.63 A11.5 11.5 0 0 1 1093.92 287.65" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="1090.1" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">RT1</text>
+<text x="1090.1" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="1058.5" y1="346.0" x2="1062.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1076.5" y1="346.0" x2="1080.5" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1058.5" y1="363.5" x2="1062.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1076.5" y1="363.5" x2="1080.5" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1058.5" y1="381.0" x2="1062.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1076.5" y1="381.0" x2="1080.5" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1058.5" y1="398.5" x2="1062.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1076.5" y1="398.5" x2="1080.5" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1058.5" y1="416.0" x2="1062.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1076.5" y1="416.0" x2="1080.5" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1069.5" y1="346.0" x2="1069.5" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="1069.5" y1="373.8" x2="1069.5" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1058.5" y="368.8" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="1069.5" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">38</text>
+<text x="1069.5" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="1122.3" y="186.0" width="89.7" height="262.0" rx="2.0" fill="none" fill-opacity="1" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="1122.3" y="186.0" width="89.7" height="26.0" rx="2.0" fill="#6579EE" fill-opacity="0.3" stroke="#6579EE" stroke-width="1.5"/>
+<text x="1167.2" y="203.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">VOICE 12</text>
+<g><title>63 SOLOSYNC</title>
+<text x="1167.2" y="227.0" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">SOLOSYNC</text>
+</g>
+<rect x="1126.3" y="233.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1131.3" y="247.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">63</text>
+<path d="M1193.0 241.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="1126.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#8F969D" stroke-width="1.0"/>
+<rect x="1126.3" y="259.0" width="81.7" height="21.0" rx="2.0" fill="#8F969D" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<text x="1131.3" y="273.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">MIDI 10</text>
+<path d="M1193.0 267.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M1138.41 306.63 A11.5 11.5 0 1 1 1154.68 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M1138.41 306.63 A11.5 11.5 0 0 1 1146.54 287.00" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="1146.5" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0</text>
+<text x="1146.5" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">TRANSP.</text>
+<path d="M1179.66 306.63 A11.5 11.5 0 1 1 1195.92 306.63" fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<path d="M1179.66 306.63 A11.5 11.5 0 1 1 1195.92 306.63" fill="none" stroke="#66B5E3" stroke-opacity="1" stroke-width="2.4"/>
+<text x="1187.8" y="322.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">DIR</text>
+<text x="1187.8" y="334.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">PAN</text>
+<line x1="1156.2" y1="346.0" x2="1160.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1174.2" y1="346.0" x2="1178.2" y2="346.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1156.2" y1="363.5" x2="1160.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1174.2" y1="363.5" x2="1178.2" y2="363.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1156.2" y1="381.0" x2="1160.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1174.2" y1="381.0" x2="1178.2" y2="381.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1156.2" y1="398.5" x2="1160.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1174.2" y1="398.5" x2="1178.2" y2="398.5" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1156.2" y1="416.0" x2="1160.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1174.2" y1="416.0" x2="1178.2" y2="416.0" stroke="#3C424A" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="1167.2" y1="346.0" x2="1167.2" y2="416.0" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="2.4"/>
+<line x1="1167.2" y1="379.3" x2="1167.2" y2="416.0" stroke="#66B5E3" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="1156.2" y="374.3" width="22.0" height="10.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#66B5E3" stroke-width="1.5"/>
+<text x="1167.2" y="430.0" font-family="Verdana, Arial, sans-serif" font-size="11.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">33</text>
+<text x="1167.2" y="442.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">VOLUME</text>
+<rect x="48.0" y="459.3" width="16.0" height="10.7" rx="0" fill="#7AA364" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="72.0" y="470.0" font-family="Verdana, Arial, sans-serif" font-size="15.0" fill="#7AA364" text-anchor="start" font-weight="bold">VOICES</text>
+<linearGradient id="bar514"><stop offset="0" stop-color="#7AA364"/><stop offset="1" stop-color="#7AA364" stop-opacity="0.35"/></linearGradient>
+<rect x="151.1" y="459.3" width="1060.9" height="10.7" rx="0" fill="url(#bar514)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="48.0" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="48.0" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#549ECB" fill-opacity="0.3" stroke="#549ECB" stroke-width="1.5"/>
+<text x="141.7" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 1</text>
+<rect x="52.0" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="57.0" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">1</text>
+<path d="M111.0 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="89.0" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="133.3" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="138.3" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">UNI-LOW</text>
+<path d="M216.3 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="182.3" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="52.0" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="92.0" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">0  C-2</text>
+<text x="92.0" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="151.3" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="191.3" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">47  B1</text>
+<text x="191.3" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="243.3" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#B19047" stroke-width="1.0"/>
+<rect x="243.3" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#B19047" fill-opacity="0.3" stroke="#B19047" stroke-width="1.5"/>
+<text x="337.0" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 2</text>
+<rect x="247.3" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="252.3" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">1</text>
+<path d="M306.3 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="284.3" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="328.7" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="333.7" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">ROTATE</text>
+<path d="M411.7 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="377.7" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="247.3" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="287.3" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">48  C2</text>
+<text x="287.3" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="346.7" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="386.7" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">127  G8</text>
+<text x="386.7" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="438.7" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="438.7" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#37A9A3" fill-opacity="0.3" stroke="#37A9A3" stroke-width="1.5"/>
+<text x="532.3" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 3</text>
+<rect x="442.7" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="447.7" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">OMNI</text>
+<path d="M501.7 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="479.7" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="524.0" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="529.0" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">REASSIGN</text>
+<path d="M607.0 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="573.0" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="442.7" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="482.7" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">72  C4</text>
+<text x="482.7" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="542.0" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="582.0" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">108  C7</text>
+<text x="582.0" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="634.0" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#C88160" stroke-width="1.0"/>
+<rect x="634.0" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#C88160" fill-opacity="0.3" stroke="#C88160" stroke-width="1.5"/>
+<text x="727.7" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 4</text>
+<rect x="638.0" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="643.0" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">2</text>
+<path d="M697.0 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="675.0" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="719.3" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="724.3" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">RESET</text>
+<path d="M802.3 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="768.3" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="638.0" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="678.0" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">36  C1</text>
+<text x="678.0" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="737.3" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="777.3" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">84  C5</text>
+<text x="777.3" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="829.3" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#7AA364" stroke-width="1.0"/>
+<rect x="829.3" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#7AA364" fill-opacity="0.3" stroke="#7AA364" stroke-width="1.5"/>
+<text x="923.0" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 5</text>
+<rect x="833.3" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="838.3" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">3</text>
+<path d="M892.3 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="870.3" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="914.7" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="919.7" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">UNI-HIGH</text>
+<path d="M997.7 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="963.7" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="833.3" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="873.3" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">60  C3</text>
+<text x="873.3" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="932.7" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="972.7" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">96  C6</text>
+<text x="972.7" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="1024.7" y="488.0" width="187.3" height="108.0" rx="2.0" fill="none" fill-opacity="1" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="1024.7" y="488.0" width="187.3" height="26.0" rx="2.0" fill="#6579EE" fill-opacity="0.3" stroke="#6579EE" stroke-width="1.5"/>
+<text x="1118.3" y="505.8" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">ZONE 6</text>
+<rect x="1028.7" y="520.0" width="74.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1033.7" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">16</text>
+<path d="M1087.7 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1065.7" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">INPUT</text>
+<rect x="1110.0" y="520.0" width="98.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1115.0" y="534.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="start" font-weight="normal">UNI-LAST</text>
+<path d="M1193.0 528.5 l4 4 l4 -4" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1159.0" y="552.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">MODE</text>
+<rect x="1028.7" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1068.7" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">84  C5</text>
+<text x="1068.7" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">LOW</text>
+<rect x="1128.0" y="558.0" width="80.0" height="21.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="1168.0" y="572.8" font-family="Roboto Condensed, Arial Narrow, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" text-anchor="middle" font-weight="normal">127  G8</text>
+<text x="1168.0" y="590.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#C9CACE" text-anchor="middle" font-weight="normal">HIGH</text>
+<rect x="48.0" y="604.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="48.0" y="604.0" width="434.6" height="8.0" rx="2.0" fill="#549ECB" fill-opacity="0.6" stroke="#549ECB" stroke-width="1.0"/>
+<rect x="48.0" y="604.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="477.6" y="604.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="265.3" y="611.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">1</text>
+<rect x="48.0" y="615.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="482.6" y="615.0" width="729.4" height="8.0" rx="2.0" fill="#B19047" fill-opacity="0.6" stroke="#B19047" stroke-width="1.0"/>
+<rect x="482.6" y="615.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="1207.0" y="615.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="847.3" y="622.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">2</text>
+<rect x="48.0" y="626.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="699.8" y="626.0" width="341.4" height="8.0" rx="2.0" fill="#37A9A3" fill-opacity="0.6" stroke="#37A9A3" stroke-width="1.0"/>
+<rect x="699.8" y="626.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="1036.3" y="626.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="870.6" y="633.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">3</text>
+<rect x="48.0" y="637.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="373.9" y="637.0" width="450.1" height="8.0" rx="2.0" fill="#C88160" fill-opacity="0.6" stroke="#C88160" stroke-width="1.0"/>
+<rect x="373.9" y="637.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="819.0" y="637.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="599.0" y="644.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">4</text>
+<rect x="48.0" y="648.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="591.2" y="648.0" width="341.4" height="8.0" rx="2.0" fill="#7AA364" fill-opacity="0.6" stroke="#7AA364" stroke-width="1.0"/>
+<rect x="591.2" y="648.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="927.6" y="648.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="761.9" y="655.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">5</text>
+<rect x="48.0" y="659.0" width="1164.0" height="8.0" rx="2.0" fill="#181C22" fill-opacity="0.3" stroke="none" stroke-width="1.5"/>
+<rect x="808.5" y="659.0" width="403.5" height="8.0" rx="2.0" fill="#6579EE" fill-opacity="0.6" stroke="#6579EE" stroke-width="1.0"/>
+<rect x="808.5" y="659.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="1207.0" y="659.0" width="5.0" height="8.0" rx="1" fill="#F2F2F6" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="1010.2" y="666.2" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#FFFFFF" text-anchor="middle" font-weight="bold">6</text>
+<rect x="48.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="55.8" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C-2</text>
+<rect x="63.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="79.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="94.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="110.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="125.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="141.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="156.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="164.4" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C-1</text>
+<rect x="172.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="187.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="203.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="218.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="234.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="249.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="265.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="273.0" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C0</text>
+<rect x="280.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="296.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="311.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="327.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="342.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="358.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="373.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="381.7" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C1</text>
+<rect x="389.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="405.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="420.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="436.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="451.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="467.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="482.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="490.3" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C2</text>
+<rect x="498.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="513.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="529.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="544.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="560.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="575.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="591.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="599.0" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C3</text>
+<rect x="606.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="622.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="637.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="653.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="668.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="684.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="699.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="707.6" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C4</text>
+<rect x="715.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="730.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="746.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="761.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="777.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="793.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="808.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="816.2" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C5</text>
+<rect x="824.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="839.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="855.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="870.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="886.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="901.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="917.1" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="924.9" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C6</text>
+<rect x="932.6" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="948.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="963.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="979.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="994.7" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1010.2" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1025.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="1033.5" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C7</text>
+<rect x="1041.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1056.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1072.3" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1087.8" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1103.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1118.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1134.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<text x="1142.2" y="748.0" font-family="Verdana, Arial, sans-serif" font-size="9.0" fill="#181C22" text-anchor="middle" font-weight="normal">C8</text>
+<rect x="1149.9" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1165.4" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1181.0" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1196.5" y="673.0" width="15.5" height="79.0" rx="1" fill="#B7BDD0" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="58.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="74.4" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="105.4" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="120.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="136.5" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="167.5" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="183.0" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="214.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="229.6" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="245.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="276.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="291.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="322.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="338.2" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="353.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="384.8" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="400.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="431.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="446.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="462.4" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="493.4" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="508.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="540.0" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="555.5" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="571.0" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="602.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="617.6" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="648.6" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="664.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="679.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="710.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="726.2" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="757.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="772.8" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="788.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="819.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="834.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="865.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="881.4" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="896.9" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="928.0" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="943.5" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="974.5" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="990.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1005.6" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1036.6" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1052.1" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1083.2" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1098.7" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1114.2" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1145.3" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1160.8" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="1191.8" y="673.0" width="9.3" height="47.4" rx="1" fill="#181C22" fill-opacity="1" stroke="#181C22" stroke-width="1.0"/>
+<rect x="48.0" y="763.3" width="16.0" height="10.7" rx="0" fill="#6579EE" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="72.0" y="774.0" font-family="Verdana, Arial, sans-serif" font-size="15.0" fill="#6579EE" text-anchor="start" font-weight="bold">ZONES</text>
+<linearGradient id="bar789"><stop offset="0" stop-color="#6579EE"/><stop offset="1" stop-color="#6579EE" stop-opacity="0.35"/></linearGradient>
+<rect x="139.2" y="763.3" width="1072.8" height="10.7" rx="0" fill="url(#bar789)" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="0.0" y="786.0" width="1260.0" height="28.0" rx="0" fill="#181C22" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<rect x="48.0" y="784.0" width="122.0" height="24.0" rx="2.0" fill="#1E242C" fill-opacity="1" stroke="#3C424A" stroke-width="1.0"/>
+<text x="109.0" y="801.0" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#C9CACE" text-anchor="middle" font-weight="normal">SINGLE</text>
+<rect x="176.0" y="784.0" width="122.0" height="24.0" rx="2.0" fill="#303138" fill-opacity="1" stroke="none" stroke-width="1.0"/>
+<rect x="176.0" y="806.0" width="122.0" height="3.0" rx="0" fill="#66B5E3" fill-opacity="1" stroke="none" stroke-width="1.5"/>
+<text x="237.0" y="801.0" font-family="Verdana, Arial, sans-serif" font-size="13.5" fill="#F2F2F6" text-anchor="middle" font-weight="bold">MULTI</text>
+</svg>

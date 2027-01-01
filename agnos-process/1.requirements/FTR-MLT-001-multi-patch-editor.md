@@ -8,6 +8,8 @@ patch also holds the zones and one vibrato.
 - **Owner**: owner of the project
 - **Consumers**: users of the application with an Xpander
 
+**Reference of the look**, accepted by the owner on 2027-01-01: `juce/tools/multi-mockup-xpander.svg`, and `multi-mockup-matrix12.svg` for 12 voices.
+
 ## Out of scope, first version
 - Edition of the sound of a voice from the MULTI tab: only the number of its single patch is chosen (owner, 2027-01-01).
 - Multi patches of the Matrix-12: RQ-MLT-015 (owner, 2027-01-01).
@@ -23,6 +25,7 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Event-driven
 - **Statement**: WHEN the user selects the tab SINGLE or MULTI at the bottom of the main window, the application SHALL show the editor of that mode and put the Xpander in the same mode.
+- **Place**: a strip under the present canvas, which does not change; the window of the application becomes higher by that strip, in both modes.
 - **Rationale**: Choice of the owner. Messages: FACT-MID-078.
 - **Priority**: Must
 - **Acceptance Criteria**:
@@ -81,10 +84,13 @@ patch also holds the zones and one vibrato.
   | Volume | 0 to 63 |
   | Source | ZONE 1 to 3, CV 1 to 6, MIDI 1 to 16 |
 
-- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-144 to FACT-OWM-146, FACT-OWM-150. No detune: the dump has no place for it.
+- **Look**: the volume is a vertical fader; transpose, pan and volume always show their value.
+- **Colours**: the columns go two by two, in the colours of the zones in order: voices 1 and 2 as zone 1, 3 and 4 as zone 2, and so on. This does not tell which zone plays the voice: the source box does, in the colour of its zone, grey for CV and MIDI.
+- **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-144 to FACT-OWM-146, FACT-OWM-150. Look and colours: owner, 2027-01-01. No detune: the dump has no place for it.
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given a multi patch read, When the tab is shown, Then the 6 columns show the 30 values of the voices.
+  - Given voice 1 on ZONE 2, When the tab is shown, Then its column has the colour of zone 1 and its source box that of zone 2.
   - Given any control of the mixer, When it is moved to its ends, Then it stays within the values of the table.
 - **Dependencies**: RQ-GUI-032, RQ-GUI-034, RQ-MLT-016, RQ-DSN-001
 
@@ -92,11 +98,13 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: State-driven
 - **Statement**: WHILE the name of a single patch given to a voice is known, the application SHALL show it beside its number.
+- **Narrow columns**: with 12 voices, the name is above the number, and a tooltip gives the number and the whole name.
 - **Detail**: the names are read from the Xpander. Until a name is known, the number is shown alone and stays usable. A single patch stored by the application updates its name.
 - **Rationale**: A multi patch holds the numbers only.
 - **Priority**: Should
 - **Acceptance Criteria**:
   - Given voice 1 on single patch 22, When that patch has been read, Then its number and its name are shown.
+  - Given 12 voices, When the pointer stays on a name, Then the tooltip shows the number and the whole name.
   - Given names being read, When the user edits a setting, Then the edit is sent before the reading goes on.
 - **Dependencies**: RQ-MLT-004, RQ-MOD-023
 
@@ -104,6 +112,7 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Ubiquitous
 - **Statement**: The MULTI tab SHALL show for each zone its input (1 to 16, OMNI), its low and high limits (0 to 127) and its mode (ROTATE, REASSIGN, RESET, UNI-LOW, UNI-HIGH, UNI-LAST).
+- **Colours**: each zone has its own, shared by its settings and its bar. The separators VOICES and ZONES have two different colours.
 - **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-152 to FACT-OWM-154. FACT-MID-016 gives 1 to 127 for the limits, the owner's manual 0 to 127: the latter is kept, 0 to be tried on the Xpander.
 - **Priority**: Must
 - **Acceptance Criteria**: Given a multi patch read, When the tab is shown, Then the 3 zones show their 12 values, and each limit also shows its note name.
@@ -224,7 +233,7 @@ patch also holds the zones and one vibrato.
 - **Priority**: Should
 - **Acceptance Criteria**:
   - Given 6 voices and 3 zones, When the tab is laid out, Then the columns use the whole width of the mixer.
-  - Given 12 voices and 6 zones in a test, When the tab is laid out at 1440 × 922, Then no control overlaps another or is cut.
+  - Given 12 voices and 6 zones in a test, When the tab is laid out at the 1x window size, Then no control overlaps another or is cut.
 - **Dependencies**: RQ-SCL-001, RQ-GUI-005, RQ-DSN-001
 
 ### RQ-MLT-017: Edited single patch protection
@@ -238,6 +247,18 @@ patch also holds the zones and one vibrato.
   - Given an edited single patch, When the user goes to MULTI, edits, then comes back, Then the SINGLE tab shows the same single patch with its edits and the Xpander plays it.
   - Given the MULTI tab, When program change 12 comes from the Xpander, Then the number of the single patch does not change.
 - **Dependencies**: RQ-MLT-001, RQ-CTL-008, RQ-CTL-024
+
+### RQ-MLT-021: Unavailable commands in multi mode
+- **Category**: Functional
+- **EARS Type**: State-driven
+- **Statement**: WHILE the MULTI tab is selected, the application SHALL disable the commands that have no multi version: randomize, open, save and the other commands on a patch file or on the sound of a single patch.
+- **Detail**: previous, next, go to, rename, store and the settings stay available, on the multi patch. Backup and restoration of the memory do not change.
+- **Rationale**: Out of the first version (owner, 2027-01-01). A command left active would change the hidden single patch.
+- **Priority**: Must
+- **Acceptance Criteria**:
+  - Given the MULTI tab, When the buttons and the menus are shown, Then these commands are disabled, and their keyboard shortcuts do nothing.
+  - Given the SINGLE tab selected again, When the buttons are shown, Then all are available.
+- **Dependencies**: RQ-MLT-001, RQ-MLT-017, RQ-GUI-021, RQ-GUI-043
 
 ---
 

@@ -4,7 +4,7 @@
 Specification, then realisation, of the multi patch editor for the Xpander. The tasks of realisation are added once the requirements are accepted.
 
 ## References
-- **Requirements**: RQ-MLT-001 to RQ-MLT-020 (FTR-MLT-001)
+- **Requirements**: RQ-MLT-001 to RQ-MLT-021 (FTR-MLT-001)
 - **ADRs**: None yet
 
 ---
@@ -34,3 +34,15 @@ Specification, then realisation, of the multi patch editor for the Xpander. The 
 - **Assignee**: AI
 - **Verification**: Index built with exit code 0: 2 new facts, 1 changed (size of the file), 0 retired. Built in a temporary clone, since 9 pictures and documents not declared in `0.facts/` make the generator refuse.
 - **Assumptions**: None
+
+### TASK-MLT-014: Draw the multi tab mockup
+- **Tier**: M
+- **Status**: Done
+- **Description**: Draws the MULTI tab from the design tokens, for 6 voices and 3 zones and for 12 voices and 6 zones, and reports the choices of the owner in the requirements.
+- **Requirement refs**: RQ-MLT-001, RQ-MLT-004 to RQ-MLT-008, RQ-MLT-016, RQ-MLT-019, RQ-MLT-021, RQ-DSN-063
+- **ADR refs**: ADR-JUC-015
+- **Acceptance Criteria**: Given each of the two sizes, When the mockup is drawn, Then no control overlaps another or is cut, and the owner accepted the look.
+- **Dependencies**: TASK-MLT-012
+- **Assignee**: AI
+- **Verification**: 6 tests pass, none skipped; both files rendered in Edge and looked at. Names measured in Roboto Condensed: 67 px for 57 free with 12 voices, hence their own line. Accepted by the owner, whose remarks on LAG, colours and tooltips are applied.
+- **Assumptions**: VOICES takes the colour of VCF/VCA, ZONES that of the modulation matrix. Middle C is C3. Display and combo font are approximate in the mockup.
