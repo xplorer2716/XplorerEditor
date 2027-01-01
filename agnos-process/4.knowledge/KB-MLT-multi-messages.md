@@ -44,7 +44,7 @@ All begin with `F0 10 02` and end with `F7`, except the multi dump of the Matrix
 - **With the ECHO option on, each message sent comes back** (FACT-MSR-068); off, nothing does (FACT-MSR-072). Measured against FACT-MID-019, which excludes system
   exclusive from ECHO. The user manual of Xplorer asks to leave it off. The gestures of the panel, which Xplorer follows, need SYSTEMX (FACT-MID-019) and
   not ECHO (FACT-MSR-073).
-- **Two values of single patch 00 depend on the page shown** (FACT-MSR-071): two backups can differ without any change in the memory.
+- **Two values of single patch 00 are not read the same each time.** The page shown, given as the cause by FACT-MSR-071, is not proven and doubted by the owner: TASK-MLT-027.
 - **A program change has two meanings**: a multi patch, or the single patch of the selected voice (FACT-MSR-044). The editor must follow the `0D` messages.
 - **Danger, seen**: a store with a voice selected replaced a single patch and changed the voice of the multi (FACT-MSR-045). The editor must send MULTI before it stores, **but only if a voice is selected**.
 - **The edits survive a change of mode** (FACT-MSR-074), not the same number typed again (FACT-MSR-075): on the way back to MULTI, the editor must select nothing.

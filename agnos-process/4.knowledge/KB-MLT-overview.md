@@ -40,3 +40,4 @@ The dump of the Xpander and its messages in multi mode, both ways, are measured 
 3. Can the cursor of the name be moved from outside?
 4. Which delay is enough? Only 100 ms was tried in multi mode; single mode: wrong at 20 and 30 ms on this virtual machine (FACT-MSR-007).
 5. Does a program change **received by MIDI** to the number already selected load the patch again? On the keypad, yes (FACT-MSR-075).
+6. Why do two values of single patch 00 change from one reading to another? TASK-MLT-027.

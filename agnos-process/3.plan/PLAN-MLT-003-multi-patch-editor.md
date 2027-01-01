@@ -1,11 +1,11 @@
 # PLAN-MLT-003: Multi patch editor
 
 ## Overview
-Specification, then realisation, of the multi patch editor for the Xpander. The tasks of realisation are added once the requirements are accepted.
+Specification, then realisation, of the multi patch editor for the Xpander. Two sessions: TASK-MLT-016 to TASK-MLT-020 (engine), then TASK-MLT-021 to TASK-MLT-026 (screen).
 
 ## References
 - **Requirements**: RQ-MLT-001 to RQ-MLT-021 (FTR-MLT-001)
-- **ADRs**: None yet
+- **ADRs**: ADR-MLT-001, ADR-MLT-002
 
 ---
 
@@ -21,7 +21,7 @@ Specification, then realisation, of the multi patch editor for the Xpander. The 
 - **Dependencies**: TASK-MLT-011
 - **Assignee**: AI
 - **Verification**: Index rebuilt, no duplicate, every cited RQ exists. The 58 values are covered by RQ-MLT-004, 006, 008 and 009. Accepted by the owner in the chat, 2027-01-01, with the default number (RQ-MLT-020) and the renaming as for a single patch (RQ-MLT-009).
-- **Assumptions**: SINGLE tab at startup; a program change of the automation input selects a multi patch.
+- **Assumptions**: SINGLE tab at startup.
 
 ### TASK-MLT-013: Record the behaviour of unsaved edits
 - **Tier**: M
@@ -46,3 +46,147 @@ Specification, then realisation, of the multi patch editor for the Xpander. The 
 - **Assignee**: AI
 - **Verification**: 6 tests pass, none skipped; both files rendered in Edge and looked at. Names measured in Roboto Condensed: 67 px for 57 free with 12 voices, hence their own line. Accepted by the owner, whose remarks on LAG, colours and tooltips are applied.
 - **Assumptions**: VOICES takes the colour of VCF/VCA, ZONES that of the modulation matrix. Middle C is C3. Display and combo font are approximate in the mockup.
+
+### TASK-MLT-015: Decide the multi editor architecture
+- **Tier**: M
+- **Status**: Done
+- **Description**: Writes the decisions on the engine and the screen, and the tasks that follow.
+- **Requirement refs**: RQ-MLT-001 to RQ-MLT-021
+- **ADR refs**: ADR-MLT-001, ADR-MLT-002
+- **Acceptance Criteria**: Given the 21 requirements, When the decisions and tasks are read, Then each requirement has a task, and the owner accepted them.
+- **Dependencies**: TASK-MLT-012, TASK-MLT-014
+- **Assignee**: AI
+- **Verification**: Index rebuilt without duplicate; each of the 21 requirements is in at least one task, checked by a script; every identifier cited exists. Accepted by the owner in the chat, 2027-01-01.
+- **Assumptions**: None
+
+### TASK-MLT-016: Try the mode messages on the Xpander
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Extends the check program with what the decisions suppose: SINGLE then MULTI from each mode, selection of the same number by MIDI, sequences and edits at 50 ms, zone limit 0.
+- **Requirement refs**: RQ-TST-011, RQ-MLT-003, RQ-MLT-009, RQ-MLT-018
+- **ADR refs**: ADR-MLT-001 (DEC-MLT-006, DEC-MLT-007, DEC-MLT-008)
+- **Acceptance Criteria**: Given the Xpander of the owner, When the check runs, Then each point is measured and recorded as a fact, and multi patch 99 is put back.
+- **Dependencies**: TASK-MLT-015
+- **Assignee**: AI, run with the owner
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-017: Add the multi patch model
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Adds `XpanderMultiPatch`, its table of settings, its reading and writing.
+- **Requirement refs**: RQ-MLT-014, RQ-MLT-004, RQ-MLT-006, RQ-MLT-008, RQ-MLT-009
+- **ADR refs**: ADR-MLT-001 (DEC-MLT-001, DEC-MLT-002, DEC-MLT-003)
+- **Acceptance Criteria**: those of RQ-MLT-014, with the two witness patches and the 100 patches of FACT-BKP-001
+- **Dependencies**: TASK-MLT-015
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-018: Send the multi edits
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Adds `MultiPatchEditor`, the state of the panel and the sequences of the queue: mode, selection, edits, single patch of a voice, storage.
+- **Requirement refs**: RQ-MLT-001, RQ-MLT-003, RQ-MLT-009, RQ-MLT-010, RQ-MLT-012, RQ-MLT-018
+- **ADR refs**: ADR-MLT-001 (DEC-MLT-004 to DEC-MLT-008)
+- **Acceptance Criteria**: those of these requirements, on the simulated Xpander; the messages of the single patch do not change
+- **Dependencies**: TASK-MLT-016, TASK-MLT-017
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-019: Follow the panel in multi mode
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Sorts the received messages by mode, updates the multi patch and protects the single one.
+- **Requirement refs**: RQ-MLT-002, RQ-MLT-011, RQ-MLT-017, RQ-CTL-026
+- **ADR refs**: ADR-MLT-001 (DEC-MLT-007, DEC-MLT-009)
+- **Acceptance Criteria**: those of these requirements, on the simulated Xpander and the recorded captures
+- **Dependencies**: TASK-MLT-018
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-020: Read the single patch names
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Fills the table of names while nothing else is sent.
+- **Requirement refs**: RQ-MLT-005
+- **ADR refs**: ADR-MLT-001 (DEC-MLT-010)
+- **Acceptance Criteria**: those of RQ-MLT-005 on the names and the order of sending
+- **Dependencies**: TASK-MLT-019
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-021: Add the default multi number setting
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Adds the field in the MIDI page and its value in the settings file.
+- **Requirement refs**: RQ-MLT-020
+- **ADR refs**: ADR-MLT-002
+- **Acceptance Criteria**: those of RQ-MLT-020
+- **Dependencies**: TASK-MLT-018
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-022: Add the mode tabs
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Adds the strip, its tokens and the new window height; disables MULTI for a Matrix-12. Changes RQ-SCL-001 and RQ-SCL-002.
+- **Requirement refs**: RQ-MLT-001, RQ-MLT-002, RQ-MLT-015, RQ-MLT-019, RQ-SCL-001, RQ-SCL-002
+- **ADR refs**: ADR-MLT-002 (DEC-MLT-011, DEC-MLT-012)
+- **Acceptance Criteria**: those of RQ-MLT-001, RQ-MLT-002 and RQ-MLT-015; the window of the plugin does not change
+- **Dependencies**: TASK-MLT-019
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-023: Build the mixer screen
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Adds the multi panel, its layout, the columns of the voices, the fader and the vibrato.
+- **Requirement refs**: RQ-MLT-004, RQ-MLT-005, RQ-MLT-008, RQ-MLT-016, RQ-MLT-019
+- **ADR refs**: ADR-MLT-002 (DEC-MLT-013, DEC-MLT-014, DEC-MLT-015)
+- **Acceptance Criteria**: those of these requirements; the owner compares the screen with the mockup
+- **Dependencies**: TASK-MLT-020, TASK-MLT-022
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-024: Build the zone screen
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Adds the blocks of the zones, and their bars above the keyboard.
+- **Requirement refs**: RQ-MLT-006, RQ-MLT-007, RQ-MLT-016, RQ-MLT-019
+- **ADR refs**: ADR-MLT-002 (DEC-MLT-014, DEC-MLT-015)
+- **Acceptance Criteria**: those of RQ-MLT-006 and RQ-MLT-007
+- **Dependencies**: TASK-MLT-023
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-025: Adapt the commands to the mode
+- **Tier**: L
+- **Status**: Not Started
+- **Description**: Gives previous, next, go to, store and rename their multi version, disables the others, asks before losing edits.
+- **Requirement refs**: RQ-MLT-003, RQ-MLT-009, RQ-MLT-012, RQ-MLT-013, RQ-MLT-021
+- **ADR refs**: ADR-MLT-002 (DEC-MLT-016)
+- **Acceptance Criteria**: those of RQ-MLT-013 and RQ-MLT-021
+- **Dependencies**: TASK-MLT-021, TASK-MLT-023
+- **Assignee**: AI
+- **Verification**: -
+- **Assumptions**: -
+
+### TASK-MLT-026: Validate the multi editor
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Runs the whole editor on the real Xpander with the owner, then adds the MULTI tab to the user manual.
+- **Requirement refs**: RQ-MLT-001 to RQ-MLT-021
+- **ADR refs**: ADR-MLT-001, ADR-MLT-002
+- **Acceptance Criteria**: Given the Xpander of the owner, When each requirement is tried, Then its result is recorded, including the 100 edits of RQ-MLT-018.
+- **Dependencies**: TASK-MLT-024, TASK-MLT-025
+- **Assignee**: AI, run with the owner
+- **Verification**: -
+- **Assumptions**: -

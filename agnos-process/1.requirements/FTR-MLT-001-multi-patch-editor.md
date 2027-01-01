@@ -241,11 +241,14 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: State-driven
 - **Statement**: WHILE the MULTI tab is selected, the application SHALL neither change the single patch held by the SINGLE tab nor send its settings to the Xpander.
-- **Detail**: this covers the messages of the panel, the program changes of both inputs and the control changes of the automation input. A program change of the automation input selects a multi patch.
+- **Detail**: this covers the messages of the panel, the program changes of both inputs and the control changes of the automation input.
+- **Automation off** (owner, 2027-01-01): the program changes and the control changes of the automation table that come from the automation input are ignored, not kept for later. They aim at one single patch, while a multi patch plays up to six. The notes and the other messages still pass, on the channel they came with: each zone and voice can have its own (FACT-MSR-040).
 - **Rationale**: The program reads every program change as a single patch today; in multi mode, the same message names a multi patch or a voice (FACT-MSR-044).
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given an edited single patch, When the user goes to MULTI, edits, then comes back, Then the SINGLE tab shows the same single patch with its edits and the Xpander plays it.
+  - Given the MULTI tab, When a control change of the automation table or a program change comes from the automation input, Then nothing is sent and no setting changes, in either tab.
+  - Given the MULTI tab, When a note comes on channel 5 from the automation input, Then it is sent to the Xpander on channel 5.
   - Given the MULTI tab, When program change 12 comes from the Xpander, Then the number of the single patch does not change.
 - **Dependencies**: RQ-MLT-001, RQ-CTL-008, RQ-CTL-024
 
