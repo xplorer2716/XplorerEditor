@@ -1,3 +1,9 @@
+---
+type: analysis
+synth: none
+sources: code of XplorerEditor
+updated: 2026-12-31
+---
 # KB-VST: Review of the VST3 code
 
 2026-12-31, `feature/VST` against its merge base with `dev`. Two separate readings with tree-sitter, one by a second agent. By reading only: nothing

@@ -504,7 +504,7 @@ comment carries the task id.
 303 new issues, analysis of 2027-01-01.
 
 - **Excluded from the analysis** (owner, 2027-01-01): `juce/tools/prototypes/**`, 98 issues and all the duplication. Measuring programs kept as evidence of
-  `KB-VST-transmit-queue-report.md`, not delivered. See `.sonarcloud.properties`.
+  the inquiry on the transmit queue (TASK-VST-003), not delivered. See `.sonarcloud.properties`.
 - **Accepted, tests, Python and shell** (standing policy): 155 issues.
 - **Fixed in production**: S8417, S1048, S3608, S1188, S112, S6004, S6003, S5421, S7035, S5025, S2156, S1181 in `ProjectState.cpp`, githubactions:S131.
 - **Accepted in production**:

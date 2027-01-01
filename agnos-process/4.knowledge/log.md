@@ -1,0 +1,12 @@
+# Journal of the knowledge wiki
+
+## [2027-01-01] structure | Wiki of linked pages
+Pages separated from the requirements by the owner, then given a header, this journal and [index.md](index.md) (RQ-IDX-016, TASK-MLT-010). The sheet
+of the multi patch format is split: overview, format, messages, witness patch.
+
+## [2027-01-01] ingest | Differences of the Matrix-12
+Read again: FACT-MID-059 to FACT-MID-082, FACT-MID-129 to FACT-MID-147, FACT-XSH-089. New page on the [Matrix-12](KB-MLT-matrix-12-differences.md) (TASK-MLT-006).
+Found on the way: the value of the - key differs between the specification (`02`, if its bits count from 1) and the program (`08`).
+
+## [2027-01-01] structure | References in one way
+Asked by the owner: the wiki cites facts, process and code; facts, requirements, decisions and plans no longer cite the wiki.

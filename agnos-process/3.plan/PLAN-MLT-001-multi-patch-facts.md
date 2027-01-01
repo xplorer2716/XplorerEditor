@@ -4,7 +4,7 @@
 Gathers what the documents say about the multi patches, before any requirement on their edition.
 
 ## References
-- **Requirements**: RQ-IDX-001, RQ-IDX-010, RQ-IDX-012 to RQ-IDX-015
+- **Requirements**: RQ-IDX-001, RQ-IDX-010, RQ-IDX-012 to RQ-IDX-016, RQ-TST-010
 - **ADRs**: ADR-IDX-001
 
 ---
@@ -38,7 +38,7 @@ Gathers what the documents say about the multi patches, before any requirement o
 ### TASK-MLT-004: Describe the multi patch format
 - **Tier**: M
 - **Status**: Done
-- **Description**: Sheet of the fields of a multi patch, their possible values and the next test, from two real backups (`KB-MLT-multi-patch-format.md`).
+- **Description**: Sheet of the fields of a multi patch, their possible values and the next test, from two real backups.
 - **Requirement refs**: RQ-IDX-015, RQ-CTL-026
 - **ADR refs**: None
 - **Acceptance Criteria**: Given two full backups, When their multi patches are compared, Then each of the 58 values has a field, its possible values and its level of proof.
@@ -62,7 +62,7 @@ Gathers what the documents say about the multi patches, before any requirement o
 ### TASK-MLT-009: Separate the knowledge sheets
 - **Tier**: S
 - **Status**: Done
-- **Description**: The owner moved the `KB-*` sheets from `1.requirements/` to `4.knowledge/`; their paths and the project rules follow.
+- **Description**: The owner moved the knowledge sheets from `1.requirements/` to `4.knowledge/`; their paths and the project rules follow.
 - **Requirement refs**: RQ-IDX-015
 - **ADR refs**: None
 - **Acceptance Criteria**: Given the sheets moved, When the repository is searched, Then no path leads to their former place.
@@ -70,3 +70,51 @@ Gathers what the documents say about the multi patches, before any requirement o
 - **Assignee**: Human (move), AI (paths, rules)
 - **Verification**: N/A (Tier S)
 - **Assumptions**: None
+
+### TASK-MLT-006: Describe the differences of the Matrix-12
+- **Tier**: M
+- **Status**: Done
+- **Description**: Messages, pages, zones and supposed dump of the Matrix-12, each with its level of proof, beside those of the Xpander.
+- **Requirement refs**: RQ-IDX-015, RQ-IDX-016
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the facts on both synthesizers, When their multi modes are compared, Then each difference cites its fact and its level, And nothing is given as checked on a Matrix-12.
+- **Dependencies**: TASK-MLT-004
+- **Assignee**: AI
+- **Verification**: 9 differences, 7 documented and 2 assumed; every FACT identifier cited exists in the index (script). Supposed size: 2 x 30 + 8 + 30 + 8 = 106 values, 219 bytes.
+- **Assumptions**: No Matrix-12 available.
+
+### TASK-MLT-010: Structure the knowledge wiki
+- **Tier**: M
+- **Status**: Done
+- **Description**: Linked pages with a header, a catalogue and a journal; rules of the wiki; citations of the sheets removed from the requirements, decisions and plans.
+- **Requirement refs**: RQ-IDX-016
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the wiki, When it is checked, Then each page is in the catalogue with its header, And no link is dead, And no fact, requirement, decision or plan cites a page.
+- **Dependencies**: TASK-MLT-009
+- **Assignee**: AI
+- **Verification**: 10 pages in the catalogue, all with a header; 23 links, 0 dead; 0 citation of a page in the facts, requirements, decisions and plans.
+- **Assumptions**: No automatic test: documents only, checked by a script not kept.
+
+### TASK-MLT-007: Capture the messages of the multi mode
+- **Tier**: M
+- **Status**: In Progress
+- **Description**: Tool that records what the synthesizer sends and sorts it by page; then the capture of the witness patch on the Xpander, added to the facts as measured.
+- **Requirement refs**: RQ-TST-010, RQ-IDX-001, RQ-IDX-015
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the Xpander in multi mode, When the owner sets the witness patch, Then each message is recorded with its page, And the capture is a fact marked `MEASURED`, for the Xpander only.
+- **Dependencies**: TASK-MLT-006
+- **Assignee**: AI (tool), Human (front panel)
+- **Verification**: Tool: 14 tests passed, none skipped; 5 messages sent through a virtual MIDI loop, all recorded and explained. Capture on the Xpander: to do.
+- **Assumptions**: None
+
+### TASK-MLT-008: Check the messages received by the Xpander
+- **Tier**: M
+- **Status**: Not Started
+- **Description**: Request of one multi patch, remote edition, store, dump written then read back.
+- **Requirement refs**: RQ-TST-010
+- **ADR refs**: None
+- **Acceptance Criteria**: Given the memory saved, When a multi patch is edited and written in M99, Then the patch read back holds the values sent, And M99 is put back at the end.
+- **Dependencies**: TASK-MLT-007
+- **Assignee**: AI, Human (instrument)
+- **Verification**: -
+- **Assumptions**: Writes in M99 only, agreed by the owner on 2027-01-01.

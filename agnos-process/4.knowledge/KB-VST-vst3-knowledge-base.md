@@ -1,3 +1,9 @@
+---
+type: overview
+synth: both
+sources: code of XplorerEditor and SuperJX
+updated: 2026-12-30
+---
 # Knowledge base: XplorerEditor as a VST3 plugin
 
 Working notes for FTR-VST-001, ADR-VST-001 and PLAN-VST-002 (TASK-VST-002), to avoid repeating the analysis at each task. It

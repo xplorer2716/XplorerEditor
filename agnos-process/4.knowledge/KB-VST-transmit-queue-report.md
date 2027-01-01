@@ -1,3 +1,9 @@
+---
+type: analysis
+synth: both
+sources: code of XplorerEditor, trials on a simulated synthesizer
+updated: 2026-12-30
+---
 # Report: the SysEx transmit queue and host automation
 
 Investigation of 2026-12-30 (TASK-VST-003), asked by the owner, who contested the first version of DEC-VST-007. Part of the

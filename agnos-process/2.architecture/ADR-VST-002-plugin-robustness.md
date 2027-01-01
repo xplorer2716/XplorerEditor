@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-The review of the VST3 code (`KB-VST-code-review.md`) shows cases where a host can meet a crash, a lost sound or a hanging note: RQ-VST-029 to
+The review of the VST3 code of 2026-12-31 shows cases where a host can meet a crash, a lost sound or a hanging note: RQ-VST-029 to
 RQ-VST-038. The transmit queue must not change, nor the behaviour of the application beyond the scope of these requirements.
 
 ## Decision

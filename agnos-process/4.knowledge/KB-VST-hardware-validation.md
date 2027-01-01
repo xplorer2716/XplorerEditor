@@ -1,3 +1,9 @@
+---
+type: analysis
+synth: Xpander
+sources: measures on the Xpander of the owner
+updated: 2026-12-31
+---
 # Validation on a real Xpander
 
 Results of the cases of RQ-TST-009 (TASK-VST-016). Program: `juce/tests/hardware/HardwareValidation.cpp`, built with

@@ -32,7 +32,7 @@ Prepares the VST3 plugin: tool to read the code, analysis against SuperJX, requi
 - **Acceptance Criteria** (Gherkin): Given both repositories, When the analysis is read, Then each obstacle names its place in the code and its effect in a host.
 - **Dependencies**: TASK-VST-001
 - **Assignee**: AI
-- **Verification**: `agnos-process/4.knowledge/KB-VST-vst3-knowledge-base.md`: 10 obstacles with their place; 207 host parameters counted from `XpanderTone::initializeParameterMap()` and its generated file.
+- **Verification**: Analysis written: 10 obstacles with their place; 207 host parameters counted from `XpanderTone::initializeParameterMap()` and its generated file.
 - **Assumptions**: No test: a document, no code.
 
 ### TASK-VST-003: Write the VST3 requirements
@@ -44,5 +44,5 @@ Prepares the VST3 plugin: tool to read the code, analysis against SuperJX, requi
 - **Acceptance Criteria** (Gherkin): Given the three documents, When the owner approves them, Then ADR-VST-001 becomes Accepted and the first task can start.
 - **Dependencies**: TASK-VST-002
 - **Assignee**: AI
-- **Verification**: Approved by the owner on 2026-12-30, after a contradictory analysis of the transmit queue (`KB-VST-transmit-queue-report.md`). Each RQ-VST and DEC-VST is cited by a task (checked by script).
+- **Verification**: Approved by the owner on 2026-12-30, after a contradictory analysis of the transmit queue. Each RQ-VST and DEC-VST is cited by a task (checked by script).
 - **Assumptions**: 50 ms for RQ-VST-025.

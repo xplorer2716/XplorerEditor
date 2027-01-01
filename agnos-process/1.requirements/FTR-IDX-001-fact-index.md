@@ -136,6 +136,15 @@ Model: the index of SuperJX, same owner and licence; the requirements 001 to 012
 - **Acceptance Criteria**: Given a fact of `XpanderSysEx.h`, When it is displayed, Then `ASSUMED` is shown And given an unknown level, When the generator runs, Then nothing is written.
 - **Dependencies**: RQ-IDX-007, RQ-IDX-013
 
+### RQ-IDX-016: Knowledge wiki structure
+- **Category**: Functional
+- **EARS Type**: Ubiquitous
+- **Statement**: The folder `agnos-process/4.knowledge/` SHALL hold a wiki of linked pages, one subject each, with a catalogue (`index.md`) and a dated journal (`log.md`), separate from the facts of `0.facts/`.
+- **Rationale**: Asked by the owner on 2027-01-01, after the "LLM wiki" pattern of Karpathy: raw sources, wiki kept up to date by the agent, schema of its rules. Here: `0.facts/`, `4.knowledge/`, `project-rules.md`.
+- **Priority**: Should
+- **Acceptance Criteria**: Given the wiki, When its pages are read, Then each one is in `index.md`, gives its type, its sources and its date, And every link leads to a file, And no fact, requirement, decision or plan cites a page.
+- **Dependencies**: RQ-IDX-015
+
 ---
 
 ## Non-Functional Requirements

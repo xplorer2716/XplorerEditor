@@ -65,8 +65,17 @@ Existing failing behavior shall never be made to pass by weakening a test; fixtu
 | V13 | TASK-VST-009 | Host plays 100 notes while nothing moves, then while knobs move in the window | the notes wait no longer when knobs move | no |
 
 - **How a value is checked**: the Xpander cannot return its live matrix, and it is not known whether a patch request returns the edits not stored. V9 therefore stores, then reads.
-- **Report**: the messages of each case, with their times, and the result, in `KB-VST-hardware-validation.md`.
+- **Report**: the messages of each case, with their times, and the result, in a dated report.
 - **Rationale**: the automatic tests use a simulated synthesizer, made from what the code expects of it.
 - **Priority**: Must
 - **Acceptance Criteria**: Given the saved memory, When the cases are run, Then each result equals the expected one And the memory at the end equals the saved one.
 - **Dependencies**: RQ-VST-012, RQ-VST-016, RQ-VST-017, RQ-VST-024, RQ-VST-025, RQ-VST-028, RQ-GUI-084
+
+### RQ-TST-010: Capture of synthesizer messages
+- **Category**: Functional
+- **EARS Type**: Event-driven
+- **Statement**: WHEN the synthesizer sends MIDI messages during a capture, the capture tool SHALL record each one with its time, without sending anything, and give a report sorted by page.
+- **Rationale**: The messages of the multi mode are to be known before any requirement on its edition. Only an Xpander is available: a capture proves nothing for the Matrix-12.
+- **Priority**: Must
+- **Acceptance Criteria**: Given a page selected on the front panel, When a control is turned, Then the report shows, under this page, the control, its movement and its value.
+- **Dependencies**: RQ-IDX-015

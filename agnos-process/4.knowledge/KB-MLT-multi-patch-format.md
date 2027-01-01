@@ -1,6 +1,12 @@
+---
+type: entity
+synth: Xpander
+sources: FACT-BKP-001, FACT-XSH-089, FACT-OWM-144 to FACT-OWM-157, FACT-MID-082
+updated: 2027-01-01
+---
 # KB-MLT: Multi patch format of the Xpander
 
-State on 2027-01-01. No requirement yet: this sheet prepares them. It corrects the structure of FACT-XSH-089, which is `ASSUMED`.
+Dump of one multi patch of the **Xpander**. For the Matrix-12, see [its differences](KB-MLT-matrix-12-differences.md). This page corrects the structure of FACT-XSH-089, which is `ASSUMED`.
 
 ## Sources
 - Two full backups of the Xpander of the owner, 2026-12-30, kept out of the repository, and 2027-01-01, FACT-BKP-001. Each holds 100 single and 100 multi patches.
@@ -40,27 +46,5 @@ The lists of choices come from FACT-XSH-089 and the enumerations beside it: thei
 99 of the 100 patches are the same in both backups, and hold values no setting gives (single patch 127, unreadable names): very probably memory never programmed.
 They show the width of each field, not its meaning. In multi 00, renamed `AAAAAAAA` by the owner, only the 8 characters of the name differ.
 
-## Next test: one patch where every value differs
-To set on the Xpander, to store in M01, then a full backup.
-
-| Page | Voices 1 to 6, or zones 1 to 3 | Values expected |
-|---|---|---|
-| Single patches | 21, 22, 23, 24, 25, 26 | 44-49: the same |
-| VOLUME | 11, 12, 13, 14, 15, 16 | 6-11: the same |
-| PAN | LEFT, LF2, LF1, MID, RT1, RT2 | 12-17: 0 to 5 |
-| TRANSPOSE | +1, +2, +3, -1, -2, -3 | 0-5: 1, 2, 3, 255, 254, 253 |
-| VIB | speed 41, lag on, square, amp 42 | 18-21: 41, 1, 3, 42 |
-| VIB page 2 | speed by LEV2 at 20, amp by PED2 at 30 | 22-25: 1, 2, 20, 30 |
-| CV/MIDI | zone 1, zone 3, CV 1, CV 6, MIDI 1, MIDI 16 | 26-31: gives the order |
-| ZONES input | channel 2, channel 5, OMNI | 32-34: 1, 4, 16 |
-| ZONES limits | 30-40, 50-60, 70-80 | 35-40: gives the order |
-| ZONES mode | ROTATE, REASSIGN, UNI-HIGH | 41-43: 0, 1, 4 |
-| Name | `ABCDEFGH` | 50-57: 65 to 72 |
-
-A second patch then gives the rest: pan RIGHT and individual output, the other waves, the modes RESET, UNI-LOW and UNI-LAST.
-
-## Open questions
-1. What does the screen of the Xpander show for M01 to M03? Read here: `+_#8+)K@`, `0,B0T^QF`, `#U_7L:_J`.
-2. What does the Xpander do with a value out of range, such as single patch 127?
-3. Is a multi patch sent by the editor taken as it is, and does the edit buffer differ from the stored patch?
-4. RQ-CTL-026 makes the program ignore the multi patches: to be replaced when the edition is specified.
+## To prove
+Every level below `proven`, with the [witness patch](KB-MLT-witness-patch.md).

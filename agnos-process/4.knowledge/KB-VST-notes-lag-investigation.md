@@ -1,3 +1,9 @@
+---
+type: analysis
+synth: Xpander
+sources: code of XplorerEditor, measures on the Xpander of the owner
+updated: 2026-12-31
+---
 # KB-VST: Notes lag while a knob moves
 
 Related: RQ-VST-007, RQ-VST-016, RQ-VST-023, RQ-VST-024, ADR-VST-001. **Status: closed by the owner on 2026-12-31. First lag not reproduced, cause not established, no fix made.**

@@ -1,7 +1,7 @@
 # FTR-VST-002: Plugin robustness in a host
 
 ## Overview
-Corrections of the plugin asked after the review of 2026-12-31 (`KB-VST-code-review.md`). The application keeps its behaviour, except RQ-VST-033
+Corrections of the plugin asked after the review of 2026-12-31. The application keeps its behaviour, except RQ-VST-033
 on Linux, RQ-VST-037 and RQ-VST-038. The transmit queue does not change.
 
 ## Stakeholders

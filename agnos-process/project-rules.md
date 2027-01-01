@@ -8,6 +8,19 @@ Added to the AGNOS process.
 - `agnos-process/4.knowledge/` holds the **knowledge** sheets, `KB-<TRI>-<subject>.md`: data inferred or deduced, **not verified**.
 - No requirement, decision or code rests on a knowledge sheet alone: confirm the point first by a fact, a dump or a test on the instrument.
 - A new sheet goes into `4.knowledge/`, never into `1.requirements/`.
+- **References go one way**: a sheet may cite facts, process artifacts and code; no fact, requirement, decision or plan cites a sheet.
+
+## Knowledge wiki (RQ-IDX-016)
+
+Three layers: the sources (`0.facts/`, never rewritten), the wiki (`4.knowledge/`, kept up to date by the agent), these rules.
+
+- **Page**: one subject, `KB-<TRI>-<subject>.md`, with a header `type` (`overview`, `entity`, `concept`, `procedure`, `analysis`), `synth`
+  (`Xpander`, `Matrix-12`, `both`, `none`), `sources`, `updated`. Link the other pages with relative Markdown links; cite the facts.
+- **Never give a result of the Xpander as valid for the Matrix-12**: no Matrix-12 is available to check it.
+- **Ingest** (new fact, capture or answer of the owner): update every page it touches, correct what it contradicts, then `index.md` and `log.md`.
+- **Query**: read `index.md` first, then the pages. An answer worth keeping becomes a page.
+- **Check**, at the end of a session that changed the wiki: contradictions, points proven since, pages without link, dead links.
+- `index.md`: one line per page. `log.md`: added to, never rewritten, `## [<date>] <ingest|query|check|structure> | <subject>`.
 
 ## Source facts (FTR-IDX-001, ADR-IDX-001)
 

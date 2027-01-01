@@ -2,7 +2,7 @@
 
 ## Overview
 XplorerEditor delivered as a VST3 plugin beside the standalone application, for automating and recalling the sound of an
-Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/4.knowledge/KB-VST-vst3-knowledge-base.md`. Decisions: ADR-VST-001.
+Oberheim Xpander or Matrix-12 from a host. Decisions: ADR-VST-001.
 
 ## Stakeholders
 - **Owner**: xplorer2716
@@ -127,7 +127,7 @@ Oberheim Xpander or Matrix-12 from a host. Analysis: `agnos-process/4.knowledge/
 - **Window closed**: many hosts open a project without the window of the plugin. The reading is done, and the question waits for the window to open.
 - **Later states**: a host can give a state again, on undo for example. The plugin then reads nothing, asks nothing and sends nothing: only the editor changes.
 - **Known effect**: the synthesizer changes program, so a sound being edited on it and not stored is lost.
-- **Rationale**: sending a patch overwrites a program of the Xpander, seen on 2026-12-30 (`KB-VST-hardware-validation.md`), so the first version of this requirement, sending without storing, cannot be met. Reading is harmless; decision of the owner, 2026-12-30.
+- **Rationale**: sending a patch overwrites a program of the Xpander, seen on the instrument on 2026-12-30 (TASK-VST-016), so the first version of this requirement, sending without storing, cannot be met. Reading is harmless; decision of the owner, 2026-12-30.
 - **Priority**: Must
 - **Acceptance Criteria**:
   - Given a synthesizer whose program is that of the project, When the project is opened, Then one program change and one request are sent, no patch is sent, and nothing is asked.
