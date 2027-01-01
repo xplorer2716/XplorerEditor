@@ -539,7 +539,7 @@ DEC-GOV-006|82-106||`SECURITY.md`, routed through GitHub private vulnerability r
 @agnos-process/2.architecture/ADR-GUI-001-vector-shortcut-buttons.md
 ADR-GUI-001|1-206|Accepted (owner, session GUI, 2026-08-10).|Vector Shortcut Buttons and Their Icon Library
 @agnos-process/2.architecture/ADR-IDX-001-fact-index-structure.md
-ADR-IDX-001|1-95|Accepted|Fact index structure
+ADR-IDX-001|1-96|Accepted|Fact index structure
 DEC-IDX-001|13-16||JSON Lines registry for facts
 DEC-IDX-002|17-20||SQLite FTS5 cache for search
 DEC-IDX-003|21-24||Source-based trigram for fact identifiers
