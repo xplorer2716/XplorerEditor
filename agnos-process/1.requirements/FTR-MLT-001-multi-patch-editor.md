@@ -134,6 +134,7 @@ patch also holds the zones and one vibrato.
 - **Category**: Functional
 - **EARS Type**: Ubiquitous
 - **Statement**: The MULTI tab SHALL show the vibrato of the patch: speed and amplitude (0 to 63), wave (TRIANGLE, UP SAW, DOWN SAW, SQUARE, RANDOM, NOISE), lag (off, on), and, for the speed and for the amplitude, a source (OFF, LEV2, PED2) and its amount (0 to 63).
+- **Look**: the lag is a list OFF / ON, like the other settings tied to the block (owner, 2027-01-01).
 - **Rationale**: FACT-MSR-040, FACT-MSR-053, FACT-OWM-147 to FACT-OWM-149.
 - **Priority**: Must
 - **Acceptance Criteria**: Given the witness patch of FACT-MSR-047, When it is read, Then the block shows speed 41, lag on, SQUARE, amplitude 42, LEV2 20 and PED2 30.

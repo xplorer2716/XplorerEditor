@@ -249,8 +249,10 @@ def draw_vibrato(sheet):
     top, knobs = 16, 62
     sheet.line(470, top + BLOCK_H / 2, 520, top + BLOCK_H / 2)
     sheet.line(840, top + BLOCK_H / 2, 862, top + BLOCK_H / 2)
-    for cx in (82, 164, 244, 339, 437, 565, 667, 771):
-        sheet.line(cx, top + BLOCK_H, cx, knobs)
+    for cx in (82, 244, 565, 771):
+        sheet.line(cx, top + BLOCK_H, cx, knobs + 1)
+    for cx in (164, 339, 437, 667):  # down to the lists [RQ-GUI-071]
+        sheet.line(cx, top + BLOCK_H, cx, knobs + 4)
     sheet.block(LEFT, top, 422, "VIBRATO LFO", VIBRATO)
     sheet.block(520, top, 320, "AMPLITUDE", VIBRATO)
     sheet.text(868, top + 11, "TO ALL", FS_SMALL, TITLE, "start", True)
@@ -265,11 +267,7 @@ def draw_vibrato(sheet):
     sheet.combo(627, knobs + 4, 80, "PED2")
     sheet.text(667, knobs + KNOB + 13, "AMPL. BY")
     sheet.knob(771, knobs, 30 / 63, "AMOUNT")
-    box = knobs + KNOB / 2 - 6.5
-    sheet.control("LAG", 430.5, box, 13, 13)
-    sheet.line(437, knobs, 437, box)
-    sheet.rect(430.5, box, 13, 13, RECESSED, ACCENT, width=THIN)
-    sheet.rect(433.5, box + 3, 7, 7, ACCENT, radius=1)
+    sheet.combo(409, knobs + 4, 56, "ON")
     sheet.text(437, knobs + KNOB + 13, "LAG")
     sheet.section(LEFT, 160, "VIBRATO", 878, VIBRATO)
 
