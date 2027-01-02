@@ -1007,6 +1007,7 @@ TASK-VFD-006|262-296|**Done** — 3 scenarios, suite 105/105.|Full ASCII 32–12
 TASK-VFD-007|297-331|**Done** — verified live under Xvfb at the launch geometry|Wire into `DisplayPanel`, retire the sprite blit
 TASK-VFD-008|332-383|**Done** — captured from the running application under Xvfb by|Verification at scale 1.0 / 2.0 / 3.0
 TASK-VFD-009|384-407|**Done** — `juce/tools/prototypes/triangle_lattice.py`.|Preserve the rejected triangle-lattice prototype
+@agnos-process/3.plan/CHECKPOINT-MLT-2027-01-02.md
 @agnos-process/3.plan/PLAN-BLD-001-two-branch-delivery-model.md
 PLAN-BLD-001|1-452||Two-Branch Delivery Model
 TASK-BLD-001|19-45|Done (2026-08-16, owner) — `dev` created and set as default; `main` covered by a|Create `dev`, make it the default, protect `main`
